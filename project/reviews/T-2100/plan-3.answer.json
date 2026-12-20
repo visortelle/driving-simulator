@@ -1,0 +1,164 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed round 3 for [T-2100](http://127.0.0.1:4400/t/T-2100) against the working-tree code, system model, module rules and earlier findings. The renderer architecture remains sound, and the previous replay and refusal blockers are addressed. One verification rule still contradicts the intended timeline snapping. No files were changed or tests run.",
+  "verified": [
+    {
+      "claim": "T-2099 is in progress, its code has been reviewed, and its remaining message-size documentation waits for T-2095.",
+      "where": "project/tasks/T-2099.md:6,54-59,74; project/work/T-2099.md:15-26",
+      "holds": true,
+      "note": "The review ledger records the documentation finding as deferred; the corresponding acceptance item remains open."
+    },
+    {
+      "claim": "The bridge returns a newly constructed packed array containing the stated 15 doubles per vehicle.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:812-868",
+      "holds": true,
+      "note": "Field order, identity halves, parked identity encoding, colour, dimensions and lamp encodings match. Missing state or welcome produces an empty array."
+    },
+    {
+      "claim": "Every state carries vehicles within 460 m, nearest first, including parked cars; without traffic the list is empty.",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:153; driving-simulator/crates/sim-core/src/lib.rs:435-447; driving-simulator/crates/sim-core/src/traffic.rs:49,1098-1167",
+      "holds": true,
+      "note": "Equal-distance entries are ordered by identity."
+    },
+    {
+      "claim": "One ten-minute district sample reached 59 nearby vehicles; the 200-record measurement repeated existing records.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/pages/sim-traffic/messages.md:56-72; driving-simulator/crates/sim-server/tests/traffic_messages.rs:281-287,379-406",
+      "holds": true,
+      "note": "This is recorded sample evidence, not a population bound or rendering benchmark. It was not rerun."
+    },
+    {
+      "claim": "Cars and vans have the stated dimensions and five plus two colours, selected using seed and identity.",
+      "where": "driving-simulator/data/traffic/default.toml:67-81; driving-simulator/crates/sim-core/src/traffic.rs:1423-1446",
+      "holds": true,
+      "note": "The renderer can use the transmitted colour without making a simulation decision."
+    },
+    {
+      "claim": "The player's renderer interpolates from the previous target, snaps movements over 5 m and derives alpha from elapsed arrival time.",
+      "where": "driving-simulator/game/main.gd:224-248",
+      "holds": true,
+      "note": "The proposed integration follows the existing rendering path."
+    },
+    {
+      "claim": "poll drains queued messages, so clients can observe different subsets of simulation ticks.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:177-193",
+      "holds": true,
+      "note": "The revised exact-tick replay comparison avoids depending on those sampled subsets."
+    },
+    {
+      "claim": "CarModel uses +x right, +y up and -z forward, and mutates its own lamp materials.",
+      "where": "driving-simulator/game/car_model.gd:1-3,40-52,76-90",
+      "holds": true,
+      "note": "Selecting immutable shared lit/dark materials is appropriate for the traffic renderer."
+    },
+    {
+      "claim": "Render layer 1 appears in all three views; the district top view is orthographic, 60 m above and 150 m wide.",
+      "where": "driving-simulator/game/main.gd:29-30,468-516; driving-simulator/game/streets.gd:10",
+      "holds": true,
+      "note": "The excluded layers are the map layer and, for the driver, the player's cabin layer."
+    },
+    {
+      "claim": "The district ground is flat at y = 0.",
+      "where": "driving-simulator/game/streets.gd:1-5",
+      "holds": true,
+      "note": "A traffic body centred at half its height follows this convention."
+    },
+    {
+      "claim": "The player's flash phase is activation-relative; the sedan's configured rate is 90 flashes per minute.",
+      "where": "driving-simulator/crates/sim-core/src/controls.rs:160-175; driving-simulator/data/vehicles/sedan.toml:57",
+      "holds": true,
+      "note": "At 60 ticks per second, alternating 20-tick halves produces the proposed rate. The bridge explicitly leaves traffic flash rhythm to the game."
+    },
+    {
+      "claim": "Signal-head geometry, groups and lights are exposed, but a stop line's signal group is not.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:662-724",
+      "holds": true,
+      "note": "The proposed accessor fills that specific gap without changing simulation behavior."
+    },
+    {
+      "claim": "Adjacent left-turn and straight signal groups can have heads facing the same way.",
+      "where": "driving-simulator/crates/district-gen/src/junctions.rs:168-205",
+      "holds": true,
+      "note": "Each lane's stop line receives its actual group; both heads use arm.out as their facing."
+    },
+    {
+      "claim": "The listed timeline controls exist, and accepted timeline changes return a new epoch.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:163-238,275-282,582-585; driving-simulator/crates/sim-server/src/host.rs:371-378",
+      "holds": true,
+      "note": "Pause and resume themselves do not advance the epoch."
+    },
+    {
+      "claim": "Seeking while paused rebuilds the exact requested tick and acknowledges it with a new epoch.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:150-153,243-256,365-378",
+      "holds": true,
+      "note": "restart preserves the paused flag. Each subsequent seek must use the latest acknowledged epoch."
+    },
+    {
+      "claim": "An unreadable replay fails locally, whereas a readable recording of another exercise reaches the server and is refused.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:218-230; driving-simulator/crates/sim-server/src/host.rs:214-228,317-322; driving-simulator/game/tests/rewind_finish.gd:141-160",
+      "holds": true,
+      "note": "The revised training-ground replay exercises the actual server-refusal path."
+    },
+    {
+      "claim": "The existing drawing check uses 30 fps, 30 warm-up frames, 90 measured frames, a 1 m lag bound and three allowed still frames on the training ground.",
+      "where": "driving-simulator/game/tests/drawing.gd:9-12,24-39,53-66",
+      "holds": true,
+      "note": "It also supports an alternate FPS cap and runs its observations after the main scene's drawing update."
+    },
+    {
+      "claim": "Ten existing headless checks and a screenshot routine exist, but the screenshot routine supplies no traffic-specific waiting or frame-time measurement.",
+      "where": "driving-simulator/README.md:106-149; driving-simulator/game/main.gd:644-736",
+      "holds": true,
+      "note": "Its three driving-view screenshots use the training-ground free exercise."
+    },
+    {
+      "claim": "The game currently starts worlds without traffic, and enabling district traffic belongs to T-2101.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:1058-1076; project/tasks/T-2101.md:61-64",
+      "holds": true,
+      "note": "The prerequisite is necessary for the proposed live renderer checks."
+    },
+    {
+      "claim": "The partial traffic-enabling prerequisite is recorded through relates_to and the work log.",
+      "where": "project/tasks/T-2100.md:13-16; project/work/T-2100.md:8-12",
+      "holds": true,
+      "note": "The tracker dependency alone does not enforce this partial-task condition."
+    },
+    {
+      "claim": "The fallback messages page is scheduled for publication before T-2099 completes.",
+      "where": "project/work/T-2099.md:24; project/tasks/T-2095.md:62-67",
+      "holds": true,
+      "note": "This remains a future prerequisite, not a currently published capability page."
+    },
+    {
+      "claim": "The builder's session forbids opening a window on the owner's screen.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/STATE.md:31-44",
+      "holds": true,
+      "note": "Preparing the windowed harnesses while retaining incomplete acceptance items matches that recorded constraint."
+    },
+    {
+      "claim": "run.sh forwards test-scene arguments and keeps Godot's writable files under local/.",
+      "where": "driving-simulator/run.sh:11-13,25-33",
+      "holds": true,
+      "note": "The README also confirms that a timeout exit requires checking for the explicit OK line."
+    },
+    {
+      "claim": "The proposed renderer preserves simulation authority and confines its processing cost to the client.",
+      "where": "docs/driving-simulator/system-model.md:70-99; driving-simulator/crates/godot-bridge/src/lib.rs:812-831",
+      "holds": true,
+      "note": "No simulation input, priority rule, traffic population or recorded outcome changes. Allocation and throughput claims remain implementation properties to verify."
+    }
+  ],
+  "disagreements": [
+    "The movement assertion applies to 'every frame of every district phase' (project/reviews/T-2100/plan-3.md:100-103), including replay loading and exact-tick seeks. Those operations replace the simulation state and advance its epoch (driving-simulator/crates/sim-server/src/host.rs:214-226,243-254,365-378), and the renderer deliberately snaps on an epoch change. A surviving vehicle can therefore legitimately move many metres in one rendered frame, failing the proposed speed-based bound. Scope continuity assertions to surviving identities within the same epoch and exercise, outside the explicitly specified teleport case. On an epoch change, assert immediate placement at the acknowledged record and correct membership, then restart continuity measurements. Retain continuity checks across ordinary additions, removals and list reordering."
+  ],
+  "missing": [
+    "Require eligible moving-vehicle samples in each B2 measurement window. B1's earlier observation of five moving vehicles does not guarantee that either later window contains moving vehicles; report eligible vehicle-frame counts and reject empty measurements.",
+    "For the reset check, wait beyond the epoch acknowledgement until the reset has actually been applied. The server acknowledges first and records the reset on the next live tick (driving-simulator/crates/sim-server/src/host.rs:162-166,454-471)."
+  ],
+  "risks": [
+    "The sampled maximum of 59 used another seed and a moving-then-stationary player (sim-server/tests/traffic_messages.rs:37,62-65,289-313). It does not establish that the proposed stationary windowed scenario reaches or sustains 50 nearby vehicles. Preserve the explicit not-measured outcome and keep acceptance open if it does not.",
+    "During a refused replay, normal traffic updates can still add or remove identities. Check node-instance preservation for surviving keys and membership against current records, rather than freezing the entire pre-request node set.",
+    "Keep shared materials immutable and allocation claims limited to glide. State updates, membership tracking and node churn allocate separately.",
+    "Re-read startup and rendering integration after prerequisites land. Keep screenshot inspection and frame-time acceptance pending until actual windowed evidence is collected."
+  ]
+}

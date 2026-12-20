@@ -1,0 +1,49 @@
+{
+  "summary": "Reviewed the full scoped change for T-2150, including both omitted test files and their diffs against 7409456d217b90d8254c428c3055a095fb075843. Checked persistence, privacy, performance, module boundaries, engine integration, replay coverage and changed documentation. The existing compiled text-test binary passed all four tests; inspected saved Godot logs and screenshots. Godot suites and the proposed reproductions below were not rerun. No files changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "correctness",
+      "title": "Window changes can be lost during a full-screen transition",
+      "where": "driving-simulator/game/settings_engine.gd:80",
+      "claim": "The handler saves and displays each requested mode but issues only one window.mode assignment, without reconciling the resulting mode. main.gd:1097 explicitly records that macOS ignores requests during a full-screen transition; only the screenshot procedure waits for that transition.",
+      "why": "Rapidly changing Full screen back to In a window can leave the actual window full screen while the menu and saved file say windowed, violating immediate application.",
+      "how_to_verify": "On macOS, use an isolated settings store and request full_screen followed by windowed before the first transition completes. Poll until the window settles. Expect DisplayServer.window_get_mode() to match the final stored value; the current handler can leave it full screen because the second request is never retried.",
+      "confidence": "medium"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Persistence warnings can push settings screens outside the window",
+      "where": "driving-simulator/game/settings_menu.gd:197",
+      "claim": "The persistence message is appended to the non-scrolling note, while menu.gd reserves up to 440 pixels for rows regardless of the note's height. The Sound page already measures 647 pixels without an error; a normal failed-backup message adds enough wrapped lines to exceed the 720-pixel window.",
+      "why": "The recovery paths explicitly supported by this change can clip the heading or navigation instructions. Scrolling the rows cannot reveal content outside that scroll container.",
+      "how_to_verify": "Reuse the real failed-backup fixture: settings.json contains 'not json' and settings.damaged.json is a nonempty directory. Hand its store to main, open Sound at 1280×720 and wait for layout. Expect the window to enclose the menu rectangle; the fixed row height plus the warning produces an oversized panel. Existing layout checks use stores without these messages.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Text validation rejects a second language",
+      "where": "driving-simulator/crates/sim-core/tests/texts.rs:70",
+      "claim": "The text validator still requires the exact header ['key', 'en'] and exactly two fields per row. Adding the second language that enables the new Language setting therefore fails the project's tests. Part J exercises a separate CSV copy and never passes it through this validator.",
+      "why": "The promised language extension cannot pass validation when applied to the shipped texts file, despite working in the isolated Godot example.",
+      "how_to_verify": "Add a valid de column, including language.name, to a test copy of the shipped CSV and run the same validation assertions. Expect a valid multilingual file to pass; the exact-header assertion rejects ['key', 'en', 'de'], and the two-field assertion also rejects its rows.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The settings check reads the player's file despite the documentation",
+      "where": "docs/driving-simulator/sim-game/settings.md:229",
+      "claim": "The page says the check never opens the player's file, also repeated in driving-simulator/README.md:160. However, tests/settings.gd:_player_state reads settings.json, its backup and its temporary file before and after the run using FileAccess.get_file_as_bytes.",
+      "why": "The documented isolation guarantee is inaccurate: the check avoids writing those files but reads them and depends on their shared contents remaining unchanged.",
+      "how_to_verify": "Run with an isolated user-data directory containing a sentinel settings.json and trace file opens. Expect no open under the documented guarantee; _player_state opens it twice for the before/after comparison.",
+      "confidence": "high"
+    }
+  ]
+}

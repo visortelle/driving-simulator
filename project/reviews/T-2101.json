@@ -1,0 +1,107 @@
+{
+  "task": "T-2101",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T04:19Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed traffic loading, scenario overrides, recording/replay integration, menu wiring, tests, documentation, performance and local-file trust boundaries. Using existing binaries, all 29 scenarios and 11 focused tests passed; the 28 earlier recordings are unchanged apart from traffic declarations. No files changed. The full workspace build and Godot checks were not rerun.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "correctness",
+          "title": "District drives now contain invisible vehicles",
+          "where": "driving-simulator/crates/godot-bridge/src/lib.rs:1091",
+          "claim": "This enables traffic unconditionally for both district exercises, but the current game has no production consumer of vehicles_near and draws no traffic vehicles. The planned joint delivery with the renderer has not yet been implemented.",
+          "why": "Players can collide with invisible moving or parked vehicles and have their attempts ended by vehicle_contact.",
+          "how_to_verify": "Start either district exercise through main.gd, wait for a nonempty vehicles_near list, and inspect the scene's vehicle nodes. Expected: corresponding visible vehicles in every camera view. Current code creates none. Extend the Godot check to assert those nodes before accepting the traffic enablement.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required visual evidence for the menu is missing",
+          "where": "driving-simulator/game/main.gd:615",
+          "claim": "Acceptance item 4 requires a picture of the start menu. The work log explicitly records this as unfinished, and the district check only inspects button text rather than its rendered visibility.",
+          "why": "The longer traffic labels have no visual verification for clipping, layout or readability.",
+          "how_to_verify": "Open the start menu in a window and capture and inspect it. Both district choices should visibly include 'in traffic', with complete readable labels; the training-ground choice should not. Supply that picture alongside the district check.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The project overview still says game drives have no traffic",
+          "where": "docs/driving-simulator/README.md:24",
+          "claim": "The current-state overview says the player drives alone in the district and other drivers are absent from game drives. This contradicts the newly enabled traffic and the updated implementation README.",
+          "why": "The project's system context gives subsequent developers and reviewers an incorrect account of shipped behavior.",
+          "how_to_verify": "Compare the overview's lines 24–27 with both district exercise files and the bridge's traffic setup. Update the overview to distinguish enabled simulation traffic from the renderer's actual availability.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "grep of driving-simulator/game/ for a consumer of vehicles_near outside game/tests/: none; nothing draws a traffic vehicle.",
+          "note": "T-2100 draws them (claimed 2026-12-07 04:18Z on the owner's word, builder running) with its own check, game/tests/traffic.tscn. T-2101 and T-2100 are handed off together: T-2101 does not go to review before the vehicles are drawn, and a later round checks it."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "task": "T-2101",
+          "test": "project/tasks/T-2101.md item 4 unticked; the work log of 2026-12-07 says the picture needs a window.",
+          "note": "The picture is taken with the game's window, which this session does not open; item 4 stays unticked until it exists. The district check covers the labels' words."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "docs/driving-simulator/README.md lines 24-28 read before (\"Other drivers run in the simulation and its tests, but are not in the game's drives yet\") and after.",
+          "fix": "The overview now says other drivers run in the simulation, its tests and the district's two drives in the game, which does not draw them yet."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T18:00Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed traffic selection, scenario overrides, recorder changes, menu wiring, tests, documentation, performance and local-file trust boundaries. Existing binaries passed all 29 scenarios and 11 focused tests; the 28 earlier recordings are unchanged except for traffic declarations. The renderer now consumes traffic states, addressing round 1 F1, and the overview correction holds. The required menu picture remains missing. No files changed; the workspace build and Godot checks were not rerun.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required visual evidence for the menu is still missing",
+          "where": "driving-simulator/game/main.gd:622",
+          "claim": "Acceptance item 4 requires an inspected picture of the start menu. Round 1 F2 remains unresolved: the latest work log still records the picture as pending, while the district check inspects button text only.",
+          "why": "The longer traffic labels have no visual verification for clipping, layout or readability, leaving an explicit acceptance requirement unmet.",
+          "how_to_verify": "Open the start menu in a window, capture it and inspect the picture. Both district choices must visibly include 'in traffic' with complete readable labels, and the training-ground choice must not. Attach the inspected picture alongside a passing district check; currently that picture is absent.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "test": "project/tasks/T-2101.md item 4 unticked; game/tests/district.gd reads the menu's button texts only; no picture of the menu under local/screenshots/. A picture needs a game window, which this session may not open.",
+          "task": "T-2101",
+          "note": "Round 1's F2 again. The owner takes the picture with a window: ./run.sh, the start menu, a screenshot under local/screenshots/; item 4 is ticked then."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-08T02:35Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the full scoped diff against dc617f1931b51e11bfc8e873a54c3adfcc2524f7: three wording changes matching the current mode picker. Checked traffic declarations, menu wiring, renderer integration, focused test sources and the existing district-check log. Inspected driving-simulator/local/screenshots/menu-modes.png: both district choices visibly say “in traffic”, resolving the outstanding visual-evidence finding. Earlier renderer and overview fixes remain present. No new performance, authorization or module-boundary changes. No files changed; tests were not rerun.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

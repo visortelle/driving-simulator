@@ -1,0 +1,270 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed the plan for [T-2149](http://127.0.0.1:4400/t/T-2149) against the task, system model, source, tests and documentation rules. The parser reuse and dependency direction fit the architecture, but pause-menu focus handling, test-file isolation and error-message localization need revision. This was a read-only review; no tests or engine probes were run.",
+  "verified": [
+    {
+      "claim": "The task is todo, unclaimed, size m, with eight open acceptance items.",
+      "where": "project/tasks/T-2149.md:6; project/tasks/T-2149.md:50; project/tasks/T-2149.md:62",
+      "holds": true,
+      "note": "The technical documentation gate is also pending."
+    },
+    {
+      "claim": "The owner requested menu → mode → vehicle; the vehicle design is in progress and the controller design is todo.",
+      "where": "project/reviews/T-2148/words.md:8; project/reviews/T-2148/words.md:42; project/tasks/T-2151.md:6; project/tasks/T-2153.md:6; project/specs/",
+      "holds": true,
+      "note": "No SPEC-sim* file exists. The reviewed decisions preserve this work and its order."
+    },
+    {
+      "claim": "There is no mode catalogue, and sedan.toml is the only vehicle file.",
+      "where": "driving-simulator/data/",
+      "holds": true,
+      "note": "The data tree contains nine exercise files and the district world description, but no modes directory."
+    },
+    {
+      "claim": "The current menu has three hardcoded buttons; vehicle, exercise order, first exercise and world mappings are constants.",
+      "where": "driving-simulator/game/main.gd:16; driving-simulator/game/main.gd:20; driving-simulator/game/main.gd:578",
+      "holds": true,
+      "note": "The menu appears at startup and M toggles it. The proposed initial catalogue preserves the current exercise order."
+    },
+    {
+      "claim": "main.gd has 737 lines.",
+      "where": "driving-simulator/game/main.gd",
+      "holds": false,
+      "note": "The reviewed file has 736 lines. This is a harmless counting discrepancy."
+    },
+    {
+      "claim": "Startup dynamically instantiates the bridge, starts bay_forwards, shows the menu, builds the car and then creates cameras.",
+      "where": "driving-simulator/game/main.gd:139; driving-simulator/game/car_model.gd:4; driving-simulator/game/training_ground.gd:6; driving-simulator/game/streets.gd:6",
+      "holds": true,
+      "note": "Missing SimBridge is handled at runtime. The three drawing classes use class_name; other scripts are preloaded."
+    },
+    {
+      "claim": "start_exercise is the common simulation-start path, uses seed 1 and makes failed starts final.",
+      "where": "driving-simulator/game/main.gd:168",
+      "holds": true,
+      "note": "It selects start/start_world, hides the menu, rebuilds ground/streets and closes the fault list. A failed start sets sim to null."
+    },
+    {
+      "claim": "The startup menu suppresses player controls but permits the scripted driver.",
+      "where": "driving-simulator/game/main.gd:211",
+      "holds": true,
+      "note": "This explains why existing tests can drive the simulation while the menu remains visible."
+    },
+    {
+      "claim": "Keyboard and gamepad bindings are centralized; Back currently resets, Start opens faults and B sounds the horn.",
+      "where": "driving-simulator/game/main.gd:42; driving-simulator/game/main.gd:69; driving-simulator/game/main.gd:454; driving-simulator/game/project.godot:13",
+      "holds": true,
+      "note": "project.godot has no input section and specifies a 1280×720 viewport."
+    },
+    {
+      "claim": "The help text and task label depend on the old shortcuts; the driver's camera is parented to the car model.",
+      "where": "driving-simulator/game/main.gd:37; driving-simulator/game/main.gd:262; driving-simulator/game/main.gd:481",
+      "holds": true,
+      "note": "Changing vehicle models therefore requires preserving and reparenting that camera."
+    },
+    {
+      "claim": "The screenshot routine walks EXERCISES and requires rendering.",
+      "where": "driving-simulator/game/main.gd:644; driving-simulator/game/main.gd:731; driving-simulator/README.md:144",
+      "holds": true,
+      "note": "It is distinct from the ten documented headless checks."
+    },
+    {
+      "claim": "The fault list is a code-built, initially hidden panel; opening it pauses the server and populated lists take focus.",
+      "where": "driving-simulator/game/fault_list.gd:17; driving-simulator/game/fault_list.gd:64; driving-simulator/game/main.gd:337; driving-simulator/game/main.gd:356",
+      "holds": true,
+      "note": "Closing a visible list currently resumes the server. Item activation invokes replay selection."
+    },
+    {
+      "claim": "The text reader locates language columns by header and returns a missing key unchanged.",
+      "where": "driving-simulator/game/texts.gd:10",
+      "holds": true,
+      "note": "Precisely, it skips rows lacking the English field, and falls back to English when a translation field is absent."
+    },
+    {
+      "claim": "There are ten existing Godot checks, none covering the proposed menu flow.",
+      "where": "driving-simulator/game/tests/",
+      "holds": true,
+      "note": "The scene names match the plan's inventory. Their passing status was not re-established during this review."
+    },
+    {
+      "claim": "rewind_finish and exercise_change require the startup simulation to exist and run.",
+      "where": "driving-simulator/game/tests/rewind_finish.gd:42; driving-simulator/game/tests/rewind_finish.gd:95; driving-simulator/game/tests/rewind_finish.gd:166; driving-simulator/game/tests/rewind_finish.gd:236; driving-simulator/game/tests/exercise_change.gd:23",
+      "holds": true,
+      "note": "Some rewind cases call Main._unhandled_input directly while the startup menu remains open."
+    },
+    {
+      "claim": "Seven checks explicitly start an exercise immediately after creating the main scene.",
+      "where": "driving-simulator/game/tests/smoke.gd:29; driving-simulator/game/tests/drawing.gd:36; driving-simulator/game/tests/instruments.gd:31; driving-simulator/game/tests/exercise.gd:34; driving-simulator/game/tests/stop_sign.gd:25; driving-simulator/game/tests/district.gd:38; driving-simulator/game/tests/street_drawing.gd:154",
+      "holds": true,
+      "note": "Their exercise keys match those listed in the plan."
+    },
+    {
+      "claim": "Existing checks inject real keyboard events and do not depend on _menu or the constants being removed.",
+      "where": "driving-simulator/game/tests/exercise.gd:108; driving-simulator/game/tests/",
+      "holds": true,
+      "note": "The P-key check supplies both press and release with the ItemList focused. The searched Main-member references match the plan's inventory."
+    },
+    {
+      "claim": "Checks use LocalHome, explicit OK/FAIL markers and watchdogs; timeout exit status alone is insufficient.",
+      "where": "driving-simulator/game/local_home.gd:14; driving-simulator/game/tests/smoke.gd:22; driving-simulator/game/tests/smoke.gd:84; driving-simulator/game/tests/exercise.gd:49; driving-simulator/README.md:149",
+      "holds": true,
+      "note": "local/ is ignored. The existing six-line scene provides the stated harness pattern."
+    },
+    {
+      "claim": "Pause stops realtime ticks, Resume clears the schedule, and realtime input is retained rather than stepped immediately.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:123; driving-simulator/crates/sim-server/src/host.rs:149; driving-simulator/crates/sim-server/src/host.rs:388; driving-simulator/crates/sim-server/src/host.rs:414",
+      "holds": true,
+      "note": "This applies to the realtime server used by the bridge."
+    },
+    {
+      "claim": "Reset is declined during replay; otherwise its acknowledgement is immediate and application waits for a live tick.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:155",
+      "holds": true,
+      "note": "The proposed restart action must preserve ordering relative to Resume."
+    },
+    {
+      "claim": "Starting another simulation stops the previous one, and leaving the tree stops it too.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:66; driving-simulator/crates/godot-bridge/src/lib.rs:109; driving-simulator/crates/godot-bridge/src/lib.rs:823",
+      "holds": true,
+      "note": "Stopping also drops the welcome, timeline, buffered presses and road network."
+    },
+    {
+      "claim": "The bridge already reads vehicle files and parses them with VehicleParams::from_toml.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:992",
+      "holds": true,
+      "note": "The proposed catalogue can reuse this parser without adding a dependency or moving filesystem access into production sim-core."
+    },
+    {
+      "claim": "The bridge exposes exercise, rules, world, profile and vehicle dimensions, but no vehicle catalogue or name getter.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:417; driving-simulator/crates/godot-bridge/src/lib.rs:448; driving-simulator/crates/godot-bridge/src/lib.rs:511; driving-simulator/crates/godot-bridge/src/lib.rs:590; driving-simulator/crates/sim-protocol/src/lib.rs:231",
+      "holds": true,
+      "note": "The welcome's VehicleInfo does contain the vehicle name."
+    },
+    {
+      "claim": "The bridge has a typed-array return pattern and depends only on Godot and the three simulation crates.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:471; driving-simulator/crates/godot-bridge/Cargo.toml:13; driving-simulator/crates/sim-core/Cargo.toml:16",
+      "holds": true,
+      "note": "No bridge unit tests were found. Testing the new function through the real engine is consistent with the integration-test policy."
+    },
+    {
+      "claim": "The architecture keeps simulation parsing in sim-core and Godot adaptation in the bridge.",
+      "where": "driving-simulator/docs/architecture.md:54; driving-simulator/docs/architecture.md:60; driving-simulator/docs/architecture.md:734",
+      "holds": true,
+      "note": "The proposed production dependencies preserve this direction; test-only filesystem reads do not violate sim-core's production invariant."
+    },
+    {
+      "claim": "VehicleParams exposes the required name, mass, wheelbase, power and drive fields, and validates parsed data.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:8; driving-simulator/crates/sim-core/src/vehicle/params.rs:42; driving-simulator/crates/sim-core/src/vehicle/params.rs:51; driving-simulator/crates/sim-core/src/vehicle/params.rs:89; driving-simulator/crates/sim-core/src/vehicle/params.rs:117; driving-simulator/crates/sim-core/src/lib.rs:44",
+      "holds": true,
+      "note": "Drive is exported and serialized in lowercase. The wheel-radius/centre-of-mass constraint is present."
+    },
+    {
+      "claim": "The sedan has the values used by the proposed fixture, and existing parser tests mutate its text by replacement.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:10; driving-simulator/data/vehicles/sedan.toml:13; driving-simulator/data/vehicles/sedan.toml:18; driving-simulator/data/vehicles/sedan.toml:22; driving-simulator/data/vehicles/sedan.toml:40; driving-simulator/crates/sim-core/src/vehicle/params.rs:250",
+      "holds": true,
+      "note": "The documented power is at the wheels. The proposed 0.34 m radius is below the 0.55 m centre of mass; the fixture itself was not executed."
+    },
+    {
+      "claim": "texts.csv is ASCII, uses key,en and contains an obsolete M-menu instruction.",
+      "where": "driving-simulator/data/text/texts.csv:1; driving-simulator/data/text/texts.csv:32",
+      "holds": true,
+      "note": "Changing route.off is necessary when M is removed."
+    },
+    {
+      "claim": "The text test uses a small CSV reader, checks unique two-field rows and forbids five claim-related substrings.",
+      "where": "driving-simulator/crates/sim-core/tests/texts.rs:11; driving-simulator/crates/sim-core/tests/texts.rs:14; driving-simulator/crates/sim-core/tests/texts.rs:36; driving-simulator/crates/sim-core/tests/texts.rs:91",
+      "holds": true,
+      "note": "The substring check also rejects 'example'. common::EXERCISES explicitly enumerates nine files."
+    },
+    {
+      "claim": "Runtime directory reading has a precedent in server tests, but not in the existing sim-core tests.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:15; driving-simulator/crates/sim-core/tests/",
+      "holds": true,
+      "note": "The proposed data scans would introduce this pattern to sim-core's integration tests."
+    },
+    {
+      "claim": "Server scenario tests check recorded faults, and the baseline covers 27 drives with path and fault comparison commands.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:51; project/reviews/T-2151/baseline/README.md:3; project/reviews/T-2151/baseline/README.md:18; project/reviews/T-2151/baseline/README.md:23; project/reviews/T-2151/baseline/drives.tsv",
+      "holds": true,
+      "note": "The baseline contains 27 records. Its documented success is historical evidence, not a result rerun in this review."
+    },
+    {
+      "claim": "Replay compatibility checks the exercise, rules, world and vehicle dimensions.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:298",
+      "holds": true,
+      "note": "It deliberately permits some vehicle parameters, including engine or tyre parameters, to differ. Replay acceptance alone is not proof of complete vehicle-parameter equality."
+    },
+    {
+      "claim": "Only the simulator system page exists under docs/driving-simulator; a nested README is a capability page.",
+      "where": "docs/driving-simulator/; docs/driving-simulator/README.md:30; project-tracker/packages/core/src/docids.ts:82",
+      "holds": true,
+      "note": "The parts block is generated. The game page needs to be created unless another task creates it first."
+    },
+    {
+      "claim": "The area mappings assign game/bridge to sim-game, data to sim-packs, texts to sim-rules and vehicles to sim-vehicles.",
+      "where": "project/areas.yaml:672; project/areas.yaml:682; project/areas.yaml:698; project/areas.yaml:722; project/areas.yaml:748",
+      "holds": true,
+      "note": "The sim-core area includes the three simulation crates, as stated."
+    },
+    {
+      "claim": "The docs commands, capability headings, size limit and generated Open work rules are as described.",
+      "where": "project-tracker/packages/cli/src/program.ts:710; project-tracker/packages/cli/src/program.ts:731; project-tracker/packages/core/src/docids.ts:205; project-tracker/packages/core/src/docids.ts:251; docs/tooling/documentation-rules.md:45",
+      "holds": true,
+      "note": "docs new has --type, --visibility and --feature, but no --as. Behaviour rules and known gaps require task evidence."
+    },
+    {
+      "claim": "run.sh imports scripts and currently generates only the district pack; script UID files are retained.",
+      "where": "driving-simulator/run.sh:20; driving-simulator/run.sh:28; driving-simulator/README.md:157; driving-simulator/.gitignore:5; driving-simulator/game/",
+      "holds": true,
+      "note": "Existing scripts have adjacent UID files, and the ignore rules do not exclude them."
+    },
+    {
+      "claim": "gdext 0.5.5 provides the proposed VarDictionary/VarArray construction and insertion APIs.",
+      "where": "driving-simulator/Cargo.toml:33; driving-simulator/Cargo.lock:169; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/godot-core-0.5.5/src/builtin/collections/dictionary.rs:127; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/godot-core-0.5.5/src/builtin/collections/array.rs:228; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/godot-core-0.5.5/src/meta/args/as_arg.rs:793",
+      "holds": true,
+      "note": "The version pin was checked in the repository; API details were checked in its cached dependency source."
+    },
+    {
+      "claim": "Typed arrays cannot hold arrays or dictionaries, so VarArray is necessary.",
+      "where": "/Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/godot-core-0.5.5/src/meta/traits.rs:144",
+      "holds": false,
+      "note": "The source allows collection elements through AnyArray/AnyDictionary wrappers. VarArray remains a valid choice; only the claimed necessity is incorrect."
+    },
+    {
+      "claim": "The proposed pause/list ordering covers a finish arriving after the pause menu opens.",
+      "where": "project/reviews/T-2149/plan-1.md:475; driving-simulator/game/main.gd:241; driving-simulator/game/main.gd:284; driving-simulator/game/fault_list.gd:64; driving-simulator/crates/sim-protocol/src/lib.rs:123",
+      "holds": false,
+      "note": "Pause does not withhold pending timeline events. Finished can reopen the fault list and steal focus while the pause menu remains open."
+    },
+    {
+      "claim": "The vehicle name is the only displayed menu text outside the text catalogue.",
+      "where": "project/reviews/T-2149/plan-1.md:303; project/reviews/T-2149/plan-1.md:319; driving-simulator/crates/sim-core/src/vehicle/params.rs:117; driving-simulator/crates/sim-core/src/vehicle/params.rs:195",
+      "holds": false,
+      "note": "The plan also displays raw parser/IO diagnostics, and uses a filename stem for an invalid vehicle's title."
+    },
+    {
+      "claim": "data/text/README.md already omits route keys and would also omit the new menu/mode families.",
+      "where": "driving-simulator/data/text/README.md:3; driving-simulator/data/text/texts.csv:18",
+      "holds": true,
+      "note": "The existing omission is real, but does not justify leaving newly changed behaviour undocumented."
+    }
+  ],
+  "disagreements": [
+    "[High] The pause menu does not exclusively own input when a pending Finished event arrives. Main continues draining events and unconditionally opens the fault list (main.gd:241, :284); a populated list grabs focus (fault_list.gd:64). GUI handling precedes _unhandled_input, so the proposed menu guard cannot prevent Enter/A from activating that list and starting replay selection. See [Godot input routing](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html) and the pinned engine's [ItemList activation](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/gui/item_list.cpp#L1055). Furthermore, Restart closes the menu before closing a late-opened list, allowing _close_fault_list to send Resume before Reset. Revise §4.7 to define exclusive modal ownership, defer or suspend fault-list presentation while paused, restore appropriate focus on Resume, and prevent any Resume before Restart's Reset. Add a regression with a real queued finish event and keyboard/gamepad input.",
+    "[Medium] Section 6 explicitly overwrites fixed fixture and replay paths on every run. Concurrent menu checks can truncate or replace files another instance is reading, violating AGENTS.md:207's per-run resource isolation rule. Use a unique directory for each run, including its fixtures, replay and log, and verify two concurrent runs.",
+    "[Medium] The raw {error} interpolation introduces player-facing English messages outside texts.csv while acceptance item 7 requires stable text keys (project/tasks/T-2149.md:68). The vehicle-name requirement does not establish an exception for parser diagnostics. Revise §4.4 to use catalogue-backed player-facing error messages and retain raw diagnostics separately, or obtain an explicit acceptance amendment before claiming item 7."
+  ],
+  "missing": [
+    "Complete the input evidence: test the gamepad's Back action from the vehicle screen, exercise Back rows with the gamepad, and launch the added test mode rather than only checking its appearance. Currently part G restores the original catalogue before launching anything.",
+    "Assign the remaining screenshot capture and visual inspection explicitly. Acceptance item 1 correctly remains open until those pictures exist; headless success cannot establish layout quality.",
+    "Include final-state external review and the required documentation verification/generation steps before completion. docs/tooling/reviews.md:36 and docs/tooling/documentation-rules.md:35 require more than the proposed docs-lint-only handoff.",
+    "Update the text catalogue README for the new families, and include the described mode/text data paths in the capability page's frontmatter code list so stale detection covers them (docs/tooling/documentation-rules.md:80)."
+  ],
+  "risks": [
+    "Rebuilding the car can destroy its child camera. Reparent the existing camera before freeing the old model, preserve its local transform and selected view, and test switching to another vehicle and back.",
+    "The non-scrolling panel can overflow with several vehicles or long descriptions. Inspect the rendered menu, including disabled/error rows, before closing the visual acceptance item.",
+    "Engine-source checks support reverse input traversal and release-triggered buttons, but do not replace the proposed runtime checks for focus, injected gamepad events and quitting. The pinned [BaseButton implementation](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/gui/base_button.h#L53) confirms its release default.",
+    "Vehicle discovery synchronously reads and parses all files whenever the picker opens: roughly total file bytes plus O(V log V) sorting. This is reasonable for the current trusted local catalogue; keep that limit explicit and avoid claiming constant-time menu opening."
+  ]
+}

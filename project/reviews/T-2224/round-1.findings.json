@@ -1,0 +1,27 @@
+{
+  "summary": "Inspected all four screenshots: each is 1280×720, with complete readable menu text, unobscured rows and clear focus markers. Checked timestamps, capture code, documentation and saved MENU OK evidence. The visual criterion passes. A read-only completion check found two registry blockers; no files were changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Register the screenshot evidence on the task",
+      "where": "project/tasks/T-2224.md:20",
+      "claim": "links.code, links.tests and links.urls are all empty. The screenshots exist, but the task fails the required evidence-link gate.",
+      "why": "Owner approval is refused, and generated review context omits the evidence paths.",
+      "how_to_verify": "Load the current registry and call completionProblems(store, buildTree(store.tasks.values()), task, {assumeReview: true}). Expected: no evidence problem. Observed: 'no evidence links (links.code, links.tests or links.urls)'.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Settle the technical-documentation gate",
+      "where": "project/tasks/T-2224.md:24",
+      "claim": "docs.tech remains pending despite the completed handoff. No documentation update, delegation or explicit not-needed disposition is recorded.",
+      "why": "Owner approval remains blocked even after evidence links are added.",
+      "how_to_verify": "Run the read-only completionProblems call with assumeReview: true. Expected: no documentation problem. Observed: 'docs.tech is pending'.",
+      "confidence": "high"
+    }
+  ]
+}

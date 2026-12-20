@@ -1,0 +1,22 @@
+# First gear is engaged. Holding the starter earns one refusal. Try again with the clutch down.
+# Run: sim-headless data/scenarios/engine-refused-in-gear.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+engine = "off"
+ticks = 600
+expect_faults = []
+expect_finished = false
+
+input = [
+  { tick = 0, lever = "1" },
+  { tick = 30, lever = "1", press = ["ignition"] },
+  { tick = 240, lever = "1", starter = true },
+  { tick = 300, lever = "1" },
+  { tick = 330, lever = "1", clutch = 1.0 },
+  { tick = 360, lever = "1", clutch = 1.0, starter = true },
+  { tick = 480, lever = "1", clutch = 1.0 },
+]

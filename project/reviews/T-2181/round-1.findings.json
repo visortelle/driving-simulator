@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed all scoped changes against the acceptance criterion, system rules, module rules, and both documentation pages, including replay trimming, restore/take-over, fault selection, and transport limits. Ran existing binaries: 13 replay tests, two recording integration tests, the release measurement, and the frame-size test passed. Measured byte counts matched the documentation; hour-long replay loads took 0.41 s without traffic and 2.62 s with traffic. No files changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "The recording cap is not enforced when its newest snapshot exceeds it",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:425",
+      "claim": "Trimming stops with one key frame remaining even when that frame alone exceeds the bound. Snapshot size has no corresponding limit: accepted configuration strings and accumulated simulation state can exceed 32 MiB. Thus the documented unconditional cap and guarantee that an exported recording fits one transport frame do not hold.",
+      "why": "Large worlds or growing simulation state can leave the recording above its advertised memory limit indefinitely. Removing older intervals cannot resolve this case.",
+      "how_to_verify": "Create a valid free-driving configuration with vehicle.name containing RECORDING_BYTES + 1 characters, construct Host::new, and retrieve its recording before and after 300 ticks. Assert that the drive advances and the recording stays within RECORDING_BYTES. The size assertion fails because the retained snapshot already exceeds the cap. The existing one-byte-bound unit test also explicitly confirms this behavior at smaller scale.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Faults still retained near the recording start cannot be selected for replay",
+      "where": "driving-simulator/game/main.gd:530",
+      "claim": "Fault selection subtracts 180 ticks and clamps only to the attempt's start. After the new trimming advances the recording start, a fault within its first 180 retained ticks requests a discarded tick, even though the fault itself remains replayable. The live state does not expose the recording start for the client to clamp against.",
+      "why": "A learner receives an out-of-range refusal for a fault whose recording is still available. This affects retained faults as well as the intentionally discarded older faults described in the handoff.",
+      "how_to_verify": "Exercise fault selection against a real bounded host with an attempt starting at 0, retained recording starting at 1500, and a fault at 1560. Selecting that row should play from 1500 and reach the fault. The current handler requests tick 1380 and receives Declined, while a direct PlayFrom at 1500 succeeds.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "The test-only host constructor expands the shipping public API",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:69",
+      "claim": "Host::recording_within is explicitly introduced for tests but is public in ordinary production builds. Shared module rule 9 requires test-only helpers behind a test-support feature; no applicable exception covers this constructor.",
+      "why": "Production consumers acquire an unnecessary configurable retention API, including the ability to disable the default bound, which must then be maintained as part of the module's public contract.",
+      "how_to_verify": "Compile a consumer with the normal sim-server dependency and call Host::recording_within(sim, Mode::Lockstep, usize::MAX). It currently compiles without test support; the test-only entry point should be unavailable in that build.",
+      "confidence": "high"
+    }
+  ]
+}

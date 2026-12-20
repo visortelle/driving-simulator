@@ -1,0 +1,354 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2231](http://127.0.0.1:4400/t/T-2231) against the current implementation, tests, documentation and system rules. Round 1’s three disagreements are addressed, and the proposed module boundaries fit the project. The clash rule still overlooks the focused fault list, and two regression-test fixtures need correction. No files were changed or runtime tests executed.",
+  "verified": [
+    {
+      "claim": "The task is size m, claimed by claude, and authorized to use the existing settings appearance without a drawn design.",
+      "where": "project/tasks/T-2231.md:7; project/tasks/T-2231.md:32; project/tasks/T-2231.md:52; project/work/T-2231.md:6",
+      "holds": true,
+      "note": "The plain presentation is explicitly authorized in the work log."
+    },
+    {
+      "claim": "The revised planning-policy attribution distinguishes the decision's target workflow from this lane's brief.",
+      "where": "project/decisions/D-0160.md:123; project/decisions/D-0160.md:177; .git/claude-handover-2026-12-06/driving-simulator/lanes/briefs/T-2231.md:3",
+      "holds": true,
+      "note": "The decision assigns key-level planning to Fable; this lane explicitly assigns the plan to its Opus builder and review to Codex."
+    },
+    {
+      "claim": "Building must wait for the settings approval and overlapping vehicle work.",
+      "where": ".git/claude-handover-2026-12-06/driving-simulator/lanes/briefs/T-2231.md:7; project/tasks/T-2150.md:6; project/tasks/T-2203.md:6",
+      "holds": true,
+      "note": "Settings remains in review and the vehicle task remains in progress. The build gate is not currently satisfied."
+    },
+    {
+      "claim": "Acceptance now specifies six groups, and instrument-panel help remains conditional.",
+      "where": "project/tasks/T-2231.md:62; project/tasks/T-2231.md:68; project/work/T-2231.md:18; project/tasks/T-2155.md:6",
+      "holds": true,
+      "note": "The sixth group is recorded in the amendment. The help task is still todo."
+    },
+    {
+      "claim": "The coordinator's amendments cover the fault-list hint, vehicle-page update, module-page link, system-model sentence and documentation lint.",
+      "where": "project/work/T-2231.md:21",
+      "holds": true,
+      "note": "The work log corroborates those scope amendments."
+    },
+    {
+      "claim": "Bindings are constants installed once during startup, with no remapping screen.",
+      "where": "driving-simulator/game/main.gd:47; driving-simulator/game/main.gd:74; driving-simulator/game/main.gd:82; driving-simulator/game/main.gd:202; driving-simulator/game/main.gd:602",
+      "holds": true,
+      "note": "The proposed extraction addresses the current implementation."
+    },
+    {
+      "claim": "Keys use physical_keycode, pad buttons leave device at its default, and menu pad bindings are added only when absent.",
+      "where": "driving-simulator/game/main.gd:606; driving-simulator/game/main.gd:610; driving-simulator/game/main.gd:614",
+      "holds": true,
+      "note": "The ui_accept explanation is present in the source comment; engine behavior still requires the planned probe."
+    },
+    {
+      "claim": "The documented engine version is Godot 4.7.2, and run.sh shares one local user-data home.",
+      "where": "driving-simulator/README.md:49; driving-simulator/game/project.godot:2; driving-simulator/game/project.godot:11; driving-simulator/run.sh:13; driving-simulator/run.sh:33",
+      "holds": true,
+      "note": "project.godot identifies 4.7; the README supplies the patch version. The launcher overrides HOME for every run."
+    },
+    {
+      "claim": "Five raw axes come from the first pad; triggers combine by max, nonzero stick steering replaces keyboard steering, and gaze uses raw values.",
+      "where": "driving-simulator/game/main.gd:548; driving-simulator/game/main.gd:555; driving-simulator/game/main.gd:558; driving-simulator/game/main.gd:565",
+      "holds": true,
+      "note": "The five axes are two triggers, left-stick X and right-stick X/Y."
+    },
+    {
+      "claim": "The current dead zone is 0.12 without nearby provenance, and its helper rescales the remaining range.",
+      "where": "driving-simulator/game/main.gd:84; driving-simulator/game/main.gd:596",
+      "holds": true,
+      "note": "Recording its historical origin and design-choice grade is appropriate."
+    },
+    {
+      "claim": "The menu prevents player controls reaching the simulation, and the local controls variable would shadow the proposed member.",
+      "where": "driving-simulator/game/main.gd:327",
+      "holds": true,
+      "note": "Autopilot is the explicit exception to the menu gate."
+    },
+    {
+      "claim": "Number shortcuts use raw physical-key arithmetic while other game commands use actions.",
+      "where": "driving-simulator/game/main.gd:424; driving-simulator/game/main.gd:438; driving-simulator/game/main.gd:450",
+      "holds": true,
+      "note": "The fixed exercise_number action can expose those shortcuts without changing their digit interpretation."
+    },
+    {
+      "claim": "Three main-scene strings and the fault-list hint hard-code remappable keys; HELP is also static.",
+      "where": "driving-simulator/game/main.gd:42; driving-simulator/game/main.gd:386; driving-simulator/game/main.gd:393; driving-simulator/game/main.gd:536; driving-simulator/game/main.gd:721; driving-simulator/game/fault_list.gd:38",
+      "holds": true,
+      "note": "The first two strings are updated per frame. The fault-list hint is currently a local label without a setter."
+    },
+    {
+      "claim": "K and P use a fixed replay path, and saving creates the directory and overwrites that file.",
+      "where": "driving-simulator/game/main.gd:36; driving-simulator/game/main.gd:462; driving-simulator/crates/godot-bridge/src/lib.rs:205",
+      "holds": true,
+      "note": "Injecting replay_file into the test instance addresses round 1's destructive-write finding."
+    },
+    {
+      "claim": "Path injection already exists for vehicles, and injected settings stores are honored.",
+      "where": "driving-simulator/game/main.gd:116; driving-simulator/game/main.gd:189",
+      "holds": true,
+      "note": "Ordinary test instances and screenshot runs otherwise use in-memory settings. That existing protection does not redirect replay writes."
+    },
+    {
+      "claim": "Settings routing already recognizes settings-prefixed screens; unknown engine-setting keys have no matching action.",
+      "where": "driving-simulator/game/main.gd:761; driving-simulator/game/main.gd:822; driving-simulator/game/main.gd:868; driving-simulator/game/main.gd:903; driving-simulator/game/main.gd:918; driving-simulator/game/settings_engine.gd:90",
+      "holds": true,
+      "note": "The dedicated controls branch and registered screen fit the existing composition point."
+    },
+    {
+      "claim": "The screenshot loop already visits every page returned by settings.pages().",
+      "where": "driving-simulator/game/main.gd:9; driving-simulator/game/main.gd:193; driving-simulator/game/main.gd:1007",
+      "holds": true,
+      "note": "The controls page will be included automatically; the extra listening, refusal and scrolled states need explicit captures."
+    },
+    {
+      "claim": "The fault list pauses the drive and permits ordinary game letters such as P to reach the game.",
+      "where": "driving-simulator/game/main.gd:477; driving-simulator/game/fault_list.gd:28; driving-simulator/game/tests/exercise.gd:108; driving-simulator/reviews/slice-2-round-2.md:112",
+      "holds": true,
+      "note": "The existing real-event test establishes P's routing. It does not establish that Enter or navigation inputs behave the same way."
+    },
+    {
+      "claim": "All ui_* actions are menu-only and therefore cannot conflict with drive commands.",
+      "where": "project/reviews/T-2231/plan-2.md:456; project/reviews/T-2231/plan-2.md:564; driving-simulator/game/fault_list.gd:25; driving-simulator/game/fault_list.gd:65; docs/driving-simulator/sim-game/README.md:162",
+      "holds": false,
+      "note": "The focused fault list also uses UI navigation and acceptance. Enter and A choose a fault while game commands such as closing the list and playing a replay remain relevant."
+    },
+    {
+      "claim": "Menu rows are buttons with optional details and values, explicit focus neighbors, and Left/Right stepping.",
+      "where": "driving-simulator/game/menu.gd:143; driving-simulator/game/menu.gd:165; driving-simulator/game/menu.gd:205; driving-simulator/game/menu.gd:315; driving-simulator/game/menu.gd:351",
+      "holds": true,
+      "note": "Plain values and section headings are additions to this renderer."
+    },
+    {
+      "claim": "The menu handles Back and swallows keys and pad buttons, but not motion; its nominal width and row-height cap are 560 and 440.",
+      "where": "driving-simulator/game/menu.gd:21; driving-simulator/game/menu.gd:25; driving-simulator/game/menu.gd:272",
+      "holds": true,
+      "note": "Listening introduces an earlier input stage and additional motion handling."
+    },
+    {
+      "claim": "Settings screens enumerate store pages, filter supported kinds, append Defaults/Back and return to the selected page.",
+      "where": "driving-simulator/game/settings_menu.gd:13; driving-simulator/game/settings_menu.gd:31; driving-simulator/game/settings_menu.gd:37; driving-simulator/game/settings_menu.gd:59; driving-simulator/game/settings_menu.gd:86; driving-simulator/game/settings_menu.gd:100; driving-simulator/game/settings_menu.gd:147",
+      "holds": true,
+      "note": "The existing comment anticipates dedicated screens for other kinds, but no such screen registration exists yet."
+    },
+    {
+      "claim": "The store uses user://settings.json version 1 and accepts non-null values for unknown kinds.",
+      "where": "driving-simulator/game/settings.gd:22; driving-simulator/game/settings.gd:381",
+      "holds": true,
+      "note": "A Dictionary-only bindings kind supplies the validation currently missing."
+    },
+    {
+      "claim": "value and set_values currently share containers, rows deep-copies, and unknown-kind textual defaults remain strings.",
+      "where": "driving-simulator/game/settings.gd:63; driving-simulator/game/settings.gd:68; driving-simulator/game/settings.gd:95; driving-simulator/game/settings.gd:400; driving-simulator/game/settings.gd:404",
+      "holds": true,
+      "note": "The proposed copies must cover both stored containers and mutable defaults."
+    },
+    {
+      "claim": "Defaults removes described keys while preserving others; malformed pages are backed up; refused values remain stored.",
+      "where": "driving-simulator/game/settings.gd:110; driving-simulator/game/settings.gd:228; driving-simulator/game/settings.gd:273; driving-simulator/game/settings.gd:290",
+      "holds": true,
+      "note": "Preserving unknown actions inside bindings still requires the controls-specific logic."
+    },
+    {
+      "claim": "Each saved change sorts and serializes the whole object, writes a temporary file, verifies it and renames it.",
+      "where": "driving-simulator/game/settings.gd:303; driving-simulator/game/settings.gd:348; docs/driving-simulator/sim-game/settings.md:142",
+      "holds": true,
+      "note": "The revised cost model correctly includes retained content and the unbounded whole-file persistence cost."
+    },
+    {
+      "claim": "The settings CSV has the cited pages, kinds, provenance and eight-column header; short rows are skipped.",
+      "where": "driving-simulator/data/settings/settings.csv:1; driving-simulator/data/settings/settings.csv:12; driving-simulator/data/settings/settings.csv:19; driving-simulator/data/settings/settings.csv:27; driving-simulator/game/settings.gd:177",
+      "holds": true,
+      "note": "The proposed controls,bindings row has eight fields."
+    },
+    {
+      "claim": "The proposed declaration has 35 actions, 28 changeable actions, eight axis actions and five newly introduced actions, preserving current key/button defaults.",
+      "where": "project/reviews/T-2231/plan-2.md:3.1; driving-simulator/game/main.gd:47; driving-simulator/game/main.gd:74; driving-simulator/game/main.gd:548",
+      "holds": true,
+      "note": "Compared all 25 existing keyboard-action defaults and 12 pad-button defaults. The five additions are four look_stick actions and exercise_number."
+    },
+    {
+      "claim": "Validating the resulting bindings atomically removes round 1's blanket pair exemption.",
+      "where": "project/reviews/T-2231/plan-2.md:445; driving-simulator/game/main.gd:50; driving-simulator/game/main.gd:51",
+      "holds": true,
+      "note": "A key/button change now checks the partner's retained input; an axis move replaces both halves before validation."
+    },
+    {
+      "claim": "Part D's stated sequence proves keyboard/stick arbitration and isolates a partner-only axis conflict.",
+      "where": "project/reviews/T-2231/plan-2.md:813; project/reviews/T-2231/plan-2.md:454; driving-simulator/game/main.gd:550",
+      "holds": false,
+      "note": "It tests A after replacing A with N and inverting the axis. Also right_x+ already conflicts directly with look_stick_right, before the proposed partner-side conflict."
+    },
+    {
+      "claim": "Replays contain simulation controls and presses, not physical keys, and the proposed changes do not alter simulation build-id inputs.",
+      "where": "driving-simulator/crates/sim-core/src/input.rs:11; driving-simulator/crates/sim-core/build.rs:37",
+      "holds": true,
+      "note": "GDScript, data files and integration tests are excluded from that hash. Compatibility still assumes unchanged hashed sources and compiler outside this task."
+    },
+    {
+      "claim": "Adding the controls page and bindings key requires no settings-file version change.",
+      "where": "docs/driving-simulator/sim-game/settings.md:165; driving-simulator/game/settings.gd:221",
+      "holds": true,
+      "note": "This supports additive keys. A future change to an existing key's meaning would need separate version consideration."
+    },
+    {
+      "claim": "The settings text test pins three pages, requires per-setting texts, rejects unknown kinds and checks provenance.",
+      "where": "driving-simulator/crates/sim-core/tests/texts.rs:367; driving-simulator/crates/sim-core/tests/texts.rs:378; driving-simulator/crates/sim-core/tests/texts.rs:459; driving-simulator/crates/sim-core/tests/texts.rs:481; driving-simulator/crates/sim-core/tests/texts.rs:559",
+      "holds": true,
+      "note": "The planned adaptations are necessary for the new page and kind."
+    },
+    {
+      "claim": "The menu check pins three settings pages, verifies bindings, rejects untranslated prefixes and checks the non-breaking D-pad spelling.",
+      "where": "driving-simulator/game/tests/menu.gd:108; driving-simulator/game/tests/menu.gd:175; driving-simulator/game/tests/menu.gd:1000; driving-simulator/game/tests/menu.gd:1087",
+      "holds": true,
+      "note": "Extending its page enumeration and prefix checks will cover the controls screen."
+    },
+    {
+      "claim": "Settings check parts C and H require conventional value rows, and its restart child uses a separate user-data folder.",
+      "where": "driving-simulator/game/tests/settings.gd:229; driving-simulator/game/tests/settings.gd:525; driving-simulator/game/tests/settings.gd:590; driving-simulator/game/tests/settings.gd:626; driving-simulator/game/tests/settings.gd:1118; driving-simulator/game/tests/settings.gd:1188",
+      "holds": true,
+      "note": "Skipping controls there is appropriate with the proposed dedicated coverage."
+    },
+    {
+      "claim": "The settings check provides run-directory isolation, bounded polling, success markers and a paused common tick for replay comparison.",
+      "where": "driving-simulator/game/tests/settings.gd:71; driving-simulator/game/tests/settings.gd:88; driving-simulator/game/tests/settings.gd:414; driving-simulator/game/tests/settings.gd:480; driving-simulator/game/tests/settings.gd:1262; driving-simulator/game/tests/settings.gd:1378",
+      "holds": true,
+      "note": "The revised replay test follows the relevant synchronization pattern rather than comparing states sampled during an advancing drive."
+    },
+    {
+      "claim": "Only exercise, menu and settings checks currently parse real input events; simulated pad events use device 0.",
+      "where": "driving-simulator/game/tests/exercise.gd:119; driving-simulator/game/tests/menu.gd:1160; driving-simulator/game/tests/settings.gd:1337",
+      "holds": true,
+      "note": "Confirmed by searching game/tests for parse_input_event."
+    },
+    {
+      "claim": "The existing rewind_finish check writes the fixed player replay and then requests playback through main.",
+      "where": "driving-simulator/game/tests/rewind_finish.gd:231; driving-simulator/game/tests/rewind_finish.gd:236",
+      "holds": true,
+      "note": "The proposed follow-up needs both replay_file injection and changing the save destination. Skipping this check avoids that existing destructive write."
+    },
+    {
+      "claim": "Cargo needs the simulator manifest from the repository root, and a Godot check needs its OK marker as well as exit 0.",
+      "where": "driving-simulator/Cargo.toml; driving-simulator/README.md:56; driving-simulator/README.md:171",
+      "holds": true,
+      "note": "There is no root Cargo.toml. The revised command supplies --manifest-path."
+    },
+    {
+      "claim": "Traffic can exceed the lane's command limit, while traffic_pictures and traffic_frames require a window.",
+      "where": "driving-simulator/game/tests/traffic.gd:12; driving-simulator/game/tests/traffic.gd:23; driving-simulator/docs/architecture.md:115",
+      "holds": true,
+      "note": "The stated exclusions have repository support and must remain explicit in the handoff."
+    },
+    {
+      "claim": "Texts use stable CSV keys, prohibit the listed claims and require the non-breaking D-pad spelling.",
+      "where": "driving-simulator/data/text/texts.csv:1; driving-simulator/data/text/texts.csv:96; driving-simulator/data/text/texts.csv:116; driving-simulator/crates/sim-core/tests/texts.rs:21; driving-simulator/crates/sim-core/tests/texts.rs:71; driving-simulator/crates/sim-core/tests/texts.rs:213; driving-simulator/data/text/README.md:14",
+      "holds": true,
+      "note": "The proposed control.* family fits the existing convention."
+    },
+    {
+      "claim": "The vehicle spec lists the future drivetrain controls and modifier-held unit controls; later controller work includes device profiles and clash display.",
+      "where": "project/specs/SPEC-sim-vehicles.md:359; project/specs/SPEC-sim-vehicles.md:515; project/tasks/T-2153.md:65; project/tasks/T-2155.md:66",
+      "holds": true,
+      "note": "Declaring controls with their consuming task is consistent with those boundaries. Chords and device profiles remain separate work."
+    },
+    {
+      "claim": "Reference pages retain What it covers and Reference; the page budget excludes generated blocks and reference paths; completed gaps must be rewritten.",
+      "where": "docs/tooling/documentation-rules.md:35; docs/tooling/documentation-rules.md:45; docs/tooling/documentation-rules.md:51; docs/tooling/documentation-rules.md:53; project-tracker/packages/core/test/docids.test.ts:83",
+      "holds": true,
+      "note": "The revised reference-page outline follows the required template."
+    },
+    {
+      "claim": "Documentation requires touch/check and lint, with the cited standalone lint command and prose limits.",
+      "where": "docs/tooling/documentation-rules.md:38; docs/tooling/tracker/docs-lint.md:35; docs/tooling/tracker/docs-lint.md:50; docs/tooling/tracker/docs-lint.md:63",
+      "holds": true,
+      "note": "The command runs the documentation lint; its scope includes the amended pages."
+    },
+    {
+      "claim": "The game capability page is 20,304 bytes and the settings reference is 19,033 bytes.",
+      "where": "docs/driving-simulator/sim-game/README.md; docs/driving-simulator/sim-game/settings.md",
+      "holds": true,
+      "note": "These are byte counts including generated content, not the documentation checker’s character measure."
+    },
+    {
+      "claim": "The cited three-page descriptions, input sections, settings contracts and vehicle controls gap exist.",
+      "where": "docs/driving-simulator/sim-game/README.md:57; docs/driving-simulator/sim-game/README.md:59; docs/driving-simulator/sim-game/README.md:154; docs/driving-simulator/sim-game/README.md:202; docs/driving-simulator/sim-game/settings.md:165; docs/driving-simulator/sim-game/settings.md:213; docs/driving-simulator/sim-vehicles/README.md:61; docs/driving-simulator/sim-vehicles/README.md:222",
+      "holds": true,
+      "note": "The planned amendments cover these locations, but additional stale statements are identified under missing."
+    },
+    {
+      "claim": "The README's keys become defaults, and the architecture's P/T examples need the same qualification.",
+      "where": "driving-simulator/README.md:77; driving-simulator/README.md:89; driving-simulator/README.md:103; driving-simulator/README.md:108; driving-simulator/docs/architecture.md:33; driving-simulator/docs/architecture.md:48; driving-simulator/docs/architecture.md:62; driving-simulator/docs/architecture.md:117",
+      "holds": true,
+      "note": "Input mapping remains correctly assigned to the client; the number shortcuts remain fixed."
+    },
+    {
+      "claim": "The old input path makes eight action queries and the proposed path about eleven.",
+      "where": "project/reviews/T-2231/plan-2.md:1041; driving-simulator/game/main.gd:548; driving-simulator/game/main.gd:552; driving-simulator/game/main.gd:573",
+      "holds": false,
+      "note": "The current path makes eleven action queries, plus five raw-axis reads and connected-pad enumeration. The proposed path describes fourteen direct Input calls, counting get_axis as one."
+    },
+    {
+      "claim": "Performance claims require a command, machine and date, and settings file size/write time are unbounded.",
+      "where": "docs/driving-simulator/system-model.md:170; docs/driving-simulator/sim-game/settings.md:152",
+      "holds": true,
+      "note": "The revised measurement approach resolves round 1's unsupported timing and size bounds."
+    },
+    {
+      "claim": "Game scripts are outside current module-size measurements; their settings contracts separate storage, engine application, screens and composition.",
+      "where": "docs/driving-simulator/modules.md:33; docs/driving-simulator/modules.md:133; docs/driving-simulator/sim-game/settings.md:179; docs/driving-simulator/sim-game/settings.md:193; docs/driving-simulator/sim-game/settings.md:208; docs/driving-simulator/sim-game/settings.md:224",
+      "holds": true,
+      "note": "The proposed controls/store/screens/main separation respects those contracts and the project's documented enforcement exceptions."
+    },
+    {
+      "claim": "The module-page link and rule-7 evidence are appropriate documentation locations.",
+      "where": "docs/driving-simulator/modules.md:33; docs/driving-simulator/system-model.md:130",
+      "holds": true,
+      "note": "Rule 7 already records the settings replay comparison; controls-specific evidence belongs alongside it."
+    },
+    {
+      "claim": "The build verdict must be logged before implementation, and code/test references are set through track set using bare test paths.",
+      "where": "docs/tooling/reviews.md:142; docs/tooling/reviews.md:151; docs/tooling/reference/track.md:272; docs/tooling/tracker/test-references.md:39; project/tasks/T-2231.md:23",
+      "holds": true,
+      "note": "The task's code and test links are currently empty; the plan assigns their completion."
+    },
+    {
+      "claim": "The lane requires root-relative nix commands, evidence-based acceptance ticks, format/lint checks and a three-part handoff.",
+      "where": ".git/claude-handover-2026-12-06/driving-simulator/lanes/RULES-SIM.md:41; .git/claude-handover-2026-12-06/driving-simulator/lanes/RULES-SIM.md:71; .git/claude-handover-2026-12-06/driving-simulator/lanes/RULES-SIM.md:79; .git/claude-handover-2026-12-06/driving-simulator/lanes/RULES-SIM.md:101",
+      "holds": true,
+      "note": "The revised order of work includes these requirements."
+    },
+    {
+      "claim": "The screenshot guard distinguishes success, failure, timeout and owner presence.",
+      "where": ".git/claude-handover-2026-12-06/driving-simulator/lanes/bin/shots.sh:3; .git/claude-handover-2026-12-06/driving-simulator/lanes/bin/shots.sh:7",
+      "holds": true,
+      "note": "It additionally returns exit 4 when another screenshot run fails to release the lock in time."
+    },
+    {
+      "claim": "Godot-generated UID files are tracked alongside scripts.",
+      "where": "driving-simulator/game/main.gd.uid; driving-simulator/game/fault_list.gd.uid; driving-simulator/game/tests/district.gd.uid",
+      "holds": true,
+      "note": "Confirmed in the Git index."
+    }
+  ],
+  "disagreements": [
+    "Medium — The blanket ui_* exemption in sections 3.3 and 3.6 overlooks the focused fault list. That list uses Enter/A to activate a fault and arrows to navigate (fault_list.gd:25–31, 65–68; sim-game/README.md:162–164), while main still supports closing the list, saving/playing a replay and taking over there (main.gd:444–472). The proposed rule accepts fault_list -> Enter, making the displayed close binding also activate a recording row. Define conflicts across the actual overlapping input contexts, including the fault list: reject conflicting assignments for commands that must work there, or specify arbitration that preserves both behaviors. Add real-event keyboard and gamepad tests through the focused list.",
+    "Medium — Part D does not prove two promised regressions as written. It replaces steer_left's key with N and inverts the axis before asserting that A plus positive stick produces -0.5; A is then unbound, so the stick alone satisfies the assertion. Its held_pair case also has a direct conflict first: right_x+ belongs to look_stick_right. Specify fresh binding fixtures for each case. Test keyboard alone, stick alone and their combination under known defaults; for the partner-only collision, free the directly requested input while leaving its opposite occupied, then verify atomic refusal."
+  ],
+  "missing": [
+    "Add real-event coverage for the migrated gaze mapping: default and remapped right-stick directions, sector boundaries, release to neutral and interaction with the five look keys. The raw-strength probe alone does not establish preservation of main.gd:565–572.",
+    "Update the settings reference's descriptions of parts C and D/E/F, not only H: settings.md:240–245 will otherwise still claim those checks change every setting after controls are excluded. Qualify the restart-gamepad gap at sim-game/README.md:222 as lacking a default binding, since this task allows assigning one.",
+    "Correct the input-query counts in section 11. Distinguish the page's 37 focusable rows from its six additional group headings when reporting its size.",
+    "Handle screenshot-wrapper exit 4 explicitly as a run that produced no evidence; retry within the lane's limits or record the pictures as outstanding."
+  ],
+  "risks": [
+    "Godot's mixed-event strength, release, device matching and key-name assumptions remain unexecuted. Keep part A as a strict gate; a failed probe requires reviewing the replacement approach before dependent implementation.",
+    "Capture and settling must suppress navigation, activation and returning axis motion without leaving actions held. Preserve the real-event acceptance, refusal, cancellation and release tests.",
+    "InputMap is process-global. Restore probe events/actions and bindings between fixtures and main instances; freeing a main alone does not restore the map.",
+    "The build hold remains active: [T-2150](http://127.0.0.1:4400/t/T-2150) is in review and [T-2203](http://127.0.0.1:4400/t/T-2203) is in progress. Re-read affected contents after approval, including any newly added controls.",
+    "Every binding change synchronously copies and rewrites retained settings content. Report actual measurements and avoid presenting the small default file as a bound on user-edited files."
+  ]
+}

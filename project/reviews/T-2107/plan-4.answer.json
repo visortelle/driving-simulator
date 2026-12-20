@@ -1,0 +1,334 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed round 4 of [T-2107](http://127.0.0.1:4400/t/T-2107), including [T-2321](http://127.0.0.1:4400/t/T-2321), against the simulator's source, tests, data, system model, module contracts and [D-0184](http://127.0.0.1:4400/decisions#D-0184). The revised anticipation rule and redraw invariant address round 3's examples. Independent numerical checks found further failures in gap admission, route bounds and geometric clearance. All 26 hashes initially matched. Two files changed during the review. Verification was read-only, with arithmetic reproductions and in-memory documentation measurements. No build or simulation suite was run.",
+  "verified": [
+    {
+      "claim": "The task is in progress, sized m, under the other-drivers parent, with four acceptance items and empty dependency and code/test links.",
+      "where": "project/tasks/T-2107.md:2-26,59-68",
+      "holds": true,
+      "note": "The proposed increase to l is credible. The tracker will warn about a large leaf task under project-tracker/packages/core/src/check.ts:110-111."
+    },
+    {
+      "claim": "The unmarked sim-traffic area defaults to key, and the planning substitution and delegated building instructions are recorded.",
+      "where": "project/areas.yaml:738-747, project/decisions/D-0160.md:123-134, project/work/T-2107.md:12, .git/claude-handover-2026-12-06/sim-extra/T-2107/opus-brief-1.md:1, .git/claude-handover-2026-12-06/sim-extra/codex/T-2264-prompt.md:5",
+      "holds": true,
+      "note": "The repository records the quoted instructions. The earlier quota contingency is also recorded in .git/claude-handover-2026-12-06/sim-extra/STATE.md:871-873."
+    },
+    {
+      "claim": "The previous three plan reviews returned revise with high confidence, and round 3 had two disagreements, two missing items, five risks and two false claims.",
+      "where": "project/reviews/T-2107/plan-1.answer.json:2-4, project/reviews/T-2107/plan-2.answer.json:2-4, project/reviews/T-2107/plan-3.answer.json:2-296",
+      "holds": true,
+      "note": "The earlier logs record gpt-6-astra at max. The round 4 log records gpt-6.3-astra at max. Absence of earlier findings does not independently establish correctness of the remaining design."
+    },
+    {
+      "claim": "An independent model must review the final build before delegated approval.",
+      "where": "project/decisions/D-0154.md:18, docs/tooling/reviews.md:174-179",
+      "holds": true,
+      "note": "Deferring the Claude cross-review as instructed leaves the task in review with an outstanding external-review warning."
+    },
+    {
+      "claim": "The room-handling prerequisite was handed off at 20:13Z, and the standoff prerequisite has an F2 build with review fixes still in progress.",
+      "where": "project/work/T-2249.md:31-45, project/tasks/T-2249.md:6, project/tasks/T-2250.md:6, .git/claude-handover-2026-12-06/sim-extra/T-2250/build-report.md:11-38",
+      "holds": true,
+      "note": "The latter's saved F2 fingerprint is 19ec28163d2ab015. Its traffic.rs matches the reviewed production source."
+    },
+    {
+      "claim": "The plan's 26 hashes and its latest 170-file fingerprint describe the recorded base.",
+      "where": "project/reviews/T-2107/plan-4.md:16-52, project/reviews/T-2151/baseline/README.md:16",
+      "holds": true,
+      "note": "All 26 initially matched, with fingerprint 8f33cc90a7eafd94. On the final recheck traffic_tests.rs had grown from 6,303 to 6,316 lines and checks.md had changed. The new fingerprint was 6ae12490b96d061b. Earlier observation times and intermediate fingerprints were not independently established."
+    },
+    {
+      "claim": "traffic.rs has 2,235 physical lines and 2,031 production lines, traffic_map.rs has 507, and the recorded size table still gives 2,006 for traffic.rs.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs, driving-simulator/crates/sim-core/src/traffic_map.rs, tools/module-graph.py:346-354, project/module-sizes.yaml:180-187",
+      "holds": true,
+      "note": "Recomputed with the repository's counting functions. The proposed growth gives approximately 2,414-2,484 production lines. The final count remains an implementation check."
+    },
+    {
+      "claim": "The decision permits this task to proceed with a structural braking fix, strict safety assertions and individually recorded numerical discrepancies.",
+      "where": "project/decisions/D-0184.md:30, project/reviews/decisions/D-0184/round-3.answer.json:105-107, project/tasks/T-2306.md:70-82",
+      "holds": true,
+      "note": "The decision retains every existing discrete equality. Structural changes, unsafe gaps, overtaking and overlap receive no exception."
+    },
+    {
+      "claim": "The follow-ups for wider roads, merging, measurement, numerical regressions, authoritative geometry and the named structural defects have been filed.",
+      "where": "project/tasks/T-2303.md:61-74, project/tasks/T-2304.md:3, project/tasks/T-2305.md:3, project/tasks/T-2306.md:70-82, project/tasks/T-2308.md:63-66, project/tasks/T-2311.md:79, project/tasks/T-2313.md through project/tasks/T-2321.md",
+      "holds": true,
+      "note": "Renumbering and multi-junction preparation are explicitly included in the wider-road follow-up."
+    },
+    {
+      "claim": "Lane changes remain undelivered, and the original brief calls for route-required changes with safety checks and no overtaking.",
+      "where": "docs/driving-simulator/sim-traffic/README.md:49-56,276, driving-simulator/docs/briefs/slice-4.md:95-96, driving-simulator/crates/sim-core/src/traffic.rs:129-151",
+      "holds": true,
+      "note": "The current car has neither a lane-change record nor a redraw generation."
+    },
+    {
+      "claim": "The current route walk chooses among adjacent entries, follows joined pieces and subsequently considers only lanes reached through selected junction paths.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:861-890,901-944,958-1041",
+      "holds": true,
+      "note": "Schedule draws the kind and driver before the route. Draws 8, 9 and 10+n perform the described choices. The existing nested iteration limits do not establish a bound on total route links."
+    },
+    {
+      "claim": "The district has two northbound entries and the stated turn restrictions at the signals, Mill lane and North street.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:1930-1956, driving-simulator/crates/district-gen/src/junctions.rs:113-133, driving-simulator/data/worlds/district.toml:31-40,83-112",
+      "holds": true,
+      "note": "Straight excludes the dedicated left lane, left starts from lane 0 and right from the outer lane. The proposed 0.25 left share at Mill lane follows from the available turns and their weights."
+    },
+    {
+      "claim": "The district geometry supports the stated approximate S2, S3 and S4 lengths, crossing, solid approach and blocked-lane scene.",
+      "where": "driving-simulator/crates/district-gen/src/lanes.rs:12,98-107,145,294-315, driving-simulator/crates/district-gen/src/extras.rs:20,166-178, driving-simulator/data/worlds/district.toml:31-40,98-101,127-128, driving-simulator/crates/sim-core/src/traffic_tests.rs:196-203",
+      "holds": true,
+      "note": "The lengths are about 183.5 and 85.125 m. The crossing spans approximately 89.75-93.75 m on S2. The standing player's rear is about 39.5 m into S3, consistent with the blocked-window argument."
+    },
+    {
+      "claim": "On the district's main road the last possible start is always 41-49 m before the line.",
+      "where": "project/reviews/T-2107/plan-4.md:403-411,898, driving-simulator/data/worlds/district.toml:98-101,127-128",
+      "holds": false,
+      "note": "That approximation applies to unobstructed S3 and S4. On S2 the solid approach and crossing can put the last start approximately 81 or 142 m before the line, depending on vehicle and speed factor."
+    },
+    {
+      "claim": "The shipped driver data support the stated speed factors, gap thresholds, braking rates, clearance, look-ahead, turn shares and dimensions.",
+      "where": "driving-simulator/data/traffic/default.toml:39-91,100-113, driving-simulator/crates/sim-core/src/traffic_data.rs:114-178",
+      "holds": true,
+      "note": "Version 3 has lateral acceleration 2, emergency braking 9, look-ahead 150, queue speed 3, clearance 0.2 and lengths 4.4 and 5.4 m. Configuration validation does not require acceleration to be below comfortable deceleration."
+    },
+    {
+      "claim": "The proposed smooth-step calculations give approximately 36.9-43.4 m, a 3.12 s front sweep, the stated midpoint crossing and an emergency lateral contribution of about 1.0-1.2 m/s².",
+      "where": "project/reviews/T-2107/plan-4.md:217-228, driving-simulator/data/traffic/default.toml:46-55,100-111",
+      "holds": true,
+      "note": "Recomputed for the shipped parameters at constant desired speed. The slope ranges from 0.11241 to 0.13225. The duration estimates assume that speed is maintained."
+    },
+    {
+      "claim": "The existing planner anticipates every link whose desired speed falls below the vehicle's current speed, including cloned unchanged-limit pieces.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1599-1635, driving-simulator/crates/road-network/src/transform.rs:64-75, project/tasks/T-2321.md:65-67",
+      "holds": true,
+      "note": "The example gives free acceleration −0.83538 m/s² and artificial braking −2.625 m/s². Comparing successive desired speeds removes this artificial event and preserves real desired-speed transitions."
+    },
+    {
+      "claim": "Stage A can affect existing behavior only when a car above its desired speed meets an artificial cut.",
+      "where": "project/reviews/T-2107/plan-4.md:245-269,1008, driving-simulator/crates/sim-core/src/traffic.rs:1600-1606,1621-1635",
+      "holds": false,
+      "note": "The predicate also skips equal desired speeds across authored links and through a straight connector whose curve cap is inactive. Investigate actual differing events in the before/after runs without assuming each removed event is artificial."
+    },
+    {
+      "claim": "The diagonal lengths, critical braking distance and predicted direction of the numerical discrepancies are correct.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:11-24,343-352, driving-simulator/crates/road-network/src/locate.rs:53-61,540-543, project/reviews/T-2107/plan-4.md:703-722",
+      "holds": true,
+      "note": "Reproduced 1000.005432129 and 999.999786377 m with f32 arithmetic. The critical distance is 51.083676269 m. At the previous review's progress the braking demands are 1.79990054 and 1.80009947 m/s²."
+    },
+    {
+      "claim": "The record harness preserves existing equalities and requires an individually identified discrepancy and exact expected-failure twin.",
+      "where": "project/reviews/T-2107/plan-4.md:617-629,1005-1007, project/tasks/T-2306.md:70-73, docs/tooling/bugs.md:49",
+      "holds": true,
+      "note": "This is consistent with the interim decision if the compared quantity and error are recorded in their own units and structural or safety differences are always rejected."
+    },
+    {
+      "claim": "A cut retains lane attributes and can change lane IDs and neighbour references, requiring whole-run inspection.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:35-46,70-82, driving-simulator/crates/sim-core/src/traffic_tests.rs:2011-2050, driving-simulator/crates/road-network/src/lib.rs:332-359",
+      "holds": true,
+      "note": "The unequal-cut helper replaces nonreciprocal neighbour references with Median. The network allows different markings on the two sides."
+    },
+    {
+      "claim": "Progress measured from the run's start cancels the link lengths previously subtracted by the vehicle's advance.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:347-357, project/reviews/T-2107/plan-4.md:183-191",
+      "holds": true,
+      "note": "This cancellation applies to identical longitudinal advances, subject to f64 rounding. It does not bound the difference between the accumulated coordinate and the geometric chord."
+    },
+    {
+      "claim": "The 10 cm EDGE guarantees that every accepted change finishes before either run ends and clears every forbidden stretch.",
+      "where": "project/reviews/T-2107/plan-4.md:374-399, driving-simulator/crates/road-network/src/lib.rs:298-320, driving-simulator/crates/road-network/src/locate.rs:53-61,183-195",
+      "holds": false,
+      "note": "The eligibility checks impose no such bound on accumulated longitudinal error. Densifying the straight line from (0,0) to (4698,336) at 1 m gives 4709.7392578125 m for a 4710 m chord. The vertices remain within 0.031 mm of the chord."
+    },
+    {
+      "claim": "The step uses a common snapshot, ballistic integration and a room clamp that can only reduce the computed speed and movement.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:319-357,1211-1253",
+      "holds": true,
+      "note": "The integration is suitable for sharing with the proposed admission calculation. Its while loop can traverse multiple links in one tick."
+    },
+    {
+      "claim": "IDM is bounded above by the driver's acceleration and has the stated monotonicity in follower speed, gap and leader speed.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1449-1469, driving-simulator/research_notes/Driving simulator overview research/ai_traffic_pedestrians_events.md:12-21",
+      "holds": true,
+      "note": "For the nonnegative speeds and positive driver values used here, these properties hold at fixed desired speed. The notes support the MOBIL safety-criterion attribution. The integration argument is the plan's own."
+    },
+    {
+      "claim": "Taking the lower desired speed of the follower's present and next link gives a conservative first-response braking bound.",
+      "where": "project/reviews/T-2107/plan-4.md:286-302,316-328, driving-simulator/crates/sim-core/src/traffic.rs:328-357,1449-1469,1599-1609",
+      "holds": false,
+      "note": "A follower can reach a third link. An intervening same-limit piece can hide a lower desired speed and change admission while violating the follower's comfortable-braking bound."
+    },
+    {
+      "claim": "Checking only the nearer leader in the two lanes establishes a safe gap ahead.",
+      "where": "project/tasks/T-2107.md:61, project/reviews/T-2107/plan-4.md:282-285,347-353, driving-simulator/crates/sim-core/src/traffic.rs:1612-1618,1638-1681",
+      "holds": false,
+      "note": "The current selector minimizes physical gap. A slightly farther, much slower target-lane leader can require emergency braking while the nearer source-lane leader requires almost none."
+    },
+    {
+      "claim": "The existing occupancy, player and junction information supports the proposed two-lane registration and incoming-follower searches.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1068-1101,1217-1304,1389-1433,1785-1790",
+      "holds": true,
+      "note": "Snapshot occupants are unclipped, covered clips them, and coming and the player's approach are available. The player's surrogate acceleration is correctly described as a model assumption."
+    },
+    {
+      "claim": "A fallback before the snapshot can clear path-specific amber and grants while preserving junction stop and wait memory.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:361-369,1325-1375,1475-1500,1534-1575",
+      "holds": true,
+      "note": "The standoff winner requires a standing vehicle held only by other road users. A moving begin that satisfies the stated speed and no-grant conditions cannot acquire that winner's stale grant."
+    },
+    {
+      "claim": "A saved signal-start tick and a pre-movement pass give 60 visible signalling states before the earliest begin.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:64-66,363-409, driving-simulator/crates/sim-core/src/traffic.rs:1135-1152, project/reviews/T-2107/plan-4.md:213-215,683",
+      "holds": true,
+      "note": "The proposed G1 timing agrees with the tick order. The current turn indicator alone has no lane-change state."
+    },
+    {
+      "claim": "Generation-zero draws retain their existing values, and the proposed bound separates redraw generations without u32 exhaustion.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:69-77,861-877,959,1001,1032, project/reviews/T-2107/plan-4.md:428-438,769-785",
+      "holds": true,
+      "note": "The induction over passed junction paths is sound provided every route operation preserves its premises. With P bounded as proposed, the counter ranges are disjoint. The new restore cases address the previous maximum-generation finding."
+    },
+    {
+      "claim": "The existing draw callers outside scheduling and route drawing use literals compatible with the widened counter.",
+      "where": "driving-simulator/crates/sim-core/tests/traffic_replay.rs:75, driving-simulator/crates/sim-core/tests/traffic_setup.rs:295,321-322, driving-simulator/crates/sim-core/src/traffic.rs:866-867",
+      "holds": true,
+      "note": "The explicitly typed schedule closure and route arithmetic need the planned widening."
+    },
+    {
+      "claim": "The route-length cap covers every way the new code can grow a route and preserves valid exits.",
+      "where": "project/reviews/T-2107/plan-4.md:440-445,488,531-551, driving-simulator/crates/sim-core/src/traffic.rs:137-149,354-359,1569, driving-simulator/crates/sim-core/src/traffic_tests.rs:1864-1888",
+      "holds": false,
+      "note": "The successful-begin splice can replace one source piece with several target pieces. Stopping a route at an arbitrary link also conflicts with the existing requirement to end on a non-access lane with no successor."
+    },
+    {
+      "claim": "The traffic restore needs new checks, and production restoration validates the state before accepting it.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:755-818, driving-simulator/crates/sim-core/src/lib.rs:176-185,306-344,525-529,718-765",
+      "holds": true,
+      "note": "Current checks validate indices and bodies but lack the new generation, change and connectivity rules. A failed in-place restore preserves the running simulation."
+    },
+    {
+      "claim": "Snapshot format 11 requires a bump for the new state, while replay format 6 can retain its encoding.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:10-24,105-112, driving-simulator/crates/sim-core/src/replay.rs:28-45",
+      "holds": true,
+      "note": "Key frames embed snapshot bytes. The build-ID and format checks reject old recordings. No database or persisted-recording migration is needed."
+    },
+    {
+      "claim": "The existing traffic tests support the proposed placed drivers, independent occupancy walk, storage-order checks, cut comparisons, share tests and replay exercises.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:175-211,241-252,431-454,856-901,1734-1747,1830-1860,1930-1956,2052-2114,2286-2325, driving-simulator/crates/sim-core/tests/traffic_replay.rs:30-109,191-210",
+      "holds": true,
+      "note": "The proposed tests can build on these helpers. The direct placement fixtures need a genuine incoming junction path when testing the new P invariant."
+    },
+    {
+      "claim": "The current red-line check can miss a jump to a connector from another lane.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:465-479",
+      "holds": true,
+      "note": "The path.from equality guards the signal assertion. The independent jump check is justified."
+    },
+    {
+      "claim": "The existing corner-based overlap check establishes that no two vehicles overlap at all.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:332-356, driving-simulator/crates/sim-core/src/traffic_map.rs:48-73, docs/driving-simulator/sim-traffic/checks.md:35-38",
+      "holds": false,
+      "note": "It calls overlaps with a negative 1 cm margin. It detects penetration beyond 1 cm. The new unconditional no-overlap claim needs evidence at the claimed boundary."
+    },
+    {
+      "claim": "TA2's unchanged-limit scene can also refuse the proposed curve control solely through the own-braking gate.",
+      "where": "project/reviews/T-2107/plan-4.md:395-399,417-420,634-649, driving-simulator/crates/district-gen/src/lib.rs:47-48",
+      "holds": false,
+      "note": "At 11 m/s with a 3 m/s curve and b of 2, the braking demand exceeds b only inside 28 m. The earliest permissible remaining distance for the stated 45 km/h source and a car is approximately 43.53 m."
+    },
+    {
+      "claim": "The traffic data and frame-test data require coordinated updates, and the preset asks for one second of signalling.",
+      "where": "driving-simulator/data/traffic/default.toml:37-71, driving-simulator/game/tests/traffic_frames_data.toml:9-20, driving-simulator/crates/sim-core/tests/exercise.rs:129-161, driving-simulator/data/rules/presets/default.toml:25, driving-simulator/crates/sim-core/src/street.rs:385-388",
+      "holds": true,
+      "note": "The frame-data test permits differences only in name, version and main arrival rate. The proposed new positive finite fields and their provenance fit the existing data rules."
+    },
+    {
+      "claim": "The traffic map can own geometry and numeric route helpers without an upward dependency.",
+      "where": "docs/driving-simulator/modules.md:126-142, driving-simulator/crates/sim-core/tests/traffic_map_alone.rs:24-35, driving-simulator/crates/sim-core/tests/traffic_modules.rs:11-24",
+      "holds": true,
+      "note": "The isolated build provides road-network, profile, traffic data and DT. It excludes TICKS_PER_SECOND and the traffic step. The extern word check is real."
+    },
+    {
+      "claim": "A new unconditional public accessor solely for the tests is consistent with the shared module rules.",
+      "where": "project/reviews/T-2107/plan-4.md:526, docs/awsmdb/modules.md:162-165,206-210, docs/driving-simulator/modules.md:181-196, driving-simulator/crates/sim-core/Cargo.toml:8-18",
+      "holds": false,
+      "note": "Rule 9 requires test-only helpers to be isolated. The simulator's documented exceptions cover other rules. Its manifest presently declares no test-support feature."
+    },
+    {
+      "claim": "The district and large-grid long runs and the one-lane benchmark have the stated configurations.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:681-762,770-800,823-850,5590-5649, docs/driving-simulator/sim-traffic/step-cost.md:25-34",
+      "holds": true,
+      "note": "The grid uses five seeds and 2,000 driving vehicles with a 1,800 s leave limit. The district uses five two-hour seeds and a 900 s limit. The helper can make main roads two-lane. Existing timings do not measure active lane changes."
+    },
+    {
+      "claim": "One-lane networks will remain byte-for-byte unchanged.",
+      "where": "project/reviews/T-2107/plan-4.md:496,556-574, driving-simulator/crates/sim-core/src/traffic.rs:129-151,1599-1635",
+      "holds": false,
+      "note": "The serialized car and configuration acquire fields and the snapshot format changes. Stage A also applies on one-lane networks. The meaningful control is equality of the specified driving outcomes and common run metrics."
+    },
+    {
+      "claim": "There are 38 scenario drives, 27 in the baseline, four in the additional table and seven outside both. Only two enable traffic.",
+      "where": "driving-simulator/data/scenarios/, driving-simulator/data/scenarios/district-contact.toml:12, driving-simulator/data/scenarios/district-route-traffic-clean.toml:12, project/reviews/T-2151/baseline/drives.tsv, project/reviews/T-2151/baseline/added-T-2202/drives.tsv",
+      "holds": true,
+      "note": "Enumerated the top-level scenarios and compared both tables. The traffic seeds are 7 and 1."
+    },
+    {
+      "claim": "The earlier build supplies reusable capture and comparison procedures and records the existing timing and historical-table differences.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2250/build-report.md:79-94,141-143, .git/claude-handover-2026-12-06/sim-extra/T-2250/scripts/compare-drives.py:10-45, project/reviews/T-2151/baseline/baseline.py:47-64",
+      "holds": true,
+      "note": "The report records a 1,985.07 s grid test, a 395.8 s B1 wait, and path differences in both traffic drives against the historical additional table. Fresh captures remain necessary when inputs move."
+    },
+    {
+      "claim": "The existing protocol and game carry and interpolate the required pose and lamp fields, with no new client control or personal data.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:418-437, driving-simulator/game/traffic_view.gd:50-83, driving-simulator/game/vehicle_box.gd:61-77",
+      "holds": true,
+      "note": "The proposed simulation-side motion fits the existing wire shape. The speed field has a documented physical interpretation that should remain consistent if its calculation changes."
+    },
+    {
+      "claim": "The headless checks, 540-second coverage limit, 486-second Rust threshold and 5 cm movement allowance exist. The picture and frame tests require a window.",
+      "where": "driving-simulator/game/tests/traffic.gd:21-23,48-59,239-245, driving-simulator/game/tests/district.gd:18-19, driving-simulator/crates/sim-core/tests/exercise.rs:225-259, driving-simulator/game/tests/traffic_frames.gd:45-46, driving-simulator/game/tests/traffic_pictures.gd:27-28",
+      "holds": true,
+      "note": "The Rust threshold is calculated as nine tenths of the game limit. The approximately 0.9% extra distance is consistent with the proposed district slope bound."
+    },
+    {
+      "claim": "The traffic README has 19,828 counted characters and moving its two paragraphs pays for the proposed additions.",
+      "where": "project/reviews/T-2107/plan-4.md:849-884, project-tracker/packages/core/src/docshape.ts:39,832-849,867-880, docs/tooling/documentation-rules.md:51,126",
+      "holds": false,
+      "note": "The initial count is correct. Applying the quoted replacements and paragraph move in memory gives approximately 20,677 characters. The system-model page also starts at 19,828 and reaches 20,435 with just the two proposed prose additions, before the new test names."
+    },
+    {
+      "claim": "A log note referring to the combined plan covers the second task's plan-review requirement.",
+      "where": "project/tasks/T-2321.md:5-8, project/reviews/T-2107/plan-4.md:142-145,1047-1063, docs/tooling/reviews.md:128-152,174-179, project-tracker/packages/core/src/check.ts:160-162",
+      "holds": false,
+      "note": "The second task is independently sized m. The tracker looks for a build verdict in that task's own review directory and the workflow requires a work-log verdict before editing."
+    }
+  ],
+  "disagreements": [
+    "High — Condition 8 misses real desired-speed changes beyond the next link. On a clear 260 m run with both lanes changing from 126 to 117 km/h at x=48, place a follower at x=47.46875 and a 4.4 m changer at x=97.46875, both at 32.5 m/s, with the default placed-driver values. Add an unchanged-limit cut at x=47.5. The follower advances 0.541731 m and crosses both boundaries. The uncut check predicts −2.26285 m/s² and refuses. The cut check predicts −1.79938 and admits. The actual first response is −2.23806 against b=2. This is a structural safety failure under rule 13 and the decision's unconditional gap requirement. Bound desired speed over every link reachable during the maximum advance, including any applicable route rewrite. Add this seeded class with identical admission and actual first-response assertions.",
+    "High — The nearer-leader rule can conceal an unsafe forward gap. With the placed driver's values, v=10 m/s and a 50 km/h limit, a source leader 10 m ahead moving at 13 m/s gives −0.17244 m/s². A target leader 10.05 m ahead moving at 3.1 m/s passes the moving-road threshold but independently requires −20.74388 m/s². The nearer source leader wins admission. On the next tick the target leader is nearer and the changer needs emergency braking. This breaks acceptance 1's safe gap ahead. Evaluate each lane's nearest relevant leader independently for admission and use the more restrictive braking demand while both leaders govern the change. Test the ordering reversal in both lane directions.",
+    "High — Sections 4-6 do not preserve the new route-length invariant. A valid 65,535-link loose route can replace its single source piece with two target pieces at a successful begin. The resulting 65,536-link route fails its own restore check and can overflow the u16 cursor. Truncating a walk at the cap also makes a vehicle disappear at an arbitrary lane or connector, dependent on artificial cuts. Preserve index representability through every splice and redraw, retain the passed-junction count needed by the generation proof, and require a real exit. Add unequal-cut boundary tests that begin, snapshot, restore, continue and leave legally.",
+    "High — Section 3's 10 cm clearance is not guaranteed by the straightness test. A straight 4,710 m target from (0,0) to (4698,336), densified at 1 m, has accumulated length 4709.739258 m. At source progress 4662.1 m the window admits a 4.4 m car at 50 km/h. After 206 unobstructed ticks the front reaches target progress 4709.785188 m, already on the junction path, while the rear still needs about 0.083 m to complete the change. The plan's cut_short failure is reachable. Specify a geometric mapping or validated conservative clearance that keeps the entire body outside forbidden stretches and junctions across equivalent subdivisions. Add a regression for accumulated error exceeding EDGE. A numerical record cannot excuse this safety failure.",
+    "Medium — TA2's curve positive control cannot fail solely through condition 7 with the stated scene. At 11 m/s, curve speed 3 m/s and b=2, the curve must be less than 28 m away. The window requires at least 43.53 m remaining. The pass redraws the route before the required braking threshold is reached. Preserve the requested unchanged-limit scene and use a separate feasible admission control, for example 50 km/h on both runs, v=50/3.6, b=1.8 and the 3 m/s curve 50 m away. Assert the window and every other admission condition first.",
+    "Medium — The proposed public Traffic::lane_changes accessor exists solely for testing and exposes internal progress and generation state in the shipping API. This violates shared module rules 2 and 9. Keep the inspection internal to test builds or provide the prescribed test-support feature with a shipping-build absence check. Ensure SR still exercises the production replay and restore interfaces.",
+    "Medium — The proposed documentation exceeds the enforced page budget even after the planned move. Budget both the traffic README and the system-model page before settling the text. Keep the behavioral rules and evidence links concise, move the detailed mechanisms and test descriptions to the capability subpages, and correct the last-start-distance claim for S2."
+  ],
+  "missing": [
+    "Obtain and record the eventual build verdict for both sized tasks before the first edit. The Stage A handoff also needs a final update after TA2 establishes the admission criterion. Run the tracker check again after both status transitions so its review warnings are actually evaluated.",
+    "Specify restore validation of the complete admissible window, including internal forbidden intervals, and the elapsed signal time for a begun record. Retain the previous plan's distinction between the forward route chain, the body-bearing prefix and the intentionally disconnected history behind the rear. Validate that a waiting route starts on its entry lane.",
+    "Give directly placed loose-route fixtures an incoming connector in their saved prefix. The existing route_to helper starts on a lane, which would give P=0 while due and violate the new invariant. Include valid and invalid prefix cases in RC.",
+    "Add independent zero-penetration evidence for changing vehicles, or state and justify the exact numerical contact tolerance. The inherited 1 cm overlap check alone cannot establish the new unconditional claim.",
+    "Make the jump assertion available on F1 if T1 and T1r are expected to fail through it. Section 14 currently schedules the new Checks on F2. Run the district headless check on FA as promised in section 9.",
+    "Keep the original diagonal reproduction at progress 948.918932984 m alongside the critical-distance cases. Record braking error in m/s² and distance error separately. Measure error to the actual event for a lower limit inside a run, since the total run-length discrepancy can cancel a larger local difference.",
+    "Redirect the copied evidence scripts' hard-coded here and B paths to this task's directories. Capture the initial district pack they compare against, and include game/tests/traffic_frames_data.toml in the supplementary input hashes because the simulator fingerprint and game.sh both omit it.",
+    "Compare common numerical fields of the large-grid output and assert zero change counts separately. Its proposed extra printed fields prevent literal line equality with F0. Preserve the Rust check's 10% spare time when recalibrating the game coverage limit."
+  ],
+  "risks": [
+    "The prerequisite checkout is still moving. Re-read the finalized conflict and occupancy checks, refresh all input hashes and establish F0 after handoff. Reuse earlier runs only when their complete inputs match.",
+    "A queue or a permanently standing player can hold a change midway and occupy both lanes indefinitely. Qualify R9's liveness claim, and test that traffic resumes when the obstruction clears.",
+    "The player's motion remains outside the IDM guarantee. Preserve the documented stand-in assumption and the player-approach cases.",
+    "A shared body walk can hide matching defects in registration and band checks. Retain the independent occupancy calculation, geometric box check and O1 comparison.",
+    "The proposed route rewrites, progress walks and follower scans can grow expensive on heavily subdivided roads. Measure their actual cost and keep the existing one-lane benchmark scoped to its measured configuration.",
+    "Re-recording can conceal simulation regressions. Preserve the independent F0 and FA captures, explain each first divergence and keep the final module-size measurement and omitted window checks explicit."
+  ]
+}

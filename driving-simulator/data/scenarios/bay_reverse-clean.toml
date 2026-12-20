@@ -1,0 +1,66 @@
+# Recorded drive, clean: "bay_reverse". With the brake held: D, a look in the centre mirror, then over the right
+# shoulder; creep east along the aisle past bay 3 and stop; R with the brake held; a look in the centre mirror and
+# over the right shoulder; reverse at full right lock until facing north; the wheels straight; reverse into the bay;
+# stop; P. Must raise no fault and finish.
+# Run: sim-headless data/scenarios/bay_reverse-clean.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/bay_reverse.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 2400
+expect_faults = []
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "right_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 1170
+brake = 0.6
+
+[[input]]
+tick = 1250
+brake = 0.6
+press = ["reverse"]
+look = "centre_mirror"
+
+[[input]]
+tick = 1290
+brake = 0.6
+look = "right_shoulder"
+
+[[input]]
+tick = 1330
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1798
+throttle = 0.04
+
+[[input]]
+tick = 2084
+brake = 0.6
+
+[[input]]
+tick = 2140
+brake = 0.6
+press = ["park"]

@@ -1,0 +1,79 @@
+# The frame-time harness's own traffic data (T-2100): the shipped data (data/traffic/default.toml) with one value
+# changed, main_per_hour, 720 instead of 180, so that 50 road users come near the harness's start
+# (traffic_frames.toml, beside this file). With the shipped rate at most 49 come near there in 11 standing minutes;
+# with this one 50 are near after 131 s and from then on, 50 to 56 of them in the 32 s the harness measures. Every
+# other value is the shipped file's, where each is explained; crates/sim-core/tests/exercise.rs keeps the two files
+# equal but for this value, the name and the version, and keeps the 50 near true. Read by sim-core (TrafficConfig)
+# for the harness's drive only: no drive of the game uses it.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: the shipped file for every value but
+# main_per_hour, which is tuned to the harness's 50 road users near by a count without a screen: the car standing
+# at the harness's start with the brake held for 11 simulated minutes, the traffic seeds 1 to 10, at 360, 420, 480,
+# 540, 600, 720 and 900 an hour. 720 is the lowest of them at which every seed had 50 near within the ten minutes
+# the harness waits (after 99 to 192 s) and kept them to the end; at 600 two seeds fell back under 50 within the
+# 32 s. Licence: values written for this project. Date: 2026-12-09 for main_per_hour, the shipped file's dates for
+# the rest. Grades: C for main_per_hour, tuned to a target that the_frame_harness_drive_brings_50_road_users_near
+# checks; the shipped file's grades for the rest.
+
+name = "frame harness traffic"
+# 1: the shipped data's version 3 with main_per_hour = 720.
+version = 1
+
+[driver]
+speed_factor = [0.85, 1.0]
+time_gap_s = [1.2, 1.8]
+min_gap_m = [1.8, 2.5]
+max_accel_mps2 = [1.0, 1.8]
+comfort_decel_mps2 = [1.8, 2.5]
+emergency_decel_mps2 = 9.0
+curve_lateral_mps2 = 2.0
+look_ahead_m = 150.0
+hard_clearance_m = 0.2
+anticipation_share = 0.3
+
+[gaps]
+right_s = 6.2
+straight_s = 6.5
+left_s = 7.1
+across_oncoming_s = 4.1
+stop_zone_m = 3.0
+stop_standing_s = 1.0
+standoff_s = 4.0
+decide_m = 40.0
+queue_speed_mps = 3.0
+sibling_follow_m = 10.0
+eta_floor_mps = 0.5
+indicator_m = 40.0
+
+[arrivals]
+main_per_hour = 720               # the shipped file has 180: four times the arrivals at each entry lane of a main road
+side_per_hour = 80
+access_per_hour = 0
+max_junctions = 6
+leave_within_s = 900              # the shipped district's promise; no test holds this file's rate to it
+entry_margin_m = 1.0
+
+[turns]
+left = 0.2
+straight = 0.6
+right = 0.2
+
+[parking]
+share = 0.35
+margin_m = 0.15
+
+[[kinds]]
+name = "car"
+share = 0.75
+length_m = 4.4
+width_m = 1.8
+height_m = 1.45
+colours = [[176, 32, 32], [36, 72, 140], [210, 210, 214], [40, 40, 44], [222, 186, 60]]
+
+[[kinds]]
+name = "van"
+share = 0.25
+length_m = 5.4
+width_m = 2.0
+height_m = 2.2
+colours = [[240, 240, 240], [70, 110, 70]]

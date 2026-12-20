@@ -1,0 +1,150 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2101](http://127.0.0.1:4400/t/T-2101) against the current working tree, system model, loaders, recorder, game checks and baseline tooling. The data/loading design is consistent with the existing boundaries, but the recorder change must explicitly preserve the intentional-contact drive. No files were changed and no builds or tests were run.",
+  "verified": [
+    {
+      "claim": "Scenarios currently have optional traffic data and seed, resolved relative to the scenario; traffic requires a world.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:33,47,99,108,143",
+      "holds": true,
+      "note": "The loader parses TrafficConfig and stores TrafficSetup in WorldConfig."
+    },
+    {
+      "claim": "The contact scenario is the only scenario currently declaring traffic.",
+      "where": "driving-simulator/data/scenarios/district-contact.toml:12",
+      "holds": true,
+      "note": "A directory-wide search found only this declaration, using default.toml and seed 7."
+    },
+    {
+      "claim": "There are 28 scenarios: 12 district-recorder outputs, two slalom-recorder outputs and 14 other files; there are eight start files.",
+      "where": "driving-simulator/data/scenarios/",
+      "holds": true,
+      "note": "Counted files and their generator headers."
+    },
+    {
+      "claim": "The district recorder writes traffic after profile; the slalom header currently ends with rules.",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:890; driving-simulator/crates/sim-server/examples/record_slalom.rs:55",
+      "holds": true,
+      "note": "Both generators need explicit no-traffic output."
+    },
+    {
+      "claim": "The game has nine exercises, with district and district_route mapped to the district world.",
+      "where": "driving-simulator/game/main.gd:18; driving-simulator/data/exercises/",
+      "holds": true,
+      "note": "Seven training-ground choices include free driving. The route file contains its key, speed limit, start and route goal."
+    },
+    {
+      "claim": "Exercise uses strict serde parsing and is embedded in the snapshot state; traffic already resides in WorldConfig.",
+      "where": "driving-simulator/crates/sim-core/src/exercise.rs:109,143; driving-simulator/crates/sim-core/src/lib.rs:67,79,119; driving-simulator/crates/sim-core/src/snapshot.rs:78",
+      "holds": true,
+      "note": "Keeping file-selection metadata outside Exercise avoids adding redundant snapshot fields."
+    },
+    {
+      "claim": "Existing callers construct configurations directly from exercise text.",
+      "where": "driving-simulator/crates/sim-core/tests/common/mod.rs:60; driving-simulator/crates/sim-server/tests/replay.rs:487",
+      "holds": true,
+      "note": "Found 24 Exercise::from_toml call sites across the crates, including tests and production loaders."
+    },
+    {
+      "claim": "Game startup chooses start_world or start by exercise key, and the bridge currently creates worlds without traffic.",
+      "where": "driving-simulator/game/main.gd:168; driving-simulator/crates/godot-bridge/src/lib.rs:1045; driving-simulator/crates/sim-core/src/lib.rs:90",
+      "holds": true,
+      "note": "WorldConfig::new initializes traffic to None. The bridge already depends on sim-server and has no Rust tests in its source."
+    },
+    {
+      "claim": "The three-button menu is constructed before the bridge exists.",
+      "where": "driving-simulator/game/main.gd:145,151,578",
+      "holds": true,
+      "note": "A label refresh after bridge initialization fits the current startup order."
+    },
+    {
+      "claim": "The district check intentionally runs a red light; the street-drawing check reads district kerb geometry.",
+      "where": "driving-simulator/game/tests/district.gd:38,85,102; driving-simulator/game/tests/street_drawing.gd:154",
+      "holds": true,
+      "note": "A quiet fixture preserves the district check's existing purpose. A particular collision after enabling traffic remains an untested prediction."
+    },
+    {
+      "claim": "Nearby-vehicle messages include parked cars, and the shipped parking share is 35%, initialized at startup.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:833; driving-simulator/crates/sim-core/src/traffic.rs:831; driving-simulator/data/traffic/default.toml:64",
+      "holds": true,
+      "note": "The share is a seeded probability per bay, not a guarantee of an exact percentage or a nonempty nearby list."
+    },
+    {
+      "claim": "The recorder decides every five ticks and can inspect vehicle geometry, speed and parking status.",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:27,815,957; driving-simulator/crates/sim-core/src/lib.rs:441; driving-simulator/crates/sim-core/src/traffic.rs:793",
+      "holds": true,
+      "note": "traffic_view is limited to the drawing radius, currently 460 metres; it is not an unrestricted view of all traffic."
+    },
+    {
+      "claim": "The route driver uses speed limits minus 10 km/h, stops at signs, waits for signals and plans braking at 1.5 m/s².",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:29,595,611,669,1008",
+      "holds": true,
+      "note": "The speed calculation has a 20 km/h floor. The stated stopping distance from 40 km/h is approximately 41.15 metres."
+    },
+    {
+      "claim": "Junction areas are convex polygons, and subsequent forward starts in lanes or junctions require no moving-off observation.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:135; driving-simulator/crates/sim-core/src/judge.rs:379",
+      "holds": true,
+      "note": "The first move-off and starts outside lanes/junctions still require observation."
+    },
+    {
+      "claim": "Applying the new gap keeper to drives with traffic preserves all existing generated recordings.",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:568,580,815; driving-simulator/crates/sim-server/tests/scenarios.rs:224",
+      "holds": false,
+      "note": "The existing contact plan has traffic seed 7 and deliberately drives into a queue without braking. The proposed traffic predicate includes that plan."
+    },
+    {
+      "claim": "The existing scenario test runs every scenario through sim-headless, and the exercise test covers all shipped exercises.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:17,52; driving-simulator/crates/sim-core/tests/exercise.rs:10; driving-simulator/crates/sim-core/tests/common/mod.rs:18",
+      "holds": true,
+      "note": "Scenario discovery enumerates the directory; exercise coverage uses an explicit nine-entry list."
+    },
+    {
+      "claim": "There are ten headless game checks and a baseline of 27 earlier drives.",
+      "where": "driving-simulator/game/tests/; project/reviews/T-2151/baseline/README.md",
+      "holds": true,
+      "note": "The baseline records paths and faults, independently of state hashes."
+    },
+    {
+      "claim": "Traffic remains simulation-owned and cannot be changed by drawing settings.",
+      "where": "docs/driving-simulator/system-model.md:206,244",
+      "holds": true,
+      "note": "The proposed data-driven initialization preserves these rules without changing simulation stepping."
+    },
+    {
+      "claim": "Avoiding a state-shape change means snapshots and replays are unchanged.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15; driving-simulator/crates/sim-core/src/snapshot.rs:78",
+      "holds": false,
+      "note": "The schema can remain unchanged, but editing exercise.rs changes the simulation build ID. Existing binary recordings are consequently refused across builds, as required by system rule 5."
+    },
+    {
+      "claim": "Ordinary git diff cannot isolate this task's edits from the existing intent-to-add scenario files.",
+      "where": "driving-simulator/data/scenarios/",
+      "holds": true,
+      "note": "The current diff shows complete added files. Capturing pre-edit content hashes is appropriate."
+    },
+    {
+      "claim": "The scenario traffic work already exists in the working tree and has undergone an external review.",
+      "where": "project/work/T-2098.md:11,14",
+      "holds": true,
+      "note": "The recorded review still has an open finding concerning contact-speed delivery."
+    }
+  ],
+  "disagreements": [
+    "High: Step 8 enables traffic avoidance for every drive with traffic, including the deliberate-contact recording. That changes its generated inputs and undermines the existing test requiring an impact above 30 km/h (record_district.rs:568–588; tests/scenarios.rs:270). The plan should enable the new driving policy explicitly for the new clean-route plan, independently of whether traffic exists. Preserve the contact plan's current policy and verify its regenerated file remains byte-identical."
+  ],
+  "missing": [
+    "Specify baseline verification for additions: baseline.py:83–98 reports every new scenario as a failure. Compare all 27 original entries unchanged and accept only the explicitly named added scenarios; do not overwrite the baseline or ignore arbitrary comparison failures.",
+    "Add a loader test where the exercise declares traffic but the scenario declares none, proving the scenario remains authoritative. Also retain traffic-without-world rejection tests and update inline scenario fixtures for the newly required field.",
+    "Add an assertion requiring the new clean scenario to exist, use district_route, contain traffic and expect completion without faults. The existing generic scenario test alone would still pass if that file were removed.",
+    "Update docs/driving-simulator/README.md:24–27, which currently says the player drives alone and traffic is absent from game drives. Confirm the planned capability pages exist before handoff; their tasks are currently todo.",
+    "Provide the menu screenshot before completing acceptance item 4. The explicit deferral is honest, but the headless assertion does not replace the required picture."
+  ],
+  "risks": [
+    "The 50-seed search may find no clean completion. Preserve its refusal behavior and record failures; do not weaken fault expectations or regenerate existing drives with altered inputs.",
+    "Keep the new recorder policy limited to fixture generation. Its conservative junction-wait heuristic must not become a second runtime priority engine.",
+    "Shared files are undergoing other reviews. The external patch files and claimed menu-work pause are not established by repository evidence; confirm coordination and capture exact pre-edit contents before overlapping changes.",
+    "The two-second game assertion should poll for the expected state with a timeout. Verify that seed 1 actually produces nearby parked vehicles instead of treating a 35% parking probability as proof.",
+    "Document unchanged serialization shape separately from changed build identity: old binary snapshots and replays will be rejected after the sim-core source change."
+  ]
+}

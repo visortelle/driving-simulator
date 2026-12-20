@@ -1,0 +1,77 @@
+{
+  "task": "T-2104",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T22:43Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all four scoped diffs against 96b61515a73d1cd311f82efdb661a3254ff03d1c, the acceptance criteria, traffic rules, documentation and saved run evidence. The available instrumented binary passed 43 traffic tests, with 7 ignored; I did not rebuild the final source. No production dependencies, public APIs, authorization boundaries or PII handling changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "spec-mismatch",
+          "title": "The confirmed long-run failure is neither fixed nor filed",
+          "where": "project/work/T-2104.md:12",
+          "claim": "All five seeds fail the 900-second exit check, but the handoff explicitly leaves class C1 unfixed and unfiled. Acceptance item 2 requires either a class-level fix with a seeded test or a follow-up task containing the seeds.",
+          "why": "The known congestion failure has no tracked resolution, so the task's acceptance contract remains incomplete.",
+          "how_to_verify": "Run traffic::tests::traffic_keeps_its_rules_for_hours with --ignored --exact --nocapture. The saved final output shows failures for seeds 0x5eed4011–0x5eed4015 at 17.27–23.42 simulated minutes. Check the registry for the corresponding follow-up: none exists. File the failure with its reproduction evidence or fix it and rerun.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Crawling coverage can pass without the relevant traffic interaction",
+          "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:1047",
+          "claim": "The encounter assertion accepts any slow vehicle within 30 m, regardless of its lane or conflicting path. It does not establish that traffic encounters the player across the lane line or while crossing the junction. Queue clearance also accepts an empty queue. The saved probe confirms no oncoming encounter in centre-line case 4, and junction case 7 reports zero queued vehicles.",
+          "why": "Unrelated nearby traffic can satisfy the test while the interaction and queue-clearance behavior required by acceptance item 3 goes untested.",
+          "how_to_verify": "Add encounter counters tied to the occupied lanes and conflicting junction paths, counted while the player occupies those areas, and require a nonempty affected queue before testing clearance. Run both crawling variants. Seed 0x5eed5205 currently has zero oncoming encounters; seed 0x5eed5208 finishes with an empty queue despite passing.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The arrivals test documentation retains the old blocking duration",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:86",
+          "claim": "The walking-tests table says the normal arrivals test blocks an entry for three minutes. It now runs for two minutes and blocks the entry for only its first minute; three minutes applies to the ignored full variant.",
+          "why": "The page overstates the coverage exercised on every push.",
+          "how_to_verify": "Compare the table with arrivals_without_and_with_the_player(2) at traffic_tests.rs:1181 and the half-duration condition at line 1209. Update the normal-test description to one minute and reserve three minutes for the full variant.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2229",
+          "test": "Read in project/tasks/T-2229.md, filed 2026-12-07T22:36Z with the owner's word: the five seeds 0x5EED_4011 to 0x5EED_4015, where each stopped (17 to 23 simulated minutes, on the 900 s leave check), the protected left at junction 6 (lane 12, lane 14, path 32; green 480 of 4,620 ticks) and the evidence files (.git/claude-handover-2026-12-06/sim-extra/T-2104/long-run-final.txt, exit 101). Its acceptance asks for the two-hour run to pass on the five seeds and for the fix as the rule of its class with a seeded test. The traffic page's gap line now carries T-2229.",
+          "note": "The fix is in the data, the world or a design choice, not in traffic.rs's rules: T-2229 chooses it, planned together with T-2190, the same class on a large grid (rule 25 of the system model). Acceptance item 2 of T-2104 allows a failure to be filed as a task with its seed."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::traffic::tests::no_driver_drives_into_the_players_car_crawling. Red with the new assertions on the old appearance rule, places and seeds (.git/claude-handover-2026-12-06/sim-extra/T-2104/f2-red.txt and f2-red-2.txt, exit 101): cases 3, 4 and 7 had no queue of the traffic they are about (BehindLeft, Oncoming, Crossing). Green after: .git/claude-handover-2026-12-06/sim-extra/T-2104/nextest-r2-timing.txt (2026-12-07T22:40Z, 44 traffic tests passed, exit 0).",
+          "fix": "Each case is about the traffic that meets the car where it crawls (enum Role: behind it in its lane, behind it in the lane on its left astride a line the same way, against it in that lane astride the centre line, or on a path crossing or merging with its own through a junction), is placed where that traffic comes within a minute, and the car appears only once such a road user is coming at it within 60 m; at a junction it waits at the line until a crossing road user is within 30 m of it, moving and still able to stop. The test asserts that the car met that traffic within 30 m, slower than the queue speed, while it moved (at a junction only while that road user's control lets it go), that a queue of it formed, and that the queue moved on once the car was taken away. The checks page's crawling row and its twin's row say so."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "Read in docs/driving-simulator/sim-traffic/checks.md (the walking-tests table, line 90): the row says three seeds of two minutes and the entry blocked for the first minute; the Run by hand row (line 77) says six minutes, the entry blocked for three. Against traffic_tests.rs: arrivals_without_and_with_the_player(2) and (6) at lines 1411 and 1420, the entry blocked while tick < minutes * 3600 / 2.",
+          "fix": "The row now states the normal run's two minutes and its first minute of blocking; the three minutes are on the twin's row."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T22:47Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all four scoped diffs against d0a69757561a4e6bf41e69326e7bdac65a5ae514, acceptance criteria, documentation and saved evidence. Confirmed the previous findings’ dispositions: long-run failures filed in T-2229, required crawling interactions asserted, and arrivals documentation corrected. The available test binary passed 44 traffic tests with 7 ignored; I did not rebuild the source. No production dependencies, public APIs, authorization boundaries or PII handling changed. No new findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

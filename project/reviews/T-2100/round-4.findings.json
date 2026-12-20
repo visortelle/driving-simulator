@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the complete five-file amendment against accd18108, the harness setup, documentation and prior findings. Both harness tests passed using the existing compiled test binary; no rebuild was performed. The replay-directory isolation fix remains intact. No new correctness, authorization, privacy or module-boundary issue was found. The two deferred acceptance gaps remain.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "Required traffic screenshots remain uncaptured and uninspected",
+      "where": "project/tasks/T-2100.md:87",
+      "claim": "Acceptance item 2 remains unchecked, and local/screenshots contains no traffic-*.png evidence from the traffic picture harness. This confirmed finding from earlier rounds remains open.",
+      "why": "The required visual verification of vehicle sizes, colours, lamps and all camera views is still missing.",
+      "how_to_verify": "Run ./run.sh res://tests/traffic_pictures.tscn with a window from driving-simulator, inspect the generated traffic pictures, and name them in the handoff. Expected: inspected pictures supporting item 2; observed: those pictures and inspection evidence are absent.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "The required 50-vehicle Mac frame-time measurement remains absent",
+      "where": "project/tasks/T-2100.md:90",
+      "claim": "Acceptance item 5 remains unchecked and local/measurements/traffic-frames.json is absent. The passing new test establishes traffic availability, but does not measure rendered frame time.",
+      "why": "Rendering performance with at least 50 nearby vehicles remains unverified despite the corrected harness workload.",
+      "how_to_verify": "Run ./run.sh res://tests/traffic_frames.tscn in a Mac window and record its per-view results, machine, date, command and denser workload on the game's page. Expected: measured frame times with at least 50 nearby vehicles; observed: no measurement artifact or published results.",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Exercise "free": free driving on the training ground, from the middle crossing, facing north. Nothing to finish;
+# the ground's speed limit, moving off and reversing are still judged. Read by sim-core (Exercise); the format is
+# described in crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south; heading 0 faces north.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of
+# this project's design (an invented place or exercise), not a claim about the world.
+
+key = "free"
+speed_limit_kmh = 50.0
+start = { x_m = 0.0, z_m = 0.0, heading_deg = 0.0 }
+goal = "free"
+# No other drivers on the training ground.
+traffic = "none"

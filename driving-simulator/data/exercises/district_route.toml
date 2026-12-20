@@ -1,0 +1,20 @@
+# Exercise "district_route": the route "tour" through the district (data/worlds/district.toml), from the main road
+# just north of the training ground, in its outer northbound lane, 20 m along it where the route starts. The game
+# gives the examiner's instruction for the next junction; the attempt is finished when the car stands still near
+# the route's end, and leaving the route is no fault. On the road network the road's rules are judged. Read by
+# sim-core (Exercise); the format is described in crates/sim-core/src/exercise.rs. Metres and degrees; x east,
+# z south; heading 0 faces north.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented district. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 3, step 5), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of this
+# project's design (an invented place or exercise), not a claim about the world.
+
+key = "district_route"
+speed_limit_kmh = 50.0
+start = { x_m = 4.875, z_m = -170.0, heading_deg = 0.0 }
+# Other drivers on the streets: the shipped traffic (its file relative to this one), with the drive's traffic seed.
+traffic = { data = "../traffic/default.toml", seed = 1 }
+
+[goal.route]
+name = "tour"

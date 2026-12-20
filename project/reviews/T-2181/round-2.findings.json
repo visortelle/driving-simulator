@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the scoped code, tests, documentation, retention costs, authorization boundaries and module rules. Round-one F1's documented exception and F3's private constructor are addressed. Existing binaries passed 17 focused tests and the release measurement; the latter uses the earlier build ID. No new defects found; round-one F2 remains unresolved despite its follow-up task. No files changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Retained faults near the recording start still cannot be selected",
+      "where": "driving-simulator/game/main.gd:530",
+      "claim": "Round-one F2 remains present: fault selection subtracts 180 ticks and clamps only to the attempt's start, so it can request discarded history even when the fault remains recorded. The live state still omits the recording's start. Deferral to T-2251 documents this defect but does not fix it.",
+      "why": "A learner receives a refusal instead of replaying an available fault after retention trimming.",
+      "how_to_verify": "Use a bounded host with an attempt starting at 0, recording starting at 1500, and a fault at 1560. Selecting the fault should play from 1500 and reach 1560. The current handler requests 1380 and receives Declined; PlayFrom at 1500 succeeds.",
+      "confidence": "high"
+    }
+  ]
+}

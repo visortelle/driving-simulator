@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the extraction, public API, build-id coverage, dependency guard, documentation and acceptance evidence. The move check confirms unchanged production bodies; counts are 1,907/185/457 lines. Existing test binaries passed 44 traffic tests and three boundary tests; seven traffic tests remain ignored. Rechecked all 31 saved drive comparisons and the baseline results, and inspected the successful workspace-test log. No runtime, performance or authorization regression was identified.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "test-gap",
+      "title": "The boundary guard silently accepts unscanned source inclusions",
+      "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:169",
+      "claim": "The checker inspects use declarations and crate/super paths in two files, but neither rejects nor follows include! or out-of-line mod declarations. Consequently, forbidden dependencies can enter through additional source while the boundary test passes, contrary to its stated fail-closed behavior.",
+      "why": "The new module boundary can acquire an upward dependency on traffic without its enforcement test detecting it.",
+      "how_to_verify": "Add a negative fixture asserting that problems(\"include!(\\\"traffic_map_extra.rs\\\");\", &MAP) is nonempty. It currently returns an empty list. An included file containing `fn f() -> f64 { crate::traffic::draw(0, 0, 0) }` introduces the forbidden dependency but is never scanned. Reject source inclusions or recursively check their contents, with regression fixtures.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The required module-size table has not been generated",
+      "where": "docs/driving-simulator/modules.md:36",
+      "claim": "The generated module-sizes block is empty, although the surrounding text says it contains the measurements and acceptance criterion 1 explicitly requires the modules page's table. The rows exist only in project/module-sizes.yaml.",
+      "why": "Readers cannot inspect the promised measurements or dispositions, and the documentation portion of the acceptance criterion remains incomplete.",
+      "how_to_verify": "Check the content between the module-sizes:driving-simulator markers: it contains no table. After the coordinated track build, verify that it renders all six configured rows, including traffic.rs at 1,907 lines, traffic_map.rs at 457 and traffic_data.rs at 185.",
+      "confidence": "high"
+    }
+  ]
+}

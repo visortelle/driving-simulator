@@ -1,0 +1,373 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "Reviewed [T-2209](http://127.0.0.1:4400/t/T-2209) against the current source, specification, system model, tests and documentation; independently recalculated geometry, serialization estimates and production-line counts. Round 3 resolves both previous blockers. The plan is buildable with its existing pre-build prerequisites enforced; the coordinator note is still absent. No files were changed or implementation tests run.",
+  "verified": [
+    {
+      "claim": "The drawing criterion remains open, depends on the completed description work, and has no code/test links yet.",
+      "where": "project/tasks/T-2209.md:13-26,57-64; project/specs/SPEC-sim-vehicles.md:683-689,716-718",
+      "holds": true,
+      "note": "The criterion requires parts, single/twin tyres and lamps from simulation data, with a three-axle game check and pictures."
+    },
+    {
+      "claim": "Both neighboring tasks are still being built.",
+      "where": "project/tasks/T-2204.md:6; project/tasks/T-2251.md:6",
+      "holds": false,
+      "note": "The drivetrain task is now done; the protocol task remains in progress. The planned reread before editing covers this drift."
+    },
+    {
+      "claim": "Variable wheel counts and per-axle wheel sizes are already delivered.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:295-300; driving-simulator/game/car_model.gd:40-44",
+      "holds": true,
+      "note": "The renderer currently draws one tyre for each simulation wheel."
+    },
+    {
+      "claim": "Body, cabin and lamp geometry still comes from sedan-like script formulas.",
+      "where": "driving-simulator/game/car_model.gd:27-57; docs/driving-simulator/sim-vehicles/README.md:261",
+      "holds": true,
+      "note": "The quoted belt-height formula, cabin proportions and lamp offsets match."
+    },
+    {
+      "claim": "The driver's eye is fixed at the sedan's position.",
+      "where": "driving-simulator/game/main.gd:594-595; docs/driving-simulator/sim-game/README.md:90",
+      "holds": true,
+      "note": "Its model-frame position is (-0.37, 0.62, 0.55)."
+    },
+    {
+      "claim": "Vehicle and trailer files currently reject the proposed drawing tables.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:23-66; docs/driving-simulator/sim-vehicles/description.md:58-66",
+      "holds": true,
+      "note": "Both parameter types deny unknown fields and declare no draw, lamps or cab fields."
+    },
+    {
+      "claim": "The specification defines inset boxes, six roles, axle-derived tyres, file-supplied lamp heights and coverage of the judged outline.",
+      "where": "project/specs/SPEC-sim-vehicles.md:175-188",
+      "holds": true,
+      "note": "Colours and materials belong to the game; drawing geometry must not determine physics."
+    },
+    {
+      "claim": "The proposed keys, lamps table, defaults and numerical limits are new design choices.",
+      "where": "project/specs/SPEC-sim-vehicles.md:157-188,557-562",
+      "holds": true,
+      "note": "The spec names cab and draw without their proposed keys. It does not prescribe the all-or-none rule, 32-part limit, tolerance or twin spacing. Cab also has future mirror responsibilities."
+    },
+    {
+      "claim": "The unit frame, model-frame conversion and outline placement are as described.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:5-7,473-510,523-525,644-671",
+      "holds": true,
+      "note": "Placement subtracts centre-of-mass height and adds the longitudinal origin. The outline uses body dimensions and the first shape's placement."
+    },
+    {
+      "claim": "The proposed sedan geometry reproduces today's formulas within 1 mm.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:29-76; driving-simulator/game/car_model.gd:29-57; driving-simulator/game/main.gd:594",
+      "holds": true,
+      "note": "Recalculated bottom 0.422, belt 0.8846, lamp height 0.74582 and glass z bounds -1.04575/1.42175. Origin is approximately 0.27; the proposed eye returns to the current camera position."
+    },
+    {
+      "claim": "The sedan's axle positions support the planned assertions.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:38-70; driving-simulator/crates/sim-core/src/vehicle/params.rs:479-510",
+      "holds": true,
+      "note": "Model-frame axle centres are approximately z=-1.08 and 1.62, y=-0.23; track is 1.56."
+    },
+    {
+      "claim": "The three-axle fixture has the stated groups, dimensions, shapes and twin rear tyres.",
+      "where": "driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:14-83",
+      "holds": true,
+      "note": "It has two front-group axles and one rear-group axle. Recalculated axle z positions are -2.87, -1.27 and 2.53; the proposed eye becomes (-0.55, 1.30, -3.17), with twin offsets ±0.184."
+    },
+    {
+      "claim": "The three-axle fixture has five existing readers, while its header names four.",
+      "where": "driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:2-3; driving-simulator/crates/sim-core/src/vehicle/force_tests.rs:9,464; driving-simulator/crates/sim-core/src/vehicle/wheel_tests.rs:9; driving-simulator/crates/sim-core/tests/axles.rs:9; driving-simulator/crates/sim-server/tests/axles.rs:9; driving-simulator/game/tests/wheels.gd:12",
+      "holds": true,
+      "note": "The additional force-test reader does not assert drawing geometry. Updating the header is appropriate."
+    },
+    {
+      "claim": "Generated physics fixtures and the manual fixture omit the proposed tables.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/wheel_tests.rs:564-646; driving-simulator/crates/sim-core/tests/axles.rs:97-167; driving-simulator/crates/sim-core/tests/vehicles/manual.toml",
+      "holds": true,
+      "note": "The all-or-none fallback preserves their ability to load. Existing VehicleParams struct constructions use update syntax and inherit added fields."
+    },
+    {
+      "claim": "Drawing validation can follow shape validation while preserving existing shape-error precedence.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:362-395; driving-simulator/crates/sim-core/src/vehicle/params_tests.rs:64-72,303-359",
+      "holds": true,
+      "note": "Existing tests replace every matching needle. The planned audit is necessary because new drawing tables repeat some coordinates."
+    },
+    {
+      "claim": "Existing shape validation already rejects overflowing placed centres and outline faces.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:793-828",
+      "holds": false,
+      "note": "It checks placed centres and half extents, not every centre-plus-half face coordinate. The placement-validation precedent holds, but the broader face claim does not. Keep the newly planned lamp-face overflow regression."
+    },
+    {
+      "claim": "Axles are capped at five, their distance has no maximum, and wheels need not lie inside the outline.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:17-18,367-385,722-777",
+      "holds": true,
+      "note": "Axle positions have finite/order checks. Large finite positions justify validating the final drawing after frame conversion."
+    },
+    {
+      "claim": "The proposed checks will run for file loading, simulation construction and restoration.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:276-289,316-318; driving-simulator/crates/sim-core/src/lib.rs:149-161,248-255",
+      "holds": true,
+      "note": "from_toml calls check_unit directly; construction and restoration reach it through VehicleParams::check. The existing damaged-snapshot pattern is at lib.rs:768-831."
+    },
+    {
+      "claim": "The driver's camera excludes glass, while current materials draw both faces.",
+      "where": "driving-simulator/game/car_model.gd:16,37-39; driving-simulator/game/main.gd:595; driving-simulator/game/training_ground.gd:198-203",
+      "holds": true,
+      "note": "This supports checking that the eye is not strictly inside an opaque part."
+    },
+    {
+      "claim": "Under the proposed schema, a tableless description differs from an explicit description even with the same outline.",
+      "where": "project/reviews/T-2209/plan-3.md:66-78,214-227,301-310",
+      "holds": true,
+      "note": "The fallback has zero lamps; supplying the three tables generates ten. The revised compatibility statement and rejection test correctly reflect this."
+    },
+    {
+      "claim": "Cab, Part and Lamps need no root re-export for the planned field access.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:11,18; driving-simulator/crates/sim-core/src/vehicle/params.rs:119,160,188; driving-simulator/crates/sim-server/tests/replay.rs:274-277",
+      "holds": true,
+      "note": "The existing public fields already expose types behind a private module without re-exporting their names. Dropping the Cab root export resolves round 2's compilation contradiction."
+    },
+    {
+      "claim": "The standalone enforcement can retain toml for its helper while forbidding it in drawn production code.",
+      "where": "driving-simulator/crates/sim-core/tests/alone/mod.rs:27-46,59-96; driving-simulator/crates/sim-core/tests/drivetrain_alone.rs:12-54,58-137; driving-simulator/crates/sim-core/tests/traffic_modules.rs:10-24",
+      "holds": true,
+      "note": "The compiler isolation, dependency inventory, exact source-file list and new module-specific text test address the previously identified gaps."
+    },
+    {
+      "claim": "A single-file drawn leaf fits the simulator's documented module exceptions and dependency direction.",
+      "where": "docs/driving-simulator/modules.md:138-174; docs/awsmdb/modules.md:189-245; driving-simulator/crates/sim-core/Cargo.toml:9-18",
+      "holds": true,
+      "note": "No new Cargo crate is required. Keeping vehicle state, physics, the tick, protocol and Godot outside the leaf respects the stated boundary."
+    },
+    {
+      "claim": "The welcome contains one VehicleInfo, and AxleInfo currently contains radius/width and implements Copy.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:231-248,284-300,652-662; driving-simulator/crates/sim-server/tests/server.rs:123-127",
+      "holds": true,
+      "note": "Adding the tyre vector removes Copy. The identified literals and repeated axle expression need the planned updates."
+    },
+    {
+      "claim": "The outline fields have existing server consumers, and production VehicleInfo conversion is called only from checked simulations.",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:324-339; driving-simulator/crates/sim-server/src/host.rs:131,343-346; driving-simulator/crates/sim-server/tests/server.rs:128-132",
+      "holds": true,
+      "note": "The production reader search found the welcome and compatibility comparison. Retaining the outline avoids an unnecessary API removal."
+    },
+    {
+      "claim": "Comparing every effective drawing field is required by recording compatibility.",
+      "where": "docs/driving-simulator/system-model.md:109-122; driving-simulator/crates/sim-server/src/host.rs:339-350; driving-simulator/crates/sim-server/tests/axles.rs:87-119",
+      "holds": true,
+      "note": "The current comparison covers outline and axle information only. The mandatory widened comparison and single-field rejection tests satisfy rule 5; engine-only differences remain permitted."
+    },
+    {
+      "claim": "The widened sedan fixture needs all three drawing tables removed under the proposed fallback rule.",
+      "where": "driving-simulator/crates/sim-server/tests/replay.rs:274-304; project/reviews/T-2209/plan-3.md:519-523",
+      "holds": true,
+      "note": "That avoids both uncovered width and a retained eye inside the synthesized opaque box."
+    },
+    {
+      "claim": "The manual recording readers inspected here do not restore their recordings into a sedan-configured host.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:599-622; driving-simulator/crates/sim-server/tests/drivetrain_drives.rs:209-248; driving-simulator/crates/sim-server/tests/scenarios.rs",
+      "holds": true,
+      "note": "The relevant replay paths use their own scenario/configuration. No additional cross-description fixture repair was identified."
+    },
+    {
+      "claim": "Trailers are parsed but are not simulation units or additional welcome entries yet.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:55-66; driving-simulator/crates/sim-core/src/lib.rs:69-81; driving-simulator/crates/sim-protocol/src/lib.rs:231-248; project/tasks/T-2211.md:6,13-14,60",
+      "holds": true,
+      "note": "The hitch task remains unstarted and does not explicitly assume the deferred drawing work."
+    },
+    {
+      "claim": "The current acceptance wording includes trailer drawing, so staged delivery needs an amendment or an open task.",
+      "where": "project/specs/SPEC-sim-vehicles.md:598-604,716-731; project/tasks/T-2209.md:60-64",
+      "holds": true,
+      "note": "Section 2.6 handles this explicitly. The current repository establishes neither an amendment nor complete delivery."
+    },
+    {
+      "claim": "Current versions are protocol 12, snapshot 10, replay 6 and checkpoint 3; the messages page still says 11.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:18; driving-simulator/crates/sim-core/src/snapshot.rs:19; driving-simulator/crates/sim-core/src/replay.rs:32; driving-simulator/crates/sim-server/src/checkpoint.rs:14; docs/driving-simulator/sim-core/messages.md:41",
+      "holds": true,
+      "note": "Using the next free number at build time is appropriate."
+    },
+    {
+      "claim": "VehicleParams changes require a snapshot bump without necessarily changing replay or checkpoint envelopes.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:69-81; driving-simulator/crates/sim-core/src/snapshot.rs:10-19; driving-simulator/crates/sim-core/src/replay.rs:34-46; driving-simulator/crates/sim-server/src/checkpoint.rs:17-24",
+      "holds": true,
+      "note": "Both outer formats embed snapshots as bytes."
+    },
+    {
+      "claim": "Version mismatches and old builds are refused, and no stored-file migration is required.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:44-60; driving-simulator/crates/sim-server/src/host.rs:103-125; driving-simulator/crates/sim-core/build.rs:37-65; driving-simulator/crates/sim-core/src/snapshot.rs:105-117; project/specs/SPEC-sim-vehicles.md:607-611",
+      "holds": true,
+      "note": "New sim-core sources change the build ID. The protocol test's literal at lib.rs:802 also needs the planned update."
+    },
+    {
+      "claim": "The bridge supports arrays of dictionaries, the removable accessors have one game caller, and menu tests still need wheel_radius.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:437-472,935-970; driving-simulator/game/main.gd:284; driving-simulator/game/tests/menu.gd:572,587",
+      "holds": true,
+      "note": "The repository reader search agrees with the proposed removal scope."
+    },
+    {
+      "claim": "The existing wheel API and check can survive twin-tyre rendering if the first spinner child remains a tyre.",
+      "where": "driving-simulator/game/car_model.gd:65-73,115-139; driving-simulator/game/tests/wheels.gd:119-139",
+      "holds": true,
+      "note": "The check directly reads pivots, spinners and the first child's CylinderMesh."
+    },
+    {
+      "claim": "The renderer has eight colour constants, 24-segment tyres, a turning bar and state-driven lamps.",
+      "where": "driving-simulator/game/car_model.gd:7-21,77-101,115-139",
+      "holds": true,
+      "note": "The planned ten-lamp layout matches lines 46-57. Missing lamp kinds currently fail dictionary lookup, so the lamp-free fallback needs the proposed handling."
+    },
+    {
+      "claim": "The model is matched at drive startup, rebuilding reparents the driver's camera, and wheel updates already iterate the simulation's list.",
+      "where": "driving-simulator/game/main.gd:269,283-298,333-334,581-610",
+      "holds": true,
+      "note": "The planned comparison must include all drawing fields and the eye. Godot dictionary equality remains an implementation-time assertion covered by the new reuse test."
+    },
+    {
+      "claim": "The repository demonstrates explicit mesh construction and actual headless mesh-surface readback.",
+      "where": "driving-simulator/game/streets.gd:535-559; driving-simulator/game/tests/street_drawing.gd:177-189; driving-simulator/README.md:48-49",
+      "holds": true,
+      "note": "The documented Godot version is 4.7.2. Requiring actual surface readback closes the earlier fallback-evidence weakness."
+    },
+    {
+      "claim": "The traffic renderer needs no code change if the shared colours remain.",
+      "where": "driving-simulator/game/vehicle_box.gd:1-10,46-58",
+      "holds": true,
+      "note": "It has independent geometry. Its placement comment becomes stale; statements about removing vehicle dimensions from scripts must remain scoped to the driven vehicle."
+    },
+    {
+      "claim": "The chase position and look angles remain fixed for a car.",
+      "where": "driving-simulator/game/main.gd:64-65,617-632",
+      "holds": true,
+      "note": "The 7 m and 2.6 m offsets match. No task explicitly adapting these to vehicle length was found in the searched registry."
+    },
+    {
+      "claim": "The menu check supplies a per-run directory pattern and copies sedan text with limited replacements.",
+      "where": "driving-simulator/game/tests/menu.gd:26-29,63-74,499-514",
+      "holds": true,
+      "note": "Name, mass, radius and driven-axle replacements preserve added drawing tables."
+    },
+    {
+      "claim": "Two specific menu timing races are recorded.",
+      "where": "project/tasks/T-2246.md:75-86; driving-simulator/game/tests/menu.gd:1129-1150,1162-1167",
+      "holds": true,
+      "note": "The symptoms concern scrolling visibility and physics-frame key timing. They do not justify excluding unrelated failures."
+    },
+    {
+      "claim": "Putting the new pictures before the exercise loop preserves the later captures' drive conditions.",
+      "where": "driving-simulator/game/main.gd:966-1019,1051-1075,1123-1124",
+      "holds": true,
+      "note": "Later capture groups restart their own drives and set their views. Restoring vehicle_file and clearing the temporary camera avoids round 2's full-screen capture problem."
+    },
+    {
+      "claim": "Earlier retained pictures contain no driver-view baseline, and current view captures run with lamps enabled on a timer.",
+      "where": "project/reviews/T-2203/pictures/README.md:3-20; driving-simulator/game/main.gd:1051-1059",
+      "holds": true,
+      "note": "A fresh before capture is necessary; byte-for-byte picture equality is not expected."
+    },
+    {
+      "claim": "The guarded screenshot script accepts a plain local folder and its success does not prove every required image exists.",
+      "where": ".git/claude-handover-2026-12-06/driving-simulator/lanes/bin/shots.sh:2,7-11,23-35",
+      "holds": true,
+      "note": "It restricts execution to the screenshot run, guards owner activity and uses a default 200-second limit. The plan's explicit image/count/log checks are needed."
+    },
+    {
+      "claim": "A side-view task exists; headless checks require their success line, and Godot creates script uid files.",
+      "where": "project/tasks/T-2248.md:59-62; driving-simulator/README.md:172-193",
+      "holds": true,
+      "note": "A zero exit at --quit-after is insufficient. The coordinator must decide how the new truck evidence relates to the existing side-view task."
+    },
+    {
+      "claim": "The proposed node and mesh totals are 29/20, 73/52 and 103/82.",
+      "where": "driving-simulator/game/car_model.gd:27-57,104-139; project/reviews/T-2209/plan-3.md:408-419",
+      "holds": true,
+      "note": "Independently recomputed from one root, parts, two nodes per wheel, two meshes per tyre and ten lamps. These are counts, not measured rendering costs."
+    },
+    {
+      "claim": "The proposed sedan VehicleInfo is 434 bytes; maximum geometry is 1,638 bytes plus the name.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:284-300; driving-simulator/data/vehicles/sedan.toml:26; project/reviews/T-2209/plan-3.md:415-419",
+      "holds": true,
+      "note": "Serialization arithmetic supports 54 current and 434 proposed sedan bytes, and 1,651 for maximum geometry with the sedan's name. These remain predictions until measured; the name is unbounded."
+    },
+    {
+      "claim": "The configuration grows by 97 bytes for the sedan or 3 for absent tables, giving approximately 1% and 0.3% shorter bounded recordings.",
+      "where": "project/reviews/T-2209/plan-3.md:428-436; driving-simulator/crates/sim-core/src/replay.rs:25,148-150,427-434; docs/driving-simulator/sim-core/recording.md:95-102",
+      "holds": true,
+      "note": "Twelve additional 97-byte key-frame contributions give 1,164 bytes/minute. The estimate correctly includes input memory."
+    },
+    {
+      "claim": "The quoted recording measurements and measurement commands are current.",
+      "where": "docs/driving-simulator/sim-core/recording.md:73-102; driving-simulator/crates/sim-core/tests/axles.rs:175-228; driving-simulator/crates/sim-server/tests/recording.rs:222-243",
+      "holds": true,
+      "note": "Held bytes/minute are 118,223–120,752 quiet and 357,167–390,571 busy. Whole-file checksum encoding can vary by a byte; configuration, snapshot and retention measurements should remain separate."
+    },
+    {
+      "claim": "Current production counts are vehicle 1,418, protocol 517, conversion 360, host 514 and bridge 1,218.",
+      "where": "tools/module-graph.py:293-354; driving-simulator/crates/sim-core/src/vehicle; driving-simulator/crates/sim-protocol/src/lib.rs; driving-simulator/crates/sim-server/src/convert.rs; driving-simulator/crates/sim-server/src/host.rs; driving-simulator/crates/godot-bridge/src/lib.rs",
+      "holds": true,
+      "note": "Independently recomputed with count(): vehicle is 546 + 872. Post-change figures are estimates."
+    },
+    {
+      "claim": "The module-size registry still lists bridge 1,185 and has no params.rs row.",
+      "where": "project/module-sizes.yaml:172-187; docs/driving-simulator/modules.md:50-61",
+      "holds": false,
+      "note": "The registry now lists bridge 1,202 and params.rs 872; the generated page remains older. Update the existing rows with final measurements rather than adding a duplicate params.rs row."
+    },
+    {
+      "claim": "The named capability pages need updates for drawing data, messages, compatibility, versions and measurements.",
+      "where": "docs/driving-simulator/sim-vehicles/description.md:39-66,127-173; docs/driving-simulator/sim-game/README.md:90,213-223; docs/driving-simulator/sim-vehicles/README.md:223-229,257-263; docs/driving-simulator/sim-core/messages.md:41-58; docs/driving-simulator/sim-core/README.md:150",
+      "holds": true,
+      "note": "The planned capability-page changes cover these affected statements."
+    },
+    {
+      "claim": "Documentation size is counted in characters excluding generated blocks/reference paths, and Known gaps require closing tasks.",
+      "where": "docs/tooling/documentation-rules.md:51-56",
+      "holds": true,
+      "note": "The revised plan uses the actual documentation gate rather than raw byte counts."
+    },
+    {
+      "claim": "Per-table grade annotations are allowed, while the provenance test checks header labels.",
+      "where": "docs/driving-simulator/system-model.md:142-151; driving-simulator/crates/sim-core/tests/data_provenance.rs:9-53",
+      "holds": true,
+      "note": "Grade D is appropriate for design choices. Accurate source, licence and date statements still require review; passing the label check alone does not establish them."
+    },
+    {
+      "claim": "Baseline paths and faults must stay unchanged, state hashes may change, and game startup rewrites the district pack.",
+      "where": "project/reviews/T-2151/baseline/README.md:3-5,18-26; driving-simulator/run.sh:20-23",
+      "holds": true,
+      "note": "The pre-edit capture and prohibition on overlapping game/capture runs are justified."
+    },
+    {
+      "claim": "The variant key and steering-wheel turns are specified in the welcome but lack explicit acceptance coverage.",
+      "where": "project/specs/SPEC-sim-vehicles.md:598-601,708-710,742-754; project/work/T-2209.md:8-9; docs/driving-simulator/sim-vehicles/README.md:260",
+      "holds": true,
+      "note": "The plan correctly identifies these for assignment. Lifting and tipping have criteria; doors and a rendered steering wheel do not."
+    },
+    {
+      "claim": "The change adds local geometry data without asset paths, personal data or a new connection mechanism.",
+      "where": "project/specs/SPEC-sim-vehicles.md:784-795; driving-simulator/crates/sim-server/src/lib.rs:127-139; driving-simulator/crates/sim-server/src/tcp.rs:1-3; driving-simulator/crates/godot-bridge/src/lib.rs:1143-1158",
+      "holds": true,
+      "note": "It uses the existing checked file loader and local server. No database migration or new dependency is proposed."
+    },
+    {
+      "claim": "The lane's file permissions and mandatory grants are corroborated by a coordinator note in the repository.",
+      "where": "project/reviews/T-2209/plan-3.md:451-458,575-603; project/work/T-2209.md:5-12",
+      "holds": false,
+      "note": "The external brief cannot be verified from repository evidence, and the required note is still absent. This is an outstanding execution prerequisite already enforced by step 0, not an architectural contradiction."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Include a coordinator-owned correction to docs/awsmdb/modules-standing.md:183-187: it repeats the two enforced boundaries and three contracts that this change increases. Updating only the simulator's module page leaves the shared exception summary stale."
+  ],
+  "risks": [
+    "Enforce step 0: record the coordinator note and mandatory grants before editing. Keep the unchanged every-unit acceptance item open unless its scope and trailer follow-up have actually been amended.",
+    "Re-read concurrent changes, fixtures and format versions immediately before implementation. Update existing module-size rows and regenerate their table; do not overwrite neighboring work or duplicate the new params.rs row.",
+    "Keep validation after placement on both loading and restoration paths. Overflow regressions must reach the intended drawing check, rather than passing because an earlier unrelated check rejects the fixture.",
+    "Prove model reuse with one-field changes, inspect actual mesh surfaces, and retain both new rendered pictures. Check required success lines and image files rather than process exit alone.",
+    "Rendering time remains unmeasured. Node counts and model-build time do not establish frame performance; report that limitation alongside measured serialization and recording costs.",
+    "Use the stated tolerance for rounded sedan geometry while requiring exact baseline paths and faults. Exclude menu failures only when they match the two documented symptoms."
+  ]
+}

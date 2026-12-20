@@ -1,0 +1,35 @@
+# Recorded drive, clean: "free" driving of the tests' vehicle with a manual gearbox, its gears by a lever.
+# The clutch let in too fast: the clutch down, first, a look in the centre mirror and one over the left shoulder; then
+# the clutch let go at once, with no accelerator. The engine stalls, the car comes to rest less than a metre from its
+# start, and the accelerator pressed later does nothing.
+# Run: sim-headless data/scenarios/manual-stall.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 360
+expect_faults = []
+expect_finished = false
+
+[[input]]
+tick = 0
+clutch = 1.0
+lever = "1"
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+clutch = 1.0
+lever = "1"
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+lever = "1"
+
+[[input]]
+tick = 240
+throttle = 1.0
+lever = "1"

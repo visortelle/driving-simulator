@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed all four scoped diffs against 96b61515a73d1cd311f82efdb661a3254ff03d1c, the acceptance criteria, traffic rules, documentation and saved run evidence. The available instrumented binary passed 43 traffic tests, with 7 ignored; I did not rebuild the final source. No production dependencies, public APIs, authorization boundaries or PII handling changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "spec-mismatch",
+      "title": "The confirmed long-run failure is neither fixed nor filed",
+      "where": "project/work/T-2104.md:12",
+      "claim": "All five seeds fail the 900-second exit check, but the handoff explicitly leaves class C1 unfixed and unfiled. Acceptance item 2 requires either a class-level fix with a seeded test or a follow-up task containing the seeds.",
+      "why": "The known congestion failure has no tracked resolution, so the task's acceptance contract remains incomplete.",
+      "how_to_verify": "Run traffic::tests::traffic_keeps_its_rules_for_hours with --ignored --exact --nocapture. The saved final output shows failures for seeds 0x5eed4011–0x5eed4015 at 17.27–23.42 simulated minutes. Check the registry for the corresponding follow-up: none exists. File the failure with its reproduction evidence or fix it and rerun.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "Crawling coverage can pass without the relevant traffic interaction",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:1047",
+      "claim": "The encounter assertion accepts any slow vehicle within 30 m, regardless of its lane or conflicting path. It does not establish that traffic encounters the player across the lane line or while crossing the junction. Queue clearance also accepts an empty queue. The saved probe confirms no oncoming encounter in centre-line case 4, and junction case 7 reports zero queued vehicles.",
+      "why": "Unrelated nearby traffic can satisfy the test while the interaction and queue-clearance behavior required by acceptance item 3 goes untested.",
+      "how_to_verify": "Add encounter counters tied to the occupied lanes and conflicting junction paths, counted while the player occupies those areas, and require a nonempty affected queue before testing clearance. Run both crawling variants. Seed 0x5eed5205 currently has zero oncoming encounters; seed 0x5eed5208 finishes with an empty queue despite passing.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The arrivals test documentation retains the old blocking duration",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:86",
+      "claim": "The walking-tests table says the normal arrivals test blocks an entry for three minutes. It now runs for two minutes and blocks the entry for only its first minute; three minutes applies to the ignored full variant.",
+      "why": "The page overstates the coverage exercised on every push.",
+      "how_to_verify": "Compare the table with arrivals_without_and_with_the_player(2) at traffic_tests.rs:1181 and the half-duration condition at line 1209. Update the normal-test description to one minute and reserve three minutes for the full variant.",
+      "confidence": "high"
+    }
+  ]
+}

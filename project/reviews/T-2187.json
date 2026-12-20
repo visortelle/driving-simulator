@@ -1,0 +1,42 @@
+{
+  "task": "T-2187",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T18:41Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete four-file diff against the named base, implementation, data, existing tests and capability pages. Verified all 15 documented route keys exist and are unique. The corrections match the behavior described; no runtime, authorization, performance or dependency changes were introduced. Rust tests were not run.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The car page still describes the corrected header as stale",
+          "where": "docs/driving-simulator/sim-vehicles/README.md:140",
+          "claim": "The capability page still says the sedan header declares every value per car unless its key says otherwise. This change removes that wording and explicitly identifies suspension values as per wheel.",
+          "why": "The current-state documentation now contradicts the corrected file and leaves readers believing the documentation defect remains.",
+          "how_to_verify": "Compare the page’s lines 140–141 with sedan.toml lines 2–3. Expected: matching descriptions of the header. Observed: the page attributes wording that the header no longer contains; confirmed by a read-only text assertion.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "docs/driving-simulator/sim-vehicles/README.md:140-141 read beside sedan.toml:2-3 after this task's change: the page still said the header gives a value for the whole car unless its key says otherwise, wording the header no longer holds.",
+          "fix": "The car page's sentence now ends 'as the file's header says'; the page is touched for this task (docs.tech updated) and the docs lint exits 0."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T19:10Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff against the named base and checked all four notes against the implementation and data. Confirmed the previous car-page finding is fixed. Read-only assertions passed for all 15 route keys and the corrected documentation clause. No runtime, authorization, performance, dependency or public API changes were introduced. Rust tests were not rerun.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

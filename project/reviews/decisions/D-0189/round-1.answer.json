@@ -1,0 +1,115 @@
+{
+  "pick": "C",
+  "confidence": "high",
+  "agrees_with_recommendation": true,
+  "reasoning": "Choose C with the refinements below. After checking the vehicle description, admission costs constant work per drivetrain, independent of drive length, with no additional work on the 60 Hz simulation path or history to store. The server remains responsible for validation. A's proposed arithmetic rejects genuine saves, B's additional timestamps cannot establish their own authenticity, and D breaks legitimate checkpoints and replay take-overs. C preserves deterministic continuation while accepting that an edited state can have no historical witness.\n\nI would amend the final sentence of [SPEC-sim-vehicles](http://127.0.0.1:4400/specs/SPEC-sim-vehicles) to read “A restored drivetrain must satisfy the documented invariants for its saved vehicle description. Construction and reset satisfy those invariants. Given valid step arguments, every drivetrain step from an admitted state completes without panic, produces finite valid outputs and leaves a state satisfying the same invariants. Admission does not certify that a particular input history exists.” Keep the explicit checks for every unit, wheel, joint and hitch force.\n\nRequire a transition-by-transition argument for these guarantees, supported by seeded tests over independently generated admissible states, real drives and deliberately invalid states. Preserve direct integer and phase constraints wherever they follow from the transition rules. Drop the inverse torque calculations. I verified the repository and independently reproduced the numerical counterexamples with single-precision arithmetic in memory. I ran no builds or game tests and changed no files.",
+  "verified": [
+    {
+      "claim": "The specification requires finite restored values, valid gears and engine speeds, and excludes states that the code never reaches.",
+      "where": "project/specs/SPEC-sim-vehicles.md:1135-1148,255-258",
+      "holds": true,
+      "note": "The cited wording is accurate. It appears under Authorization notes. The separate What is refused passage concerns the cabin. C requires a substantive amendment to the former."
+    },
+    {
+      "claim": "The simulation is local and restored bytes pass through a common drivetrain admission check.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:149-170,316-354,537-540, driving-simulator/crates/sim-core/src/vehicle/mod.rs:135-201, driving-simulator/crates/sim-server/src/host.rs:201-245",
+      "holds": true,
+      "note": "State checks the saved description before Vehicle delegates to Drivetrain. The host additionally checks the setup before replacing the running drive. Preserve both layers and atomic refusal."
+    },
+    {
+      "claim": "Build and preset checks protect recording compatibility, and earlier builds require no save migration.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-65, driving-simulator/crates/sim-core/src/snapshot.rs:83-141, driving-simulator/crates/sim-server/src/checkpoint.rs:16-24, project/specs/SPEC-sim-vehicles.md:922-934",
+      "holds": true,
+      "note": "A checkpoint embeds a snapshot. A change to the saved drivetrain layout needs the next snapshot version. The enclosing replay and checkpoint formats can remain unchanged."
+    },
+    {
+      "claim": "Replay loading re-simulates recorded inputs and compares key frames.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:220-232, driving-simulator/crates/sim-core/src/replay.rs:161-186,291-330,583-593,658-683",
+      "holds": true,
+      "note": "The bridge submits the bytes. Replay::verify compares subsequent key frames byte for byte from the first retained frame. The brief's cited state_at function implements seeking. Inputs after the last key frame have no subsequent frame to compare against."
+    },
+    {
+      "claim": "Only a hand-edited local snapshot or checkpoint can introduce an unreachable state.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:299-330,371-383,427-435,779-793, driving-simulator/crates/sim-server/src/host.rs:201-216,231-245, driving-simulator/crates/sim-server/src/tcp.rs:1-14,42-57",
+      "holds": false,
+      "note": "The first retained replay frame is itself a supplied snapshot. Earlier history can have been discarded. A single-frame replay is valid. The headless server also accepts controls from its first local TCP client without authentication."
+    },
+    {
+      "claim": "The proposed contract can guarantee that every admitted simulation state runs safely.",
+      "where": "project/decisions/D-0183.md:19-24,46-64, project/tasks/T-2182.md:56-60, driving-simulator/crates/sim-core/src/lib.rs:64-69,156-158,373-419",
+      "holds": false,
+      "note": "The repository already records failures in unchecked physics-library state. Even the simulation's tick limit is an example of a separate boundary. A state at MAX_TICK passes the tick check and its successor exceeds it. Scope this decision to the drivetrain and its valid arguments."
+    },
+    {
+      "claim": "All five plans attempted exact analytical reachability and each round found new rounding counterexamples.",
+      "where": "project/reviews/T-2205/plan-1.md:728-759, project/reviews/T-2205/plan-2.md:865-906, project/reviews/T-2205/plan-3.md:68-72,143-149, project/reviews/T-2205/plan-4.md:69-104, project/reviews/T-2205/plan-5.md:480-489",
+      "holds": false,
+      "note": "All five answer files have a revise verdict. The early plans checked phase and counter relationships. Attempt age arrived in plan 3. Plan 5 explicitly accepts some unreachable combinations and approximates vehicle speed after the first step. The history supports abandoning the analytical approach, with these qualifications."
+    },
+    {
+      "claim": "Round 5's torque-point collision rejects a reachable state from an accepted table.",
+      "where": "project/reviews/T-2205/plan-5.answer.json:1, project/reviews/T-2205/plan-5.md:306-324,354-380, driving-simulator/crates/sim-core/src/drivetrain/params.rs:190-210,254-267, driving-simulator/crates/sim-core/src/drivetrain/mod.rs:437-453,482-489",
+      "holds": true,
+      "note": "I reproduced the calculation. The distinct 800.02515 and 800.0252 rpm points both convert to 83.77844238 rad/s. The reported neutral inputs reach 133.775955 rad/s on step two. The proposed upper bound including padding is 128.777084."
+    },
+    {
+      "claim": "The smallest permitted engine speeds convert to zero and invalidate the unconditional first-step clutch-hold refusal.",
+      "where": "project/reviews/T-2205/plan-4.md:338-345, project/reviews/T-2205/plan-5.md:164-168, driving-simulator/crates/sim-core/src/drivetrain/mod.rs:27-30,221-238,265-277,482-514",
+      "holds": true,
+      "note": "I reproduced conversion of all four positive f32 values to zero. A zero-speed clutch hold can then survive the strict stall comparison. Preserve this case unless the accepted parameter domain is explicitly changed."
+    },
+    {
+      "claim": "The proposed post-firing window admits an impossible neutral speed.",
+      "where": "project/reviews/T-2205/plan-5.md:435,456-461,482,540, driving-simulator/crates/sim-core/tests/vehicles/manual.toml:70-89, driving-simulator/crates/sim-core/src/drivetrain/mod.rs:240-249,443-453,482-489",
+      "holds": true,
+      "note": "I reproduced the unloaded interval of 45.42957 to 56.88790 rad/s after firing at 41.88790. The proposed window extends to 81.88791 and admits 70. Under C, an otherwise valid 70 rad/s state is an explicit example of the accepted loss of historical precision."
+    },
+    {
+      "claim": "The stopped-neutral test contradicts the starter rule, and the first-step reverse exception is too broad.",
+      "where": "project/reviews/T-2205/plan-2.md:652-666,698-745, project/reviews/T-2205/plan-3.md:125-139, project/reviews/T-2205/plan-4.md:150-159, project/reviews/T-2205/plan-5.md:442,525,567, driving-simulator/crates/sim-core/src/vehicle/mod.rs:227-255",
+      "holds": true,
+      "note": "A held starter with the neutral lock met immediately turns or fires the stopped engine. With the clutch down at the first step's standstill, reverse is taken immediately. A later rolling reverse request can legitimately remain pending."
+    },
+    {
+      "claim": "A running engine's upper admission limit is the vehicle file's maximum rpm.",
+      "where": "driving-simulator/crates/sim-core/src/drivetrain/mod.rs:27-32,265-277,318-354,443-453, driving-simulator/crates/sim-core/src/drivetrain/tests.rs:840-853, driving-simulator/crates/sim-core/tests/vehicles/manual.toml:70-78",
+      "holds": false,
+      "note": "max_rpm cuts full torque. CEILING bounds the stored speed. With the ordinary manual fixture I calculated 6,029.1 rpm after 41 full-throttle neutral ticks despite its 6,000 rpm cutoff. automatic_v0 has zero engine speed even when running."
+    },
+    {
+      "claim": "Refusing saves during a start attempt would reject genuine recordings.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:24-25,371-383,408-419, driving-simulator/crates/sim-core/src/lib.rs:373-383, driving-simulator/crates/sim-server/src/host.rs:180-200",
+      "holds": true,
+      "note": "A recorder starts at the current tick and captures another complete snapshot every 300 ticks. A live reset can coincide with any interval position, and a checkpoint can be requested during a turn."
+    },
+    {
+      "claim": "A seeded property test proves closure for all accepted states, vehicle descriptions and inputs.",
+      "where": "driving-simulator/crates/sim-core/src/drivetrain/tests.rs:876-915,1000-1034, project/reviews/T-2205/plan-5.md:531-542, docs/driving-simulator/system-model.md:273-277",
+      "holds": false,
+      "note": "The existing walk and proposed searches sample the domain. They provide useful reproducible evidence. A universal guarantee additionally needs an argument covering initialization, reset, every transition branch, counter arithmetic, finite numerical bounds and valid outputs."
+    },
+    {
+      "claim": "B necessarily adds starter history to the protocol's view and the bridge.",
+      "where": "driving-simulator/crates/sim-core/src/drivetrain/mod.rs:62-107, driving-simulator/crates/sim-protocol/src/lib.rs:123-134,368-397, driving-simulator/crates/sim-server/src/convert.rs:136-148",
+      "holds": false,
+      "note": "Saved state and the public view are distinct. Private history fields can stay inside the serialized simulation. They still add storage and consistency obligations without proving reachability."
+    },
+    {
+      "claim": "Every later drivetrain criterion adds persisted states to this check.",
+      "where": "project/specs/SPEC-sim-vehicles.md:562-569,1042-1053,1061-1072, project/tasks/T-2206.md:57-64, project/work/T-2206.md:8-9",
+      "holds": false,
+      "note": "[T-2206](http://127.0.0.1:4400/t/T-2206) displays the simulation's existing state. Gear schemes, range and split introduce new state. Both trailer criteria have explicit restoration obligations."
+    }
+  ],
+  "disagreements": [
+    "The replay protection claim is too strong. Replay::verify starts from the supplied first frame and a bounded recorder discards old inputs (replay.rs:299-330,427-435). The build ID establishes compatibility and the checksum detects accidental damage. Neither authenticates the recording. Keep the existing setup checks and leave the broader crafted-file risk with [D-0183](http://127.0.0.1:4400/decisions#D-0183) and [T-2182](http://127.0.0.1:4400/t/T-2182).",
+    "The five rounds establish failures in increasingly elaborate approximations. They do not establish that all five attempted an exact proof or that exact reachability is mathematically impossible. Plan 5 itself records the approximations at lines 480-489.",
+    "C's speed rule must use the converted stall threshold and CEILING for a running manual, zero for automatic_v0, and the configured converted starter speed while turning a manual. Retain the strict comparison and subnormal cases (drivetrain/mod.rs:265-277,318-354,443-453).",
+    "Keep directly checkable relationships. Require a non-neutral taken gear to match the requested gear, a held clutch to have a running engine in gear, and turning to satisfy its lock, ignition, held starter, duration and linked diesel countdown. Preserve the configured zero-step state and prevent starter progress predating the current attempt. State can derive the attempt age and pass a plain count down, including the reset tick (plan-3.md:121-149). Keep the drivetrain independent of the judge and physics, as the [module contract](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/modules.md) requires.",
+    "Sampling alone cannot prove closure or guarantee acceptance of every genuine save. Require the transition argument plus seeded tests over independently generated admissible states, including unreachable ones. Assert valid forces and views as well as successor admission. Add real snapshot, checkpoint, replay and take-over continuation tests through start, stall, restart and late reset, and verify failed restoration preserves the running state (sim-core/tests/determinism.rs:102-152, sim-server/tests/replay.rs:119-164).",
+    "The specification edit belongs under Authorization notes. Keep the detailed current-state refusal list on the [drivetrain page](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/sim-vehicles/drivetrain.md), which already owns it at lines 37-51, and link from the [vehicle description](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/sim-vehicles/description.md).",
+    "The brief overstates B's mandatory wire changes and the instrument criterion's persistence impact. Private saved fields and public instrument readings have separate representations (drivetrain/mod.rs:62-107, sim-protocol/src/lib.rs:368-397)."
+  ],
+  "missing_option": "A forward-replay implementation of A could retain the complete input history from a canonical initial configuration and seed, reconstruct the drive, and compare the saved state. It would establish reachability for that supplied history without inverse floating-point arithmetic. It would also require storage and verification work proportional to the entire drive, change checkpoint and recording contracts, and conflict with the bounded recorder that forgets earlier intervals (replay.rs:427-435). It would still need separate authentication to establish provenance. I would reserve it for a future requirement for independently verifiable recordings.",
+  "questions": []
+}

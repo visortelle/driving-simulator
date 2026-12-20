@@ -1,0 +1,148 @@
+{
+  "task": "T-2230",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T00:16Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 1 on base 89e8d0e6: the move, the public paths, the build id, the direction test, the pages and the evidence reviewed; two medium findings, both confirmed and fixed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The boundary guard silently accepts unscanned source inclusions",
+          "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:169",
+          "claim": "The checker inspects use declarations and crate/super paths in two files, but neither rejects nor follows include! or out-of-line mod declarations. Consequently, forbidden dependencies can enter through additional source while the boundary test passes, contrary to its stated fail-closed behavior.",
+          "why": "The new module boundary can acquire an upward dependency on traffic without its enforcement test detecting it.",
+          "how_to_verify": "Add a negative fixture asserting that problems(\"include!(\\\"traffic_map_extra.rs\\\");\", &MAP) is nonempty. It currently returns an empty list. An included file containing `fn f() -> f64 { crate::traffic::draw(0, 0, 0) }` introduces the forbidden dependency but is never scanned. Reject source inclusions or recursively check their contents, with regression fixtures.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The required module-size table has not been generated",
+          "where": "docs/driving-simulator/modules.md:36",
+          "claim": "The generated module-sizes block is empty, although the surrounding text says it contains the measurements and acceptance criterion 1 explicitly requires the modules page's table. The rows exist only in project/module-sizes.yaml.",
+          "why": "Readers cannot inspect the promised measurements or dispositions, and the documentation portion of the acceptance criterion remains incomplete.",
+          "how_to_verify": "Check the content between the module-sizes:driving-simulator markers: it contains no table. After the coordinated track build, verify that it renders all six configured rows, including traffic.rs at 1,907 lines, traffic_map.rs at 457 and traffic_data.rs at 185.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "crates/sim-core/tests/traffic_modules.rs the_check_refuses_every_way_round_it: new fixtures (include!, mod extra;, a #[path] module, an inline module, a macro defined elsewhere, spaced and bracketed); red before the fix (.git/claude-handover-2026-12-06/sim-extra/T-2230/r1-f1-red.txt: the check lets include!(...) pass), green after (.git/claude-handover-2026-12-06/sim-extra/T-2230/r1-f1-green.txt, 3 of 3)",
+          "fix": "the check refuses any module item and any macro but the standard library's (STD_MACROS); accepted fixtures prove !=, if !(a), return !a, vec!, format! and matches! still pass; clippy -p sim-core --tests -D warnings and cargo fmt --all --check exit 0; the modules page names the new refusals",
+          "note": "fixed for the class (any form the check does not follow), not only include!"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "track check (2026-12-08T00:16Z): no docs.openwork on docs/driving-simulator/modules.md; the block module-sizes:driving-simulator holds the six rows",
+          "fix": "the coordinating session's track build at 00:15Z wrote project/module-sizes.yaml's table driving-simulator into the page's block, as plan 3 step 8 intended; criterion 1 ticked after it",
+          "note": "asked for in the hourly bundle 7"
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-08T00:38Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 2 on base 8145424d: the move, public paths, build id, sizes and the 31 drives confirmed again; round 1's fixes hold; one medium finding on the direction test, confirmed by a failing test and fixed for its class.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The boundary guard erases dependency paths in Serde attributes",
+          "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:130",
+          "claim": "code_of removes every string literal's contents before checking dependencies. Serde attributes can contain executable dependency paths, such as #[serde(default = \"crate::traffic::default_name\")]. Because derive attributes contain no macro invocation ending in !, the round-1 macro guard does not inspect or reject this dependency either.",
+          "why": "traffic_data already derives Deserialize. A field default supplied by the traffic module would create the forbidden upward dependency while the enforcement test passes. This leaves the earlier finding's class incompletely fixed and contradicts the documented guarantee that the data cannot name another crate module.",
+          "how_to_verify": "Add a negative fixture calling problems on `#[derive(serde::Deserialize)] struct Probe { #[serde(default = \"crate::traffic::default_name\")] name: String }` with &DATA. Expect a nonempty result; the current checker returns an empty list. A compiling regression can provide `pub(crate) fn default_name() -> String` in traffic and apply the attribute to TrafficConfig.name: deserialization calls the higher module, but the boundary test still passes.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "crates/sim-core/tests/traffic_modules.rs: the reviewer's fixture (derive(serde::Deserialize) with serde(default = \"crate::traffic::default_name\")) and bound in the data's refused list; a derive from elsewhere, an attribute macro, cfg_attr, #![macro_use], deserialize_with, into and default = \"local\" in the map's. Red: round 2's checker, rebuilt from its patch and compiled alone, lets 9 of 9 pass (.git/claude-handover-2026-12-06/sim-extra/T-2230/r2-f1-red.txt). Green: 5 of 5 tests (.git/claude-handover-2026-12-06/sim-extra/T-2230/r2-f1-green.txt); clippy -p sim-core --tests -D warnings and cargo fmt --all --check exit 0",
+          "fix": "for the class: any attribute but a short list of the standard library's that bring in no code fails, any derive but the standard library's and serde's two, and any serde key but those that only rename or select (default only bare); accepted fixtures keep derive lists, serde(deny_unknown_fields), serde(default, rename), allow, cfg, doc and must_use passing. Beside it, the remaining way to use code above without naming it: a new test reads the crate's other sources and fails an impl for a type of the data or the map outside its file, or extern crate self; a mutant copy with impl TrafficMap in traffic.rs and extern crate self in lib.rs fails it (.git/claude-handover-2026-12-06/sim-extra/T-2230/r2-mutant.txt), and a fixture test holds the impl finder. The module doc and docs/driving-simulator/modules.md name the rules and the limit left: what the profile and DT name in turn is the module graph's",
+          "note": "the impl and extern crate self rules were not asked for; they close the same guarantee"
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-08T01:00Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 3 on base bf657795: the move, the build id, the sizes and the 31 drives confirmed again; round 2's fix holds for what it reads; one medium finding: an alias gets past the impl rule. Confirmed by running the reviewer's case, and fixed by replacing the text checker with the compiler.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "Aliases bypass the new cross-module impl guard",
+          "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:559",
+          "claim": "The guard compares the impl target's last textual segment with lower-module type names without resolving import or type aliases. An impl for an alias of TrafficMap outside traffic_map.rs therefore passes. The lower module can call that method through Self without triggering its path checker, contrary to the documented enforcement guarantee.",
+          "why": "Future changes can introduce a dependency from the map back into the traffic step while every boundary test remains green. The round-2 addition prevents only directly named impl targets.",
+          "how_to_verify": "In a disposable test fixture, add `use crate::traffic_map::TrafficMap as MapFromBelow; impl MapFromBelow { pub(crate) fn step_probe() -> f64 { crate::traffic::draw(0, 0, 0) } }` to traffic.rs and `let _ = Self::step_probe();` inside TrafficMap::new. Run the traffic_modules tests. Expected: rejection of the outside impl/upward dependency. The current checker instead extracts `MapFromBelow`, finds no matching lower type, and accepts both files. This follows from source inspection; the mutation was not executed during this read-only review.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "red: the round-3 checker, compiled alone against a scratch copy with use crate::traffic_map::TrafficMap as MapFromBelow; impl MapFromBelow { step_probe } in traffic.rs and Self::step_probe() in TrafficMap::new, passes all five tests (.git/claude-handover-2026-12-06/sim-extra/T-2230/r3-f1-red.txt). Green: tests/traffic_data_alone.rs and tests/traffic_map_alone.rs build and pass, tests/traffic_modules.rs 2 of 2 (.git/claude-handover-2026-12-06/sim-extra/T-2230/r3-floors-green.txt); the reviewer's case fails to build in the map's crate with E0599, as do a name of the step (E0432), a serde default path (E0433) and the data naming the map (E0433), while unchanged copies build (.git/claude-handover-2026-12-06/sim-extra/T-2230/r3-floors-mutants.txt); clippy on sim-core's lib and the three test targets with -D warnings and rustfmt --check on my files exit 0",
+          "fix": "the third text-reader bypass in three rounds, so the reader is gone: two integration-test crates include the real files by #[path] and compile the data alone and the map with only the profile, the data and DT, so any path, macro, attribute code, method or trait impl from elsewhere in sim-core does not resolve. tests/traffic_modules.rs (678 lines down to 99) keeps the two things those crates cannot see: each file's crates among sim-core's dependencies, read from its manifest (mutants with road_network in the data and rapier3d in the map fail, .git/claude-handover-2026-12-06/sim-extra/T-2230/r3-crates-mutant.txt), and extern crate self (.git/claude-handover-2026-12-06/sim-extra/T-2230/r3-second-name.txt). docs/driving-simulator/modules.md says so, with the limit: code under a condition the test build does not meet is not compiled there",
+          "note": "workspace-wide clippy and fmt fail only in T-2202's files under edit by its builder at the time (sim-core tests/input, input.rs, sim-protocol, convert.rs)"
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-08T01:23Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 4 on base 7ac496fa: unchanged production bodies, preserved public paths, the build id, module sizes and the 31 drives confirmed again; round 3's compile floors hold for what they compile; one medium finding: a source file a module declaration pulls into the data is compiled by its floor with every sim-core dependency available, and the crates rule reads only the two named files. Confirmed by running the reviewer's case, and fixed in the floors by the compiler.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "Included source bypasses the dependency guard again",
+          "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:82",
+          "claim": "The dependency check scans only the two named files, while the standalone compilation accepts their included modules with all sim-core dependencies available. This reopens round 1's unscanned-source class: adding `#[path = \"profile.rs\"] mod imported_profile;` to traffic_data.rs imports the profile and road_network without either checker rejecting it.",
+          "why": "The data module can acquire forbidden dependencies while its boundary checks remain green, contrary to its contract and the documented enforcement guarantee.",
+          "how_to_verify": "In an isolated test fixture, append that module declaration to traffic_data.rs and run the three boundary test targets. Expected: rejection because the data must know neither the profile nor road network. Observed: the scanner finds no forbidden name; an in-memory compiler probe resolves the inclusion and emits MIR, although final compilation was blocked by the read-only filesystem. Check included sources recursively or restrict the standalone crate's actual dependencies.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "red: a copy laid out as the workspace, with #[path = \"profile.rs\"] mod imported_profile; appended to traffic_data.rs: the data floor builds (exit 0) given road_network, serde and toml as Cargo gives them, and the crates rule and the second-name rule both pass (.git/claude-handover-2026-12-06/sim-extra/T-2230/r4-f1-red.txt). Green: the three targets pass, traffic_data_alone 2, traffic_map_alone 3 with the profile's test, traffic_modules 1 (.git/claude-handover-2026-12-06/sim-extra/T-2230/r4-fix-green.txt); clippy on sim-core's lib and the three targets with -D warnings and rustfmt --check on my files exit 0 (r4-fix-clippy.txt, r4-fix-fmt.txt). Twenty mutants built by rustc with every crate Cargo gives sim-core's tests, the floors run (.git/claude-handover-2026-12-06/sim-extra/T-2230/r4-fix-mutants.txt): the reviewer's case fails to build (E0432 road_network::Lane), an escaped serde string naming road_network fails (E0425), paths through sim_core and rapier3d fail (E0433), a harmless file brought in by #[path] or by include! builds and fails the_compiler_read_no_other_file, extern crate in the data or in the profile fails the_files_compiled_alone_load_no_crate, a floor that drops or comments out a hidden name fails to build (E0425 THIS_CRATE), a name left out of its hidden list or a crate added to the manifest fails every_other_crate_of_sim_core_is_hidden, round 3's four cases still fail to build, and the unchanged copies build and pass",
+          "fix": "the floors now hold external crates by the compiler as well. Each binds the names of the crates of sim-core's its files may not use, and sim_core, to itself with extern crate self as lines, so any path to them finds nothing, whether written, made by a macro, named in a serde string or written in a file brought in. A macro in the shared tests/alone/mod.rs lists those names and fails the build unless each is the floor's own; the floor's test reads sim-core's manifest with toml and fails while a crate is neither kept nor hidden; and the floor reads the dependency list Cargo has the compiler write beside the test binary and fails unless the compiler read exactly its files, so no module or include! brings in another. traffic_modules.rs keeps one rule, no extern crate in the three files the floors compile, which loads a crate past the names; the text crates rule and the extern crate self scan are gone, as the floors now hold both. modules.md says so, with the limit kept: code under a condition the test build does not meet is not compiled there",
+          "note": "the map's floor leaves serde and toml visible because the profile and the data use them, so the map could use them too; the page says so. tests/input.rs in sim-core is another task's file (T-2202), untracked in the index since 00:58Z; it shows as removed in a diff of the whole folder against the base and is outside this task's links"
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 5,
+      "at": "2026-12-08T01:25Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the scoped change against fd92d162, acceptance criteria, system rules, module contracts and changed documentation. Confirmed unchanged production bodies, preserved public paths, build-id coverage and module sizes. Earlier fixes hold on inspection; all six checks in the existing boundary-test binaries passed. Recompared all 31 captured drives: only final state hashes differ; the 27 baseline drives retain their paths and faults. Reviewed passing workspace, traffic-test and mutation-test evidence without rebuilding. No new performance, authorization or privacy impact found.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

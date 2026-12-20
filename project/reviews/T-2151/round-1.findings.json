@@ -1,0 +1,71 @@
+{
+  "summary": "Reviewed the complete scoped diff against HEAD, including all three truncated files, the task acceptance criteria, system contracts, current vehicle code, baseline tooling, measurement programs and recorded results. Checked authorization, module boundaries and delivery tasks. No files changed. Tests were not rerun: the baseline command was blocked by the sandbox, and escalation returned “approval request failed”.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "correctness",
+      "title": "The hitch-force estimate includes collisions that already exist",
+      "where": "project/specs/SPEC-sim-vehicles.md:397",
+      "claim": "The selected design infers the hitch impulse from the trailer’s momentum change minus gravity, deferring collision handling because “today’s world holds only the ground”. However, Sim::new_on adds exercise obstacles, and traffic adds parked and moving vehicle colliders. Any vertical contact impulse during the physics step is therefore incorrectly accumulated as hitch impulse.",
+      "why": "A trailer collision can create a false hitch preload that is applied to both bodies on subsequent ticks. Handling this cannot wait for a future world implementation.",
+      "how_to_verify": "In an isolated hitch measurement copy, make the caravan chassis contact a fixed obstacle with an upward contact impulse. Compare the carried-impulse update with the joint’s own vertical impulse. Expected: only the joint contribution is accumulated. The specified momentum calculation additionally accumulates the obstacle’s vertical contact impulse.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "category": "correctness",
+      "title": "Netting rolling resistance changes the sedan’s baseline",
+      "where": "project/specs/SPEC-sim-vehicles.md:230",
+      "claim": "The design subtracts rolling resistance from drive force but claims the sedan never has simultaneous drive and braking. Today vehicle/mod.rs assigns rolling resistance to every wheel even under throttle; Rapier ignores it on driven wheels while engine_force is nonzero. The proposed subtraction changes that behavior.",
+      "why": "Implementing this rule violates the required unchanged paths for existing recorded drives, even with no brake-pedal input.",
+      "how_to_verify": "Use the sedan parameters in D at full throttle below its power-limited speed, with no brake input. Today each front wheel receives 2500 N. The proposed rule subtracts 0.012 × 1450 × 9.81 / 4 = 42.6735 N, leaving 2457.3265 N. Apply the rule in an isolated copy and compare the free-speeding recording with its baseline.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "category": "correctness",
+      "title": "The coupling validator rejects the measured caravan",
+      "where": "project/specs/SPEC-sim-vehicles.md:193",
+      "claim": "Rejecting every hitch or coupling outside the body’s length excludes the design’s own ball-hitch combination. In hitch_spike.rs, the caravan body extends from z=-2.40 to 2.80 m, while its coupling is at z=-3.70 m. The sedan’s tow ball also extends beyond its body.",
+      "why": "The required caravan and projecting drawbar couplings cannot pass the proposed validation without changing their geometry or incorrectly enlarging the body outline.",
+      "how_to_verify": "Express the measured sedan and caravan as vehicle files and validate them. Expected: both are accepted with their projecting coupling hardware. The stated containment rule rejects the caravan coupling 1.30 m ahead of its body and the sedan tow ball beyond its rear.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "category": "correctness",
+      "title": "Signed drive force cannot use the stated brake subtraction",
+      "where": "project/specs/SPEC-sim-vehicles.md:224",
+      "claim": "Drive force is signed, but step 4 compares it directly with a positive brake magnitude. A negative reverse-driving force always takes the “otherwise” branch and becomes braking instead of reverse propulsion. No direction-aware composition rule is supplied.",
+      "why": "A literal implementation prevents reversing whenever rolling resistance is present. Comparing magnitudes alone also fails when engine braking and service braking should add.",
+      "how_to_verify": "Test wheel-force composition with reverse drive=-1000 N and rolling resistance=40 N at rest. Expected: reverse propulsion of approximately -960 N. The specified comparison produces zero drive and a 1040 N brake. Also test forward engine braking plus the service brake; their stopping forces must add.",
+      "confidence": "high"
+    },
+    {
+      "id": "F5",
+      "severity": "high",
+      "category": "correctness",
+      "title": "The engine-speed equations omit required unit conversions",
+      "where": "project/specs/SPEC-sim-vehicles.md:247",
+      "claim": "The per-tick engine-speed increment is specified as torque/inertia without multiplying by the 1/60-second step. The locked-clutch equation also multiplies body forward speed by the gear ratio without converting linear speed to wheel angular speed using wheel radius.",
+      "why": "These equations produce incorrect rev changes, synchronization and stall thresholds. Deterministic replay tests would reproduce those errors without detecting them.",
+      "how_to_verify": "For net torque=10 N·m and inertia=1 kg·m², one tick must increase angular speed by 1/6 rad/s; the written increment gives 10 rad/s. With body speed=10 m/s, wheel radius=0.5 m and total ratio=10, locked engine speed must be 200 rad/s; multiplying speed by ratio alone gives 100.",
+      "confidence": "high"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The required cost per axle is missing",
+      "where": "project/specs/SPEC-sim-vehicles.md:628",
+      "claim": "The Performance note reports whole-vehicle and whole-trailer costs but supplies no cost per additional axle, as acceptance item 10 requires. H8 changes the trailer body, joint and axle count together, so its figures do not isolate axle cost.",
+      "why": "The design lacks the requested cost model for its variable-axle vehicles and cannot support budgeting additional axles from the reported measurements.",
+      "how_to_verify": "Extend H8 with otherwise comparable units containing two through five axles, recording tick time and serialized-size deltas with the command, hardware and date. Expected: an explicit per-axle cost or bounded growth model. The current evidence contains only whole-rig comparisons.",
+      "confidence": "high"
+    }
+  ]
+}

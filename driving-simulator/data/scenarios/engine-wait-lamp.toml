@@ -1,0 +1,23 @@
+# Start the diesel while the wait lamp is lit, then switch off and wait for it to go out before starting.
+# Run: sim-headless data/scenarios/engine-wait-lamp.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+engine = "off"
+ticks = 780
+expect_faults = []
+expect_finished = false
+
+input = [
+  { tick = 0, clutch = 1.0 },
+  { tick = 30, clutch = 1.0, press = ["ignition"] },
+  { tick = 60, clutch = 1.0, starter = true },
+  { tick = 300, clutch = 1.0 },
+  { tick = 360, clutch = 1.0, press = ["ignition"] },
+  { tick = 420, clutch = 1.0, press = ["ignition"] },
+  { tick = 630, clutch = 1.0, starter = true },
+  { tick = 720, clutch = 1.0 },
+]

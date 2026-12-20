@@ -1,0 +1,61 @@
+# Recorded drive, clean: "bay_forwards". With the brake held: D, a look in the centre mirror, then over the right
+# shoulder; creep east along the aisle at about 6 km/h; the right indicator, a look in the right mirror; full right
+# lock into bay 3 (the turn cancels the indicator); the wheels straight once facing south; stop inside the bay; P.
+# Must raise no fault and finish.
+# Run: sim-headless data/scenarios/bay_forwards-clean.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/bay_forwards.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1760
+expect_faults = []
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "right_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 820
+throttle = 0.03
+press = ["indicate_right"]
+
+[[input]]
+tick = 850
+throttle = 0.03
+look = "right_mirror"
+
+[[input]]
+tick = 902
+throttle = 0.03
+steer = 1.0
+
+[[input]]
+tick = 1277
+throttle = 0.03
+
+[[input]]
+tick = 1652
+brake = 0.6
+
+[[input]]
+tick = 1700
+brake = 0.6
+press = ["park"]

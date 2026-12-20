@@ -1,0 +1,149 @@
+mode: cost
+date: 2026-12-09T20:28:34Z
+system: Darwin 25.5.0 arm64
+system version: 26.5.2
+processor and how many: Apple M4 Pro 12
+rustc -Vv: rustc 1.98.1 (48a229cea 2026-09-01) (built from a source tarball) binary: rustc commit-hash: 48a229ceaefd4985c50990b14116b6d856af0985 commit-date: 2026-09-01 host: aarch64-apple-darwin release: 1.98.1 LLVM version: 21.1.8
+cargo -V: cargo 1.98.0 (797e8a9bc 2026-08-05)
+the copy: 7357ba527f29af4b over 143 files, copied 2026-12-09T15:28Z from the working tree of driving-simulator/ (hash taken the way project/reviews/T-2151/measurements/run.sh takes it). The traffic session's patch for T-2229 was applied at 15:17Z with the workspace's tests green, by its own word; whether this copy compiles is the build's first check.
+program, sha256: 6792bc6b23996da531ec49beca3d94be53889ef86363e3391a36b4c05254c7d3
+vehicle/mod.rs, sha256: e0176495bd45c40c15cd4318a5028e61d7b86e9036e48a9936c67670958d5ac0
+load: 21:28 up 17 days, 6:58, 15 users, load averages: 2.84 2.92 3.05
+builds running: cargo 0, rustc 0
+----
+warning: Git tree '<repository>' is dirty
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running unittests src/lib.rs (<copy>/target/release/deps/sim_core-4bd637cb8e19bb5c)
+
+running 1 test
+
+== U1, untimed passes of the cost runs
+  U1   | W1   | C1 flat: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W1   | C1 flat: the largest pitch or roll | 0.00879 ° | mark <= 20 | ok
+  U1   | W1   | C2 Row: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W1   | C2 Row: the largest pitch or roll | 4.94034 ° | mark <= 20 | ok
+  U1   | W1   | FL4 district: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W1   | FL4 district: the largest pitch or roll | 1.04190 ° | mark <= 20 | ok
+  U1   | W1   | C3 Washboard: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W1   | C3 Washboard: the largest pitch or roll | 0.08197 ° | mark <= 20 | ok
+  U1   | W2   | C1 flat: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2   | C1 flat: the largest pitch or roll | 0.00879 ° | mark <= 20 | ok
+  U1   | W2   | C2 Row: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2   | C2 Row: the largest pitch or roll | 4.94034 ° | mark <= 20 | ok
+  U1   | W2   | FL4 district: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2   | FL4 district: the largest pitch or roll | 1.04190 ° | mark <= 20 | ok
+  U1   | W2   | C3 Washboard: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2   | C3 Washboard: the largest pitch or roll | 0.27614 ° | mark <= 20 | ok
+  U1   | W2n  | C1 flat: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2n  | C1 flat: the largest pitch or roll | 0.00879 ° | mark <= 20 | ok
+  U1   | W2n  | C2 Row: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2n  | C2 Row: the largest pitch or roll | 4.94034 ° | mark <= 20 | ok
+  U1   | W2n  | FL4 district: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2n  | FL4 district: the largest pitch or roll | 1.04190 ° | mark <= 20 | ok
+  U1   | W2n  | C3 Washboard: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W2n  | C3 Washboard: the largest pitch or roll | 1.89732 ° | mark <= 20 | ok
+  U1   | W3   | C1 flat: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W3   | C1 flat: the largest pitch or roll | 0.00879 ° | mark <= 20 | ok
+  U1   | W3   | C2 Row: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W3   | C2 Row: the largest pitch or roll | 4.94034 ° | mark <= 20 | ok
+  U1   | W3   | FL4 district: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W3   | FL4 district: the largest pitch or roll | 1.04190 ° | mark <= 20 | ok
+  U1   | W3   | C3 Washboard: every number finite | 1.00000  | mark >= 1 | ok
+  U1   | W3   | C3 Washboard: the largest pitch or roll | 1.89732 ° | mark <= 20 | ok
+
+== C1, C2, C4, C5: microseconds a tick, whole drives
+  C1   | today| 7 rounds of 20000 ticks, min median max | 1.209 1.217 1.229 µs | - | recorded
+  C1   | W1   | 7 rounds of 20000 ticks, min median max | 1.603 1.615 1.631 µs | - | recorded
+  C1   | W2   | 7 rounds of 20000 ticks, min median max | 1.598 1.628 1.634 µs | - | recorded
+  C1   | W2n  | 7 rounds of 20000 ticks, min median max | 1.632 1.635 1.642 µs | - | recorded
+  C1   | W3   | 7 rounds of 20000 ticks, min median max | 1.597 1.627 1.650 µs | - | recorded
+  C1   | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C2   | today| 7 rounds of 20000 ticks, min median max | 1.844 1.880 1.892 µs | - | recorded
+  C2   | W1   | 7 rounds of 20000 ticks, min median max | 4.424 4.444 4.522 µs | - | recorded
+  C2   | W2   | 7 rounds of 20000 ticks, min median max | 4.440 4.490 4.521 µs | - | recorded
+  C2   | W2n  | 7 rounds of 20000 ticks, min median max | 4.443 4.487 4.518 µs | - | recorded
+  C2   | W3   | 7 rounds of 20000 ticks, min median max | 4.435 4.474 4.526 µs | - | recorded
+  C2   | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C4/1 | today| 3 rounds of 5000 ticks, min median max | 1.863 1.865 1.877 µs | - | recorded
+  C4/1 | W1   | 3 rounds of 5000 ticks, min median max | 4.453 4.479 4.515 µs | - | recorded
+  C4/1 | W2   | 3 rounds of 5000 ticks, min median max | 4.464 4.486 4.488 µs | - | recorded
+  C4/1 | W2n  | 3 rounds of 5000 ticks, min median max | 4.336 4.436 4.472 µs | - | recorded
+  C4/1 | W3   | 3 rounds of 5000 ticks, min median max | 4.386 4.436 4.480 µs | - | recorded
+  C4/1 | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C4/2 | today| 3 rounds of 5000 ticks, min median max | 1.967 1.979 2.063 µs | - | recorded
+  C4/2 | W1   | 3 rounds of 5000 ticks, min median max | 6.228 6.264 6.275 µs | - | recorded
+  C4/2 | W2   | 3 rounds of 5000 ticks, min median max | 6.201 6.256 6.286 µs | - | recorded
+  C4/2 | W2n  | 3 rounds of 5000 ticks, min median max | 6.275 6.284 6.323 µs | - | recorded
+  C4/2 | W3   | 3 rounds of 5000 ticks, min median max | 6.287 6.304 6.317 µs | - | recorded
+  C4/2 | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C4/4 | today| 3 rounds of 5000 ticks, min median max | 2.459 2.468 2.476 µs | - | recorded
+  C4/4 | W1   | 3 rounds of 5000 ticks, min median max | 9.882 9.952 9.972 µs | - | recorded
+  C4/4 | W2   | 3 rounds of 5000 ticks, min median max | 9.813 9.976 9.993 µs | - | recorded
+  C4/4 | W2n  | 3 rounds of 5000 ticks, min median max | 9.936 9.995 10.039 µs | - | recorded
+  C4/4 | W3   | 3 rounds of 5000 ticks, min median max | 9.944 9.955 10.047 µs | - | recorded
+  C4/4 | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C4/8 | today| 3 rounds of 5000 ticks, min median max | 3.260 3.279 3.280 µs | - | recorded
+  C4/8 | W1   | 3 rounds of 5000 ticks, min median max | 17.123 17.273 17.412 µs | - | recorded
+  C4/8 | W2   | 3 rounds of 5000 ticks, min median max | 17.190 17.226 17.231 µs | - | recorded
+  C4/8 | W2n  | 3 rounds of 5000 ticks, min median max | 17.142 17.320 17.356 µs | - | recorded
+  C4/8 | W3   | 3 rounds of 5000 ticks, min median max | 17.079 17.236 17.255 µs | - | recorded
+  C4/8 | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C5   | today| 3 rounds of 5000 ticks, min median max | 1.912 1.975 1.991 µs | - | recorded
+  C5   | W1   | 3 rounds of 5000 ticks, min median max | 6.604 6.607 6.642 µs | - | recorded
+  C5   | W2   | 3 rounds of 5000 ticks, min median max | 6.619 6.623 6.697 µs | - | recorded
+  C5   | W2n  | 3 rounds of 5000 ticks, min median max | 6.528 6.648 6.776 µs | - | recorded
+  C5   | W3   | 3 rounds of 5000 ticks, min median max | 6.586 6.634 6.832 µs | - | recorded
+  C5   | all  | the largest sideways offset | 0.0000 m | - | recorded
+  C1   | W1   | the median above today's lines | 0.39819 µs | mark <= 5 | ok
+  C2   | W1   | the median on the Row | 4.44356 µs | mark <= 50 | ok
+  C1   | W2   | the median above today's lines | 0.41122 µs | mark <= 5 | ok
+  C2   | W2   | the median on the Row | 4.48961 µs | mark <= 50 | ok
+  C1   | W2n  | the median above today's lines | 0.41811 µs | mark <= 5 | ok
+  C2   | W2n  | the median on the Row | 4.48716 µs | mark <= 50 | ok
+  C1   | W3   | the median above today's lines | 0.41034 µs | mark <= 5 | ok
+  C2   | W3   | the median on the Row | 4.47414 µs | mark <= 50 | ok
+
+== C3: the Washboard, each tick by itself
+  C3   | W1   | the share of ticks with an edge fact | 0.59028  | mark >= 0.3333333333333333 | ok
+  C3   | W1   | the median of those ticks | 11.54200 µs | mark <= 50 | ok
+  C3   | W1   | min and max of those ticks | 4.791 32.292 µs | - | recorded
+  C3   | W2   | the share of ticks with an edge fact | 0.59028  | mark >= 0.3333333333333333 | ok
+  C3   | W2   | the median of those ticks | 11.79200 µs | mark <= 50 | ok
+  C3   | W2   | min and max of those ticks | 5.000 24.167 µs | - | recorded
+  C3   | W2n  | the share of ticks with an edge fact | 0.59306  | mark >= 0.3333333333333333 | ok
+  C3   | W2n  | the median of those ticks | 10.95900 µs | mark <= 50 | ok
+  C3   | W2n  | min and max of those ticks | 4.875 74.625 µs | - | recorded
+  C3   | W3   | the share of ticks with an edge fact | 0.59306  | mark >= 0.3333333333333333 | ok
+  C3   | W3   | the median of those ticks | 10.87500 µs | mark <= 50 | ok
+  C3   | W3   | min and max of those ticks | 4.875 23.250 µs | - | recorded
+
+== C7: the district with its traffic, each tick by itself
+  C7   | today| the median tick; the colliders in the world at the end | 6.458 µs; 24 | - | recorded
+  C7   | W1   | the median tick above today's lines | 0.54100 µs | mark <= 5 | ok
+  C7   | W1   | the 95th centile of that; min and max | 0.667; -0.291 1.542 µs | - | recorded
+  C7   | W2   | the median tick above today's lines | 0.54100 µs | mark <= 5 | ok
+  C7   | W2   | the 95th centile of that; min and max | 0.708; -0.250 3.834 µs | - | recorded
+  C7   | W2n  | the median tick above today's lines | 0.54100 µs | mark <= 5 | ok
+  C7   | W2n  | the 95th centile of that; min and max | 0.751; -0.332 3.542 µs | - | recorded
+  C7   | W3   | the median tick above today's lines | 0.54100 µs | mark <= 5 | ok
+  C7   | W3   | the 95th centile of that; min and max | 0.667; -0.291 1.834 µs | - | recorded
+
+== C6: the parts
+  C6   | -    | a wheel's sweep on the Row, 200000 repeats, 7 rounds, min median max | 0.9168 0.9183 0.9239 µs | - | recorded
+  C6   | -    | a wheel's ray on the Row, 200000 repeats, 7 rounds, min median max | 0.1352 0.1383 0.1386 µs | - | recorded
+  C6   | -    | a wheel's sweep off the Row, 200000 repeats, 7 rounds, min median max | 0.1234 0.1246 0.1261 µs | - | recorded
+  C6   | -    | 4 plates and their tree, 20000 repeats, 7 rounds, min median max | 0.2860 0.2875 0.2890 µs | - | recorded
+  C6   | -    | 20 plates and their tree, 20000 repeats, 7 rounds, min median max | 1.8970 1.9210 1.9487 µs | - | recorded
+  C    | today| the snapshot's length after 300 ticks on the Row | 17627 bytes | - | recorded
+  C    | W1   | the snapshot's length after 300 ticks on the Row | 17627 bytes | - | recorded
+  C    | W2   | the snapshot's length after 300 ticks on the Row | 17627 bytes | - | recorded
+  C    | W2n  | the snapshot's length after 300 ticks on the Row | 17627 bytes | - | recorded
+  C    | W3   | the snapshot's length after 300 ticks on the Row | 17627 bytes | - | recorded
+test vehicle::kerb_spike::cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 12.86s
+
+----
+builds running: cargo 0, rustc 0
+load: 21:28 up 17 days, 6:58, 15 users, load averages: 2.67 2.88 3.03
+exit=0

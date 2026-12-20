@@ -1,0 +1,40 @@
+# Rules profile "generic-right": what differs between countries' road rules, for a country that is none in
+# particular, with traffic on the right. Read by sim-core (Profile, crates/sim-core/src/profile.rs).
+# Description: placeholder
+# Grade: C
+# The game reads the two lines above for its practice notice. The grade applies to every value.
+# A country's profile will carry its legal source for each value.
+#
+# Change `version` whenever a value changes: replays and snapshots carry the profile and are refused under another.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for the first district, with no
+# country's law behind them. Licence: values written for this project. Date: 2026-11-16, every value (PROGRESS.md,
+# slice 3). C = an estimate, or tuned to meet a target the file names and checked by the test it names.
+
+name = "generic-right"
+version = 1
+
+# Which side traffic keeps to. The district generator writes right-hand networks only.
+driving_side = "right"
+
+# Red and amber shown together, shortly before green.
+red_amber = true
+
+# What amber demands: "stop_if_able" (stop, unless too close to stop safely) or "proceed".
+amber = "stop_if_able"
+# Under stop_if_able: a driver who could have stopped before the line, braking this hard after the reaction time
+# from where amber came on, had to stop.
+amber_braking_mps2 = 3.0
+reaction_s = 1.0
+
+# Over a lane's speed limit by more than this counts as speeding (for longer than the rules preset allows).
+speed_tolerance_kmh = 3.0
+
+# Turning toward the kerb side on red, after stopping.
+turn_on_red = false
+
+# The speed limit of a lane with no signposted limit, by kind of road.
+[default_speed_kmh]
+main = 50.0
+side = 30.0
+access = 30.0

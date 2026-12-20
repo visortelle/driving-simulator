@@ -1,0 +1,117 @@
+# The other drivers' data (slice 4, rule 6 of docs/architecture.md): the driver model's parameters and their
+# ranges, the gaps drivers accept, the arrivals per entry lane, the turning shares, the parked cars and the vehicles'
+# sizes. Read by sim-core (TrafficConfig, crates/sim-core/src/traffic.rs); carried with the world in every snapshot
+# and replay, so a drive is simulated again with the values it was driven with. Change `version` whenever a value
+# changes.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: the documents of the list below. Licence:
+# values written for this project; a published value is a figure restated from its source, no text or table
+# copied. The sources' terms: traffic-simulation.de's page states none (the site's simulation code is GPL-3.0, and
+# none of it is used); SUMO's page says Copyright 2001-2026 German Aerospace Center (DLR) and others; PTV's help
+# says Copyright 2022 PTV Planung Transport Verkehr GmbH. Date: 2026-11-17, every value but main_per_hour, of
+# 2026-12-08 (T-2229); the B values checked against their sources 2026-12-07. Grades: B = typical published value for
+# the class, rounded, from the source cited; C = an estimate, or tuned to meet a target the file names and checked by
+# the test it names; D = a choice of this project's design, not a claim about the world. Each value's grade is in the
+# list below and in the note at the head of its table.
+#
+# Sources (from research_notes/Driving simulator overview research/ai_traffic_pedestrians_events.md, read there;
+# each read again 2026-12-07):
+# - The Intelligent Driver Model (Treiber, Hennecke, Helbing 2000), its parameters and their realistic ranges:
+#   traffic-simulation.de, IDM info (accessed 2026-11-15): a "realistic values are 0.8 to 2.5 m/s²", b "realistic
+#   values are around 2 m/s²", T "realistic values vary between 2 s and 0.8 s", s0 2.0 m, delta 4. Grade B for T
+#   and a, whose ranges lie inside the page's; C for b and s0, whose spread about the page's one value is this
+#   project's. https://traffic-simulation.de/info/info_IDM.html
+# - Critical gaps: Highway Capacity Manual base values as listed in PTV Visum help (second-hand): minor right 6.2 s,
+#   minor through 6.5 s, minor left 7.1 s, major left 4.1 s. Grade C (second-hand, used as accepted gaps). Visum
+#   2022 help, two-way stop nodes, Table 105:
+#   https://cgi.ptvgroup.com/vision-help/VISUM_2022_ENG/Content/1_Benutzermodell_IV/1_5_Vorfahrtsgeregelte_Knoten.htm
+# - The emergency deceleration: SUMO's default emergencyDecel 9 m/s². Grade B. Vehicle Type Parameter Defaults,
+#   the passenger class: https://sumo.dlr.de/docs/Vehicle_Type_Parameter_Defaults.html
+# - Arrivals, turning shares, parking share, the curve's lateral acceleration, the stand at a stop sign, the standoff
+#   time and the vehicle sizes: chosen for this slice (grade C), no source; the district is invented.
+# - The speed factor, the look-ahead, the decision distance, the junctions before heading out, the time to leave,
+#   the kinds' shares and the values that were constants in code before version 2: chosen for this slice (grade C),
+#   no source. The vehicles' colours: grade D.
+
+name = "default traffic"
+# 2: review 1 of slice 4: the values that were constants in code (clearance, anticipation, queue speed, sibling
+# distance, time-of-arrival floor, indicator distance, entry margin, bay margin) became data.
+# 3: T-2229: main_per_hour from 240 to 180, as each arrival now takes the entry lane its route needs; at 240 the
+# district still jammed within the hour.
+version = 3
+
+[driver]
+# Each vehicle draws its own values, uniformly within each range, from the drive's traffic seed.
+# Grades: T, a and the emergency deceleration B; every other value of this table C (the list in the header).
+speed_factor = [0.85, 1.0]        # desired speed as a share of the lane's limit: at or under it
+time_gap_s = [1.2, 1.8]           # T
+min_gap_m = [1.8, 2.5]            # s0
+max_accel_mps2 = [1.0, 1.8]       # a
+comfort_decel_mps2 = [1.8, 2.5]   # b
+emergency_decel_mps2 = 9.0        # never brake harder than this
+curve_lateral_mps2 = 2.0          # the speed a junction path's curve allows: sqrt(this x its radius)
+look_ahead_m = 150.0              # how far along its way a driver looks for vehicles, lines and the player
+hard_clearance_m = 0.2            # the least room kept to the road user ahead or a line, whatever the model says
+anticipation_share = 0.3          # a lower speed ahead is braked for once it needs this share of the comfortable braking
+
+[gaps]
+# Grade C, every value of this table: the critical gaps second-hand, the rest chosen for this slice.
+right_s = 6.2                     # a gap in the priority stream accepted for a right turn (left in a left-hand profile)
+straight_s = 6.5
+left_s = 7.1                      # the turn across the other stream
+across_oncoming_s = 4.1           # a turn across oncoming traffic from a road with priority
+stop_zone_m = 3.0                 # at a stop sign, standing with the front at most this far before the line
+stop_standing_s = 1.0             # and for this long, before going on
+standoff_s = 4.0                  # waiting this long, each for another, the first to have stopped goes
+decide_m = 40.0                   # a junction ahead within this distance is judged: may the driver enter?
+queue_speed_mps = 3.0             # slower than this, a road user is a queue: a driver waits before a crossing with
+                                  # one beyond it, and at its line with one beyond a junction path with others on it
+sibling_follow_m = 10.0           # a vehicle on another path from the same lane is followed until its rear is this far in
+eta_floor_mps = 0.5               # a time of arrival is worked out with at least this speed (distance / this, standing)
+indicator_m = 40.0                # the indicator is on this far before a turn
+
+[arrivals]
+# Grade C, every value of this table: chosen for this slice, and main_per_hour tuned on 2026-12-08 (T-2229) to
+# leave_within_s, checked by traffic_keeps_its_rules_for_hours: on its five seeds no vehicle was on the road longer than
+# 630 s. An arrival is scheduled at its entry lane and takes, among the entry lanes beside it going its way, the one its
+# route needs.
+main_per_hour = 180               # vehicles per hour arriving at each entry lane of a main road
+side_per_hour = 80
+access_per_hour = 0               # the link to the training ground: none
+max_junctions = 6                 # after this many junctions a driver heads for the nearest way out
+leave_within_s = 900              # every vehicle that enters has left within this long (checked by the tests)
+# leave_within_s is the district's, set with its rates above; another network's traffic data sets its own (T-2190).
+entry_margin_m = 1.0              # an arrival enters only with this much room around its box, besides its gap
+
+[turns]
+# At each junction met, among the turns that the lanes the vehicle may be on offer toward a way out, each turn once.
+# Grade C, every value: chosen for this slice.
+left = 0.2
+straight = 0.6
+right = 0.2
+
+[parking]
+# Grade C, every value of this table: chosen for this slice.
+share = 0.35                      # of the kerbside bays hold a parked car
+margin_m = 0.15                   # room kept to each side and end of a bay: a kind that does not fit there is not parked
+
+# Each kind's share and size: grade C, chosen for this slice; its colours: grade D, this project's design.
+[[kinds]]
+name = "car"
+share = 0.75
+length_m = 4.4
+width_m = 1.8
+height_m = 1.45
+colours = [[176, 32, 32], [36, 72, 140], [210, 210, 214], [40, 40, 44], [222, 186, 60]]
+
+[[kinds]]
+name = "van"
+share = 0.25
+length_m = 5.4
+width_m = 2.0
+height_m = 2.2
+colours = [[240, 240, 240], [70, 110, 70]]
+
+# No trucks yet: a box 8.5 m long laid along a right turn of 6.6 m radius sweeps about 1.4 m wide of its path, into
+# the lane beside, where a car and a van stay within theirs (at most 0.55 m). Long vehicles need wider turns than
+# the district's junctions give, or a body that bends; that is left for later.

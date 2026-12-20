@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed all four pages, the architecture removal and migration ledger against current code, data and tests, including performance and access boundaries. Earlier fixes hold. Five tests passed using existing binaries; registry checking passed with warnings. No files changed; no rebuild or full documentation lint was run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The crawling-test description contradicts its current coverage",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:96",
+      "claim": "The page says the centre-line case meets no oncoming vehicle within 30 m and junction cases do not identify crossing traffic. The current test explicitly classifies Oncoming and Crossing vehicles and requires encounters and queue clearance for those roles.",
+      "why": "Readers assessing coverage are told that checks already implemented and passing remain absent.",
+      "how_to_verify": "Run traffic::tests::no_driver_drives_into_the_players_car_crawling with --exact --nocapture. It passed: case 4 reported one Oncoming encounter, and cases 6–8 reported 3, 2 and 2 Crossing encounters. These results contradict the documented limitations.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "Message-size figures no longer match the cited measurement",
+      "where": "docs/driving-simulator/sim-traffic/messages.md:79",
+      "claim": "The busiest-state size and all three table entries are three bytes below what the cited test currently reports.",
+      "why": "The documented measurement cannot be reproduced with the current protocol.",
+      "how_to_verify": "Run the_size_of_a_state_message_with_0_50_and_200_vehicles_near with --exact --nocapture. Observed: 2,011 bytes for the busiest state and 248, 1,738 and 6,205 bytes for 0, 50 and 200 vehicles. The page states 2,008 and 245, 1,735 and 6,202 respectively. Update the corresponding per-second figures too.",
+      "confidence": "high"
+    }
+  ]
+}

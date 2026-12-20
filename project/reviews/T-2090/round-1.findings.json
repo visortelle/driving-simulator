@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed the complete two-file diff against the named base, checking rule sources and cited code/tests. Tracker inclusion, page size, registry checks and Markdown lint passed; a cached replay compatibility test also passed. Full Vale lint was unavailable, and the Rust suite was not rebuilt.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Distinguish the owner's extensibility requirement from the proposed implementation",
+      "where": "docs/driving-simulator/system-model.md:57",
+      "claim": "Rule 1 attributes the data-only implementation and prohibition on country-specific code entirely to the owner. However, [D-0163](http://127.0.0.1:4400/decisions#D-0163) explicitly settles the extensibility aim while leaving how it is achieved undecided; data packs are identified as the planning session's proposal.",
+      "why": "Every subsequent review receives this page as its contract. The attribution turns an unreviewed implementation proposal into an owner decision, contrary to the acceptance requirement to mark rules the owner has not stated as proposed.",
+      "how_to_verify": "Compare rule 1's wording and source label with D-0163's Outcome and Decision sections and the preserved owner quotation. Expected: the aim is owner-settled and the implementation is separately marked proposed. Observed: the entire rule has only an owner attribution.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "Reconcile the single random source requirement with traffic randomness",
+      "where": "docs/driving-simulator/system-model.md:76",
+      "claim": "Rule 3 requires every random number to come from one seeded source, but traffic deliberately bypasses State.rng. TrafficSetup has its own seed, and traffic::draw derives values from that seed, vehicle identity and counter. Rule 19 requires this independent behavior, without qualifying rule 3.",
+      "why": "The system contract gives conflicting instructions. Following the single-source wording could introduce shared random consumption and make traffic depend on unrelated player activity.",
+      "how_to_verify": "In a sim-core test, restore two identical traffic-enabled simulations, advance only one simulation's State.rng, then apply identical inputs. Traffic draws remain unchanged because they use TrafficSetup.seed independently. Compare this behavior with rules 3 and 19; the page should explicitly distinguish the saved simulation RNG from traffic's keyed draws.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "Describe the actual vehicle compatibility check for recordings",
+      "where": "docs/driving-simulator/system-model.md:94",
+      "claim": "The page says a recording of another car is refused, but Host::same_setup checks only the vehicle dimensions needed for drawing. Different engine or tyre parameters are intentionally accepted and restored from the recording.",
+      "why": "The documented compatibility contract is stricter than the implementation, potentially causing later reviewers to reject supported playback or introduce unnecessary rejection of valid recordings.",
+      "how_to_verify": "Run a_replay_or_snapshot_of_a_car_with_other_dimensions_is_refused in sim-server/tests/replay.rs. It rejects a wider car but explicitly accepts a checkpoint whose engine power changes to 120 kW with unchanged dimensions. The cached test passed; the page should state the dimensional restriction.",
+      "confidence": "high"
+    }
+  ]
+}

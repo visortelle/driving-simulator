@@ -1,0 +1,53 @@
+# The player's settings: one row per setting, on the page of the settings screen that shows it (game, graphics,
+# sound, controls), in the order the page shows them. Read by game/settings.gd, which keeps what the player changed in
+# user://settings.json and gives every other setting its default from here; checked by
+# crates/sim-core/tests/texts.rs, which also asks for the texts of every page, setting and value in
+# data/text/texts.csv: settings.PAGE and settings.PAGE.KEY, each with a .what, and settings.PAGE.KEY.VALUE for
+# every value of a choice and every preset. A bindings row has no texts of its own, since its page shows the controls.
+#
+# Columns: page and key name the setting, and the texts and the player's file use them; kind says what it holds;
+# default is its value until the player changes it; values are its choices, separated by spaces, in the order the
+# screen steps through them; low, medium and high give the value each preset of the page sets, and are empty where
+# the presets leave the setting alone.
+# Kinds: choice, one of its values, kept as text (numbers too: 30, 1000); switch, on or off, kept as true or false;
+# volume, a whole number from 0 to 100 in steps of 10, kept as a number; preset, never kept: its values name the
+# presets, and the row shows the preset whose values its page holds, else custom; language, a column of the texts
+# file; bindings, the controls page's: an object of the player's changed bindings by action, read by
+# game/controls.gd; its page is a screen of its own (game/controls_menu.gd), and its default is empty, since the
+# defaults are in data/settings/controls.csv. A value in the player's file that its row does not allow reads as the
+# default.
+# A new setting of a known kind is a new row here and its texts, and the screens show it with no change to the
+# code; what it acts on is then built in the game (docs/driving-simulator/sim-game/settings.md).
+#
+# Source: Interface size and its choices are layout decisions for this project (T-2327, 2026-12-13, grade D).
+# Source: every other default is what the game did before it had settings (game/main.gd and game/project.godot on
+# 2026-12-08): speeds in km/h, the view kept from drive to drive, the goal, where the driver looks and the keys
+# shown, a window with vsync and no frame-rate cap (the engine's defaults), the 3D picture at full resolution with
+# 4x MSAA, the sun's shadows to 150 m, a far plane of 3000 m, ambient occlusion, and every sound at full volume.
+# The presets and the other values are design choices.
+# Licence: values written for this project.
+# Date: 2026-12-08
+# Grade: D, every value: a design choice (the grades are defined in docs/driving-simulator/system-model.md).
+page,key,kind,default,values,low,medium,high
+game,units,choice,kmh,kmh mph,,,
+game,start_view,choice,keep,keep behind driver top,,,
+game,show_goal,switch,on,,,,
+game,show_look,switch,on,,,,
+game,show_keys,switch,on,,,,
+game,language,language,en,,,,
+graphics,window,choice,windowed,windowed full_screen,,,
+graphics,vsync,switch,on,,,,
+graphics,max_fps,choice,0,0 30 60 120,,,
+graphics,ui_scale,choice,auto,auto larger,,,
+graphics,preset,preset,high,low medium high,,,
+graphics,scale,choice,100,50 60 70 80 90 100,60,80,100
+graphics,antialiasing,choice,msaa_4x,off fxaa msaa_2x msaa_4x msaa_8x,fxaa,msaa_2x,msaa_4x
+graphics,shadows,choice,high,off low medium high,low,medium,high
+graphics,draw_distance,choice,3000,300 1000 3000,300,1000,3000
+graphics,ambient_occlusion,switch,on,,off,on,on
+sound,master,volume,100,,,,
+sound,engine,volume,100,,,,
+sound,effects,volume,100,,,,
+sound,interface,volume,100,,,,
+sound,mute,switch,off,,,,
+controls,bindings,bindings,,,,,

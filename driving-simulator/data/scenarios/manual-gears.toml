@@ -1,0 +1,176 @@
+# Recorded drive, clean: "free" driving of the tests' vehicle with a manual gearbox, its gears by gear up and gear down.
+# Up through every gear to fifth and down again to first, each change with the clutch, and never above 45 km/h; then the
+# clutch down, and to a stand with the engine running. In the change to third the lever moves a little before the
+# clutch is down: third waits for it, in neutral.
+# Run: sim-headless data/scenarios/manual-gears.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1620
+expect_faults = []
+expect_finished = false
+
+# First, with a look in the centre mirror and one over the left shoulder.
+[[input]]
+tick = 0
+clutch = 1.0
+press = ["gear_up"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+clutch = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.3
+clutch = 0.6
+
+[[input]]
+tick = 170
+throttle = 0.3
+clutch = 0.4
+
+[[input]]
+tick = 190
+throttle = 0.5
+
+# Second.
+[[input]]
+tick = 290
+clutch = 1.0
+press = ["gear_up"]
+
+[[input]]
+tick = 305
+throttle = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 325
+throttle = 0.5
+
+# Third, asked for with the clutch still in its bite.
+[[input]]
+tick = 450
+clutch = 0.5
+press = ["gear_up"]
+
+[[input]]
+tick = 456
+clutch = 1.0
+
+[[input]]
+tick = 470
+throttle = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 490
+throttle = 0.6
+
+# Fourth.
+[[input]]
+tick = 640
+clutch = 1.0
+press = ["gear_up"]
+
+[[input]]
+tick = 655
+throttle = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 675
+throttle = 0.7
+
+# Fifth.
+[[input]]
+tick = 800
+clutch = 1.0
+press = ["gear_up"]
+
+[[input]]
+tick = 815
+throttle = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 835
+throttle = 0.3
+
+# The brake, and fourth.
+[[input]]
+tick = 960
+brake = 0.2
+
+[[input]]
+tick = 1060
+brake = 0.2
+clutch = 1.0
+press = ["gear_down"]
+
+[[input]]
+tick = 1075
+brake = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 1095
+brake = 0.2
+
+# Third.
+[[input]]
+tick = 1150
+brake = 0.2
+clutch = 1.0
+press = ["gear_down"]
+
+[[input]]
+tick = 1165
+brake = 0.2
+clutch = 0.55
+
+[[input]]
+tick = 1185
+brake = 0.2
+
+# Second.
+[[input]]
+tick = 1230
+brake = 0.2
+clutch = 1.0
+press = ["gear_down"]
+
+[[input]]
+tick = 1245
+brake = 0.1
+clutch = 0.55
+
+[[input]]
+tick = 1265
+brake = 0.1
+
+# First.
+[[input]]
+tick = 1330
+brake = 0.1
+clutch = 1.0
+press = ["gear_down"]
+
+[[input]]
+tick = 1345
+clutch = 0.55
+
+[[input]]
+tick = 1365
+
+# To a stand with the clutch down.
+[[input]]
+tick = 1440
+brake = 0.3
+clutch = 1.0

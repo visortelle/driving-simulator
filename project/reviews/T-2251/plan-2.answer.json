@@ -1,0 +1,208 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed plan 2 for [T-2251](http://127.0.0.1:4400/t/T-2251) against the current source, system model, module rules and earlier findings. The server-side decision resolves the retention race and preserves the existing timeline contract. The delayed-request fixture needs corrected retention accounting, and the claim used to omit a game refusal check remains false. No files were changed and no tests were run.",
+  "verified": [
+    {
+      "claim": "The recording is bounded to 32 MiB and forgets five-second intervals.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:28; driving-simulator/crates/sim-core/src/replay.rs:24,427",
+      "holds": true,
+      "note": "Trimming can remove several intervals and always retains the newest snapshot plus subsequent inputs, even if they exceed the bound."
+    },
+    {
+      "claim": "The earlier recording reviews identified this fault-selection defect.",
+      "where": "project/reviews/T-2181.json:22,74",
+      "holds": true,
+      "note": "Round 1 F2 and round 2 F1 concern retained faults whose requested lead has been discarded."
+    },
+    {
+      "claim": "Fault selection subtracts 180 ticks, clamps to the attempt's start and sends PlayFrom.",
+      "where": "driving-simulator/game/main.gd:43,513",
+      "holds": true,
+      "note": "The captured list epoch is sent with the request."
+    },
+    {
+      "claim": "PlayFrom selects the playing replay or the live recording and refuses out-of-range ticks.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:261; driving-simulator/crates/sim-core/src/replay.rs:120,161",
+      "holds": true,
+      "note": "The refusal includes the requested tick and retained range."
+    },
+    {
+      "claim": "Pause is asynchronous, so opening the list does not establish a fresh-state barrier.",
+      "where": "driving-simulator/game/main.gd:461; driving-simulator/crates/godot-bridge/src/lib.rs:170,181; driving-simulator/crates/sim-server/src/host.rs:168",
+      "holds": true,
+      "note": "The game fills the list immediately after sending Pause; the host sends no pause acknowledgement."
+    },
+    {
+      "claim": "Recording retention does not change the epoch.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:387,469; driving-simulator/crates/sim-core/src/replay.rs:427",
+      "holds": true,
+      "note": "Thus epoch checks alone cannot detect retention changes within one timeline. Deciding against the source inside one host control handler addresses this."
+    },
+    {
+      "claim": "Restoring a checkpoint starts a fresh recording while retaining the restored attempt's faults.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:201; driving-simulator/crates/sim-core/src/replay.rs:373; driving-simulator/crates/sim-server/src/convert.rs:188",
+      "holds": true,
+      "note": "This also permits a replay whose first snapshot contains a fault dated before the replay starts."
+    },
+    {
+      "claim": "GetReplay, PlayFrom and TakeOver select the same source.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:225,261,277",
+      "holds": true,
+      "note": "A borrowed source() helper fits the existing expressions; playback still needs an owned replay."
+    },
+    {
+      "claim": "PlayMoment can use Change::PlayFrom without adding a Timeline change kind.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:151,164; driving-simulator/crates/sim-protocol/src/timeline.rs:41,65",
+      "holds": true,
+      "note": "Timeline tracks Change values obtained through Control::change(), and refusals settle the corresponding pending change."
+    },
+    {
+      "claim": "The existing epoch guard can cover both playback controls.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:249; docs/driving-simulator/system-model.md:212",
+      "holds": true,
+      "note": "Apply the epoch guard before retention checks and preserve the list's captured epoch."
+    },
+    {
+      "claim": "The protocol is version 11 and requires a bump for the new control.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:8,17,48; driving-simulator/crates/sim-protocol/src/lib.rs:779",
+      "holds": true,
+      "note": "Version 12 and the pinned refusal-text update match the inspected tree."
+    },
+    {
+      "claim": "The bridge clamps negative playback arguments to zero and forwards refusals to the game's message line.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:198,281,1052; driving-simulator/game/main.gd:371",
+      "holds": true,
+      "note": "The proposed bridge method follows the existing conversion and error-reporting conventions."
+    },
+    {
+      "claim": "The proposed refusal sentence contains 67 characters.",
+      "where": "project/reviews/T-2251/plan-2.md:57,67",
+      "holds": false,
+      "note": "The quoted sentence contains 64 characters. This is a minor factual correction, not a design issue."
+    },
+    {
+      "claim": "There are 18 Control::PlayFrom construction or match sites outside sim-protocol, and they stay unchanged.",
+      "where": "driving-simulator/crates/sim-server/tests/timeline.rs:194,472; driving-simulator/crates/godot-bridge/src/lib.rs:284",
+      "holds": false,
+      "note": "The count is 18, but the plan itself changes the timeline row construction and stale-row matcher. Say existing general PlayFrom callers need no API migration."
+    },
+    {
+      "claim": "The lead and attempt-start policy already live in the game and its exercise check.",
+      "where": "driving-simulator/game/main.gd:514; driving-simulator/game/tests/exercise.gd:152",
+      "holds": true,
+      "note": "Keeping that presentation policy there introduces no simulation-outcome decision in the client."
+    },
+    {
+      "claim": "The cited protocol lines contain the existing control round-trip tests.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:513,728",
+      "holds": false,
+      "note": "Lines 737–738 belong to the change-classification test. The actual codec round-trip test starts at line 513; add PlayMoment to both."
+    },
+    {
+      "claim": "The host's private constructor supports a small recording bound in host-module tests.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:69,493; driving-simulator/crates/sim-server/src/host_tests.rs:265",
+      "holds": true,
+      "note": "No new public retention-setting API is needed."
+    },
+    {
+      "claim": "A bound of 2.5 snapshot lengths plus one interval of inputs establishes the stated retained starts.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:148,416,427; project/reviews/T-2251/plan-2.md:97",
+      "holds": false,
+      "note": "At a key frame, retaining two snapshots requires their bytes, the intervening interval's inputs, and a reserved next interval. For equal snapshot size S and interval input size I, this requires at least 2S + 2I. The written 2.5S + I formula is insufficient when I > S/2 and does not establish the proposed race."
+    },
+    {
+      "claim": "Free driving judges moving off, and the observation fault is backdated to movement start.",
+      "where": "driving-simulator/data/exercises/free.toml:1; driving-simulator/crates/sim-core/src/judge.rs:380; docs/driving-simulator/sim-rules/faults.md:62",
+      "holds": true,
+      "note": "The fixture must additionally assert the actual fault tick and that the fault has been raised before capturing the request."
+    },
+    {
+      "claim": "The seeded timeline walk models row selection and counts stale requests.",
+      "where": "driving-simulator/crates/sim-server/tests/timeline.rs:194,464",
+      "holds": true,
+      "note": "The dedicated stale-row regression at line 679 also explicitly sends PlayFrom. Updating only the matcher to PlayMoment would break its stale_rows assertion."
+    },
+    {
+      "claim": "The named game checks exercise row selection or playback.",
+      "where": "driving-simulator/game/tests/exercise.gd:154; driving-simulator/game/tests/district.gd:176; driving-simulator/game/tests/stop_sign.gd:54; driving-simulator/game/tests/rewind_finish.gd:203",
+      "holds": true,
+      "note": "They provide integration coverage for the changed method call's successful path."
+    },
+    {
+      "claim": "A game check cannot load a replay file made by a test.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:224; driving-simulator/game/tests/rewind_finish.gd:215,223",
+      "holds": false,
+      "note": "The bridge reads arbitrary replay-file paths, and an existing game check already writes and loads replay files. A matching-build Rust fixture can contain an earlier fault in its first snapshot."
+    },
+    {
+      "claim": "The proposed documentation locations cover the affected behavior.",
+      "where": "docs/driving-simulator/sim-core/messages.md:40,53,95,110; docs/driving-simulator/sim-core/README.md:266; docs/driving-simulator/sim-core/recording.md:59; docs/driving-simulator/sim-game/README.md:172",
+      "holds": true,
+      "note": "Update the protocol control count as well as the new control's semantics, and link detailed behavior rather than repeating it across pages."
+    },
+    {
+      "claim": "The change adds no per-tick state field and leaves state-message sizes unchanged.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:303; driving-simulator/crates/sim-protocol/src/codec.rs:44; docs/driving-simulator/sim-traffic/messages.md:81",
+      "holds": true,
+      "note": "The StateUpdate shape remains unchanged, and protocol versions 11 and 12 occupy the same encoded width."
+    },
+    {
+      "claim": "All three request numbers occupy at most four bytes for any drive shorter than 51 days.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:44; driving-simulator/crates/sim-server/src/host.rs:387; driving-simulator/crates/sim-core/src/replay.rs:373",
+      "holds": false,
+      "note": "Four bytes applies to values below 2^28. Ticks are absolute after restore, and epoch counts timeline changes independently of drive duration. The general ten-byte u64 maximum is correct."
+    },
+    {
+      "claim": "The change introduces no additional authorization capability or reversed dependency.",
+      "where": "driving-simulator/crates/sim-protocol/Cargo.toml; driving-simulator/crates/sim-server/Cargo.toml; driving-simulator/crates/godot-bridge/Cargo.toml; driving-simulator/crates/sim-server/src/host.rs:225",
+      "holds": true,
+      "note": "Protocol owns the request, the host owns retained-history decisions, and the bridge forwards them. The same client already controls playback and exports its recording."
+    },
+    {
+      "claim": "The scoped changes leave the simulation build ID and recorded behavior unchanged.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37",
+      "holds": true,
+      "note": "Conditional on leaving the hashed simulation sources, manifests, lockfile and compiler unchanged. Concurrent drivetrain work changes the baseline independently."
+    },
+    {
+      "claim": "The controls task is approved, drivetrain work is active, and implementation will follow the main-checkout rule.",
+      "where": "project/tasks/T-2231.md:68; project/tasks/T-2204.md:6; project/work/T-2204.md:20; AGENTS.md:247",
+      "holds": true,
+      "note": "The revised implementation order corrects the scratch-copy workflow from round 1."
+    },
+    {
+      "claim": "This task's files do not overlap the drivetrain task's files.",
+      "where": "project/reviews/T-2204/plan-2.md:967,1403",
+      "holds": false,
+      "note": "The planned Rust edits are separate, but both plans update the simulation README and recording page. The proposed wait still avoids simultaneous edits; coordinate these shared pages explicitly."
+    },
+    {
+      "claim": "A combined review has precedent in the wheel and message-size tasks.",
+      "where": "project/work/T-2245.md:31,36",
+      "holds": true,
+      "note": "That precedent depended on the final review bundle containing the entire actual change. The combined review here must likewise include the new control, bridge, game change and tests."
+    },
+    {
+      "claim": "The task acceptance has been amended to require a server-side decision and plain refusal text.",
+      "where": "project/tasks/T-2251.md:59,62",
+      "holds": true,
+      "note": "Code, test and documentation links remain empty and must be completed during implementation."
+    }
+  ],
+  "disagreements": [
+    "Verification: correct the delayed-retention fixture's bound before building. As written, B = 2.5S + I omits the recorder's additional reserved input interval (replay.rs:427). It can leave only the newest snapshot, so the starts at ticks 1790, 1805 and 2105 are not established and the intended successful request can instead encounter an already-discarded fault. Specify a bound derived from actual snapshot sizes plus both stored and reserved inputs, with explicit assertions that the starts are 1200, 1500 and 1800 and that the captured request initially lies within the recording.",
+    "Verification: the reason for omitting the unavailable-row game check is still factually wrong. The existing bridge loads replay files and rewind_finish.gd demonstrates that path. Host tests prove the decision but do not exercise the new play_moment bridge call and the resulting user-visible refusal together. Add a short matching-build replay fixture whose first snapshot retains an earlier fault, load it in a game check, choose the row, and assert the plain refusal appears without an epoch change. Do not retain round 1's list-stays-open assertion; that behavior is explicitly outside this revised task."
+  ],
+  "missing": [
+    "Update the dedicated stale-row regression at timeline.rs:679 alongside the seeded walk, or preserve stale-request counting for both controls.",
+    "Add exact-boundary coverage: moment == recording start succeeds, while moment == start - 1 is declined without mutation.",
+    "Place the new codec assertion in the actual round-trip test at lib.rs:513, separately from change classification; correct the minor sentence-length and request-width claims."
+  ],
+  "risks": [
+    "Preserve the captured list epoch and validate it before checking retention; otherwise an old row could be interpreted against another recording.",
+    "Keep source() borrowed for inspection and clone only for playback. Existing playback already copies the retained replay; avoid adding copies on the state-update path.",
+    "Generate fixtures after the drivetrain work settles and with the same simulation build as the game; build-ID checks intentionally reject stale fixtures.",
+    "Coordinate edits to the shared recording documentation and verify the combined review against the final checkout, including any fixes requested by that review."
+  ]
+}

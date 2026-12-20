@@ -1,0 +1,256 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "Round 4 of [T-2326](http://127.0.0.1:4400/t/T-2326) resolves all seven material disagreements from round 3. The per-tick diagnostic flag fits the existing protocol, the Android experiment preserves the simulation boundaries, and the revised staging, ownership and review procedures are buildable. All 112 repository hash prefixes matched. I independently ran all 38 existing Mac scenarios twice and reproduced the backdated-fault counterexample. Two minor wording corrections and several implementation safeguards remain. Nothing was changed, installed, built or committed during this review. Android execution and performance remain unverified.",
+  "verified": [
+    {
+      "claim": "The plan's 112 SHA-256 prefixes describe the current checkout.",
+      "where": "project/reviews/T-2326/plan-4.md:701-836",
+      "holds": true,
+      "note": "All 112 matched at both checks, including the three ignored artifacts. The proposed helper, presets, platforms directory and experiment tools are absent. The planner's private execution history cannot be independently established from repository files."
+    },
+    {
+      "claim": "The task is still needed, in progress, size m, with all three acceptance items open and technical documentation pending.",
+      "where": "project/tasks/T-2326.md:6-35,49-67, project/work/T-2326.md:5-12",
+      "holds": true,
+      "note": "Claude owns the claim. There is no linked spec or design requirement. The work log records three revise verdicts and no completed installation. Only acceptance item 1 expressly permits a documented blocker alternative."
+    },
+    {
+      "claim": "The owner authorized an emulator experiment now, with real phones and the broader platform measurements later.",
+      "where": "project/decisions/D-0166.md:15,28-40,107-108, project/tasks/T-2113.md:61-65, project/tasks/T-2294.md:56-67",
+      "holds": true,
+      "note": "[D-0166](http://127.0.0.1:4400/decisions#D-0166) permits the chosen emulator and excludes purchases now. [T-2113](http://127.0.0.1:4400/t/T-2113) covers the broader measurements. [T-2294](http://127.0.0.1:4400/t/T-2294) covers standalone macOS export."
+    },
+    {
+      "claim": "An alternative Android bridge can preserve the Rust simulation and its messages without a data migration.",
+      "where": "project/decisions/D-0162.md:15,28-36, project/decisions/D-0166.md:28-40, driving-simulator/development-plan.md:119-123, driving-simulator/reports/Driving simulator audience and architecture.md:189-191",
+      "holds": true,
+      "note": "The report suggests the C++ binding over a C interface. Recording that fallback is within scope. Implementing it would be separate design work."
+    },
+    {
+      "claim": "The fourth plan answers the previous seven disagreements, and round 2 identified a per-tick CLI option.",
+      "where": "project/reviews/T-2326/plan-2.answer.json:235, project/reviews/T-2326/plan-3.answer.json:1, project/reviews/T-2326/plan-4.md:17-29",
+      "holds": true,
+      "note": "The new design removes the shortened-drive generator and bounded prefix search. The remaining six corrections are present in the execution and review sections."
+    },
+    {
+      "claim": "The bridge is a cdylib and remains the only crate depending on Godot.",
+      "where": "driving-simulator/crates/godot-bridge/Cargo.toml:10-20, driving-simulator/Cargo.toml:5-38, docs/driving-simulator/modules.md:182-230, docs/driving-simulator/system-model.md:80-104",
+      "holds": true,
+      "note": "The proposed dependencies preserve the client/server boundary. The path helper owns file resolution and the existing diagnostic client consumes the existing protocol. Neither takes responsibility for simulation outcomes."
+    },
+    {
+      "claim": "The planned changes fit the project's module contracts, size rules and existing exceptions.",
+      "where": "project/areas.yaml:679-690,706-721, project/decisions/D-0098.md:26,30-37, docs/driving-simulator/modules.md:44-46,182-230, docs/awsmdb/modules-standing.md",
+      "holds": true,
+      "note": "The simulator permits single-file modules and documents game-script contracts on capability pages. The new helper and CLI option introduce no upward dependency, new crate or migration."
+    },
+    {
+      "claim": "The current simulator pins and build environment support the planned separation of ordinary and comparison builds.",
+      "where": "driving-simulator/README.md:40-61, driving-simulator/Cargo.toml:28-38, driving-simulator/Cargo.lock:169-170,318-319,488-489,537-538, flake.nix:64-69,84-91, .cargo/config.toml:9-10",
+      "holds": true,
+      "note": "The documented pins include Rust 1.98.1, Godot 4.7.2, gdext 0.5.5, Rapier 0.36.1 with enhanced determinism, postcard 1.1.3 and libm 0.2.16. The flake conditionally enables sccache. The repository Cargo configuration sets the stack size. The scoped rustup exception needs the planned documentation change."
+    },
+    {
+      "claim": "The experiment retains the existing gdext dependency and notice obligations.",
+      "where": "driving-simulator/THIRD_PARTY.md:31-34,38-50, driving-simulator/crates/godot-bridge/Cargo.toml:10-20",
+      "holds": true,
+      "note": "The dependency audit is historical. The plan makes no new distribution claim. The [pinned gdext README](https://github.com/godot-rust/gdext/blob/v0.5.5/ReadMe.md) describes Android support as experimental."
+    },
+    {
+      "claim": "The existing Mac binary passes 38 original drives with and without --check, with 86,725 sequential rows and 33 faults per pass.",
+      "where": "driving-simulator/target/debug/sim-headless, driving-simulator/data/scenarios/, driving-simulator/crates/sim-server/tests/scenarios.rs:19-27,53-70",
+      "holds": true,
+      "note": "All 76 invocations succeeded. Each pair had identical stdout. The executable contains sim-core/0.1.0+a544091b4a9043e5. The proposed flag currently gives unknown option and exit 2. A no-argument invocation also exits 2."
+    },
+    {
+      "claim": "Both transports use the existing lockstep drive loop, and the expectation check occurs after output is flushed.",
+      "where": "driving-simulator/crates/sim-server/src/bin/sim-headless.rs:25-55,64-104,109-186,195-203",
+      "holds": true,
+      "note": "The loop handles the reset acknowledgement separately, emits one row per consumed input, then faults, finish and stop-signal information and the final snapshot. Separate conformance and diagnostic runs are justified."
+    },
+    {
+      "claim": "The existing protocol can supply the build ID and a tick- and epoch-matched fingerprint after each consumed input.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:123-126,171-181,211-218,232-248,368-396, driving-simulator/crates/sim-server/src/host.rs:126-150,182-200,407-423,490-508",
+      "holds": true,
+      "note": "Welcome carries the simulation build ID. Snapshot returns the tick, epoch, bytes and hash without advancing the simulation. A reset changes the epoch and applies with the next live input. No protocol change is necessary."
+    },
+    {
+      "claim": "The reported hash is FNV-1a 64 over the complete simulation snapshot, excluding additional server checkpoint bookkeeping.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:525-533,581-584, driving-simulator/crates/sim-core/src/snapshot.rs:21-30,81-93, driving-simulator/crates/sim-server/src/host.rs:186-199",
+      "holds": true,
+      "note": "The snapshot includes the serialized state, format, build ID, rules, world fingerprint and body checksum. The diagnostic cost is proportional to the sum of serialized state sizes. The server serializes the simulation for both checkpoint creation and hashing."
+    },
+    {
+      "claim": "The simulation build ID includes the stated sources, manifests, build script and compiler version, independently of target and headless implementation.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15-32,37-89, driving-simulator/crates/sim-core/Cargo.toml:3-4, driving-simulator/crates/sim-core/src/snapshot.rs:21-30, driving-simulator/crates/sim-server/src/host.rs:339-398",
+      "holds": true,
+      "note": "Recomputing the hash with the recorded Nix compiler string reproduced a544091b4a9043e5. The two rustup targets can share an ID. The actual IDs must be measured, and the existing recording compatibility checks still apply."
+    },
+    {
+      "claim": "The existing headless integration test supplies a direct simulation oracle, both transports and a reset case.",
+      "where": "driving-simulator/crates/sim-server/tests/headless.rs:9-85, driving-simulator/data/scenarios/pull-away-brake-turn.toml:13-16,54-62",
+      "holds": true,
+      "note": "The drive lasts 1,200 ticks and resets at input 900. Extending its direct comparison to every hash exercises the proposed indexing and reset behavior."
+    },
+    {
+      "claim": "The frozen input selection covers the recorded scenarios' relative dependencies.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:26-47,119-160,173-206, driving-simulator/data/scenarios/manual-stall.toml:7-14, docs/driving-simulator/sim-core/README.md:215-227",
+      "holds": true,
+      "note": "The scenario files are documented recorded drives. Their named dependencies fit the selected tree, including the manual vehicle and generated district pack. The nested starts directory is retained without increasing the top-level scenario count."
+    },
+    {
+      "claim": "The preferred, fallback and pipeline drives have the stated lengths and traffic configuration.",
+      "where": "driving-simulator/data/scenarios/district-contact.toml:6-15, driving-simulator/data/scenarios/district-red-light.toml:6-15, driving-simulator/data/scenarios/manual-stall.toml:7-14, driving-simulator/data/scenarios/district-kerb.toml:7-15, driving-simulator/data/scenarios/district-route-traffic-clean.toml:9-15",
+      "holds": true,
+      "note": "The lengths are 4,335, 2,800, 360 and 870 respectively. District-contact has traffic seed 7. Only it and district-route-traffic-clean enable traffic."
+    },
+    {
+      "claim": "The two projection tests yield 1,458 and 960 samples respectively.",
+      "where": "driving-simulator/data/scenarios/, project/reviews/T-2326/plan-4.md:510-513",
+      "holds": true,
+      "note": "Recomputed both totals from the original lengths with terminal ticks included exactly once. The second projection uses 600-step intervals on the two long routes."
+    },
+    {
+      "claim": "The wider experiment requires both every-60-step and terminal fingerprint lists.",
+      "where": "driving-simulator/reports/Driving simulator audience and architecture.md:386, project/tasks/T-2113.md:64, project/reviews/T-2326/plan-4.md:494",
+      "holds": false,
+      "note": "Experiment 5 specifies fingerprints after a restore and every 60 steps across devices. The terminal sample is useful additional evidence here. Correct the attribution when documenting the results."
+    },
+    {
+      "claim": "The backdated-fault counterexample demonstrates why output differences cannot bound the first fingerprint divergence.",
+      "where": "driving-simulator/data/scenarios/stop_line-ran.toml:16-27, driving-simulator/crates/sim-core/src/judge.rs:403-450,611-626, driving-simulator/crates/sim-server/src/convert.rs:264-269",
+      "holds": true,
+      "note": "Reproduced the exact hashes. Both streams gave 34f7130cea35859d at tick 21. At 22 they gave 7a4818fa9a036665 and c92705b95562a3e3. The original first reported the fault dated 21 at tick 67. Display heading is derived separately with atan2. The revised comparator handles both cases correctly."
+    },
+    {
+      "claim": "The headless fingerprint comparison can proceed independently of the bridge and APK.",
+      "where": "driving-simulator/crates/sim-server/Cargo.toml, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:15-23,64-87, project/reviews/T-2326/plan-4.md:304-319,394-417,470-500",
+      "holds": true,
+      "note": "The plan independently builds the two comparison executables, stages their inputs before app installation and requires only their matching build IDs. Smoke separately covers saved replay and take-over."
+    },
+    {
+      "claim": "The extension currently names only macOS libraries and the game lacks Android export configuration.",
+      "where": "driving-simulator/game/driving_simulator.gdextension:4-13, driving-simulator/game/project.godot:6-25, driving-simulator/.gitignore:6-21,29-32",
+      "holds": true,
+      "note": "Confirmed gdext_rust_init, the ordinary main scene, absent presets and absent Android texture setting. The four proposed ignore patterns supplement existing exclusions. All 43 existing GDScript files have UID siblings."
+    },
+    {
+      "claim": "The path-helper change covers exactly fourteen project-file globalizations and retains four unrelated calls.",
+      "where": "driving-simulator/game/main.gd:82-84,234-238,480-485,880,918,1019,1185, driving-simulator/game/modes.gd:13-15, driving-simulator/game/texts.gd:25-27, driving-simulator/game/settings.gd:53,159, driving-simulator/game/controls.gd:279",
+      "holds": true,
+      "note": "Recounted all selected and retained calls. The two remaining smoke globalizations are replaced separately. The selected calls occur during setup and file or menu operations, outside the ordinary per-frame simulation path."
+    },
+    {
+      "claim": "Desktop fixtures require absolute paths and Android staging must preserve exercise-relative traffic reads.",
+      "where": "driving-simulator/game/tests/menu.gd:510-524, driving-simulator/game/tests/settings.gd:949-954, driving-simulator/game/tests/practice_profile_text.gd:43-54, driving-simulator/crates/godot-bridge/src/lib.rs:212-239,1005-1036,1240-1285, driving-simulator/data/exercises/district.toml:15-16",
+      "holds": true,
+      "note": "The bridge uses real filesystem paths. The project-shaped layout preserves those relationships. [Godot's Android filesystem implementation](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/os_android.cpp) supports the private application directory."
+    },
+    {
+      "claim": "LocalHome is a four-directory check guard and the smoke replay can use a retained temporary directory.",
+      "where": "driving-simulator/game/local_home.gd:1-22, driving-simulator/game/tests/paths.gd:10-16, driving-simulator/game/tests/smoke.gd:12-13,22-87, driving-simulator/game/tests/instruments.gd:67-72, driving-simulator/crates/godot-bridge/src/lib.rs:995-1003",
+      "holds": true,
+      "note": "The ordinary game does not call the guard. The instruments check demonstrates the directory lifetime pattern. Smoke covers switches, motion, saving, playback and take-over. The bridge exposes the actual welcome build ID."
+    },
+    {
+      "claim": "The ordinary menu and district check cover the proposed staged resources and startup paths.",
+      "where": "driving-simulator/game/main.gd:179-249,408,880,1109-1116, driving-simulator/game/tests/district.gd:27-30,47-86,167-184, driving-simulator/game/tests/district_route_quiet.toml:6-12, driving-simulator/data/modes/modes.csv:1-2",
+      "holds": true,
+      "note": "The first exercise starts behind the menu. The district check covers traffic flags, nearby drivers, the quiet route and red-light replay. The revised log inspection appropriately includes direct file-reader errors."
+    },
+    {
+      "claim": "The drawing check measures 90 frame intervals after max(30, cap) warm-up frames and accepts the requested caps.",
+      "where": "driving-simulator/game/tests/drawing.gd:9,22-38,53-74, driving-simulator/game/main.gd:179-197, docs/driving-simulator/sim-game/checks.md:91-94",
+      "holds": true,
+      "note": "The proposed elapsed-time calculation is correct. The current thresholds require lag below one metre and at most three stalls. The configured cap and measured frame rate are distinct values."
+    },
+    {
+      "claim": "Six named exports, feature-based scene overrides, the arm64 extension key and the revised runnable-preset check are supported choices.",
+      "where": "driving-simulator/game/project.godot:6-25, driving-simulator/game/driving_simulator.gdextension:4-13, project/reviews/T-2326/plan-4.md:204-228,325-348",
+      "holds": true,
+      "note": "Checked [feature overrides](https://docs.godotengine.org/en/4.7/tutorials/export/feature_tags.html), the [gdext Android guide](https://godot-rust.github.io/book/toolchain/export-android.html), [Godot's preset loader](https://github.com/godotengine/godot/blob/4.7.2-stable/editor/export/editor_export.cpp) and [Android exporter](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/export/export_plugin.cpp). Both current selection and legacy true values matter. The exporter gates device polling and adb shutdown on a runnable preset."
+    },
+    {
+      "claim": "The existing Mac Godot home has the expected default SDK location and no configured Java path.",
+      "where": "driving-simulator/local/godot-home/Library/Application Support/Godot/editor_settings-4.7.tres:314-315, driving-simulator/run.sh:8-17,31-37",
+      "holds": true,
+      "note": "Checked the non-sensitive settings by value. There is no adb executable at that default SDK location. The export home and Mac regression home can remain separate."
+    },
+    {
+      "claim": "The proposed tool revisions are grounded in the preceding plan and review, with fresh verification required.",
+      "where": "project/reviews/T-2326/plan-3.md:55-83, project/reviews/T-2326/plan-3.answer.json:1, project/reviews/T-2326/plan-4.md:236-285",
+      "holds": true,
+      "note": "The intended revisions match the previous records. The [Godot release](https://github.com/godotengine/godot/releases/tag/4.7.2-stable), [Temurin release](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2) and [sdkmanager documentation](https://developer.android.com/tools/sdkmanager) support the setup approach. Current host inventory, downloads and checksums remain preflight work."
+    },
+    {
+      "claim": "The Android linker flags and APK checks address static 16 KiB alignment.",
+      "where": "project/reviews/T-2326/plan-4.md:294-315,341-348",
+      "holds": true,
+      "note": "The flags and verification command match the [Android page-size guide](https://developer.android.com/guide/practices/page-sizes) and [zipalign reference](https://developer.android.com/tools/zipalign). Runtime behavior on a 16 KiB image remains outside this experiment."
+    },
+    {
+      "claim": "The foreground supervisor removes the historical PID adoption and fixed-serial problems from round 3.",
+      "where": "project/reviews/T-2326/plan-4.md:350-392,514, project/reviews/T-2326/plan-3.answer.json:1",
+      "holds": true,
+      "note": "The selected console range is valid under the [emulator command-line reference](https://developer.android.com/studio/run/emulator-commandline). Live process handles, parent checks, derived serials, fresh AVDs and refusal on lost ownership address the earlier defects. Registration and discovery behavior still require the real-device test."
+    },
+    {
+      "claim": "Explicit writable archive directory modes and remote status propagation address the previous staging defect.",
+      "where": "project/reviews/T-2326/plan-4.md:394-417,515, project/reviews/T-2326/plan-3.answer.json:1",
+      "holds": true,
+      "note": "The new archive modes allow nested extraction by the unprivileged application. The [adb shell implementation](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/commandline.cpp) supports the non-PTY shell protocol. The separate marker and manifest checks add independent evidence. The [adb reference](https://developer.android.com/tools/adb) documents replacement with retained data."
+    },
+    {
+      "claim": "No player data is involved anywhere in the experiment.",
+      "where": "project/reviews/T-2326/plan-4.md:62,547, driving-simulator/game/tests/settings.gd:1109-1115, driving-simulator/game/tests/controls.gd:1841-1847, driving-simulator/game/tests/rewind_finish.gd:365-384",
+      "holds": false,
+      "note": "The emulator inputs are synthetic. Existing Mac preservation checks can read local player settings and replay bytes or hashes to verify they remain unchanged. Qualify the privacy statement accordingly. The proposed staging manifest excludes those files."
+    },
+    {
+      "claim": "The current Mac regression reference has 23 screenless scenes and the proposed special preparations and window checks match it.",
+      "where": "docs/driving-simulator/sim-game/checks.md:42-145,147-196, driving-simulator/game/tests/route_display_queries.gd:1-8,124-158,474-485, driving-simulator/game/tests/picture_output.gd:21-35, driving-simulator/run.sh:20-71",
+      "holds": true,
+      "note": "Confirmed the new route check, its test-support and ordinary builds, baseline trace location, drawing variants, replay preparations, picture comparisons and expected failures. The launcher regenerates the district network and imports conditionally. The before and after expectations now match their respective configurations."
+    },
+    {
+      "claim": "The documentation locations, twelve reported size measurements and 20,000-character budget are correct.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39,832-849,871-880, project-tracker/packages/core/src/markdown.ts:14-21, docs/tooling/documentation-rules.md:35-58, project/reviews/T-2326/plan-4.md:599-633",
+      "holds": true,
+      "note": "Reran the tracker's pageSize calculation on parsed bodies. All reported measurements matched, including both raw sizes. The new platforms capability and guide provide room for the detailed evidence. The existing game, settings and simulation pages need the planned short edits."
+    },
+    {
+      "claim": "The existing documentation needs the identified corrections and dependency updates.",
+      "where": "docs/driving-simulator/README.md:61-84, docs/driving-simulator/sim-game/README.md:123-127,144,211-212,253, docs/driving-simulator/sim-game/drive.md:290-299, docs/driving-simulator/sim-game/settings.md:201-205, docs/driving-simulator/sim-game/controls.md:202-206, docs/driving-simulator/sim-core/messages.md:142-149",
+      "holds": true,
+      "note": "The overview still presents the measurement timing as unsettled. The path-helper contract, consumer dependencies, smoke-file behavior, diagnostic output and scoped build exception belong in the proposed locations."
+    },
+    {
+      "claim": "The disposable-index tree baseline can isolate existing untracked work without creating a commit.",
+      "where": "project/reviews/T-2326/plan-4.md:95-130,641-668, project-tracker/packages/core/src/git.ts:9-15,118-161, project-tracker/packages/core/src/external.ts:273-275,392-430, project-tracker/bin/external-review-round:9-20,91-98",
+      "holds": true,
+      "note": "The tracker passes the supplied diff range to Git and separately lists files untracked in the active index. Existing controls.gd, modes.gd and settings.gd are untracked in this checkout. Reloading the S0 index for preview and execution addresses that issue. The code and page payload budgets are 200,000 and 60,000 bytes respectively."
+    },
+    {
+      "claim": "The revised prerequisite and review order follows the documented workflow.",
+      "where": "project-tracker/bin/plan-review:15-18,47-66,90-124, docs/tooling/reviews.md:35-55,134-153, docs/tooling/workflow.md:202-219, docs/tooling/tracker/docs-lint.md:53-69, project/reviews/T-2326/plan-4.md:68-93,635-682",
+      "holds": true,
+      "note": "The review script archives each round and supports the model overrides. The evidence location precedes S0, the real-output test follows its build, and the build verdict precedes implementation. External review, handoff, status transition, regeneration and full verification are accounted for."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Make the private Rust installation explicit by setting an isolated CARGO_HOME alongside RUSTUP_HOME for installation, fetch and comparison builds. Include its disk use. The [rustup installation guide](https://rust-lang.github.io/rustup/installation/index.html) documents both locations.",
+    "Add direct DataFolder mapping tests for the data, world and quiet-fixture paths, plus a project-root escape. The proposed LocalHome cases exercise a different containment check.",
+    "Include a comparator case where a diagnostic process exits unsuccessfully after writing an apparently complete trace. Require successful diagnostic completion independently of the separate expectation-check result.",
+    "Exercise a synthetic signing override in the project-local .godot/export_credentials.cfg during isolation testing. [Godot's preset loader](https://github.com/godotengine/godot/blob/4.7.2-stable/editor/export/editor_export.cpp) reads that file independently of the editor home. Reject overrides silently before export."
+  ],
+  "risks": [
+    "The 600-second ceiling may expire on traffic-heavy debug builds because every fingerprint request serializes the state more than once. Preserve runtime and coverage, and keep incomplete traces out of equality verdicts.",
+    "The adb client can start a replacement server after a connection loss. Keep ownership checks immediately around calls, inspect survivors and stop on ambiguity. The [adb client implementation](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/adb_client.cpp) makes this residual race relevant.",
+    "The pre-change Mac smoke run still writes the existing shared test replay. Record its state after that baseline if proving that subsequent private-directory runs leave it untouched. Keep local player files outside all transfer and evidence archives.",
+    "Godot may rewrite export configuration or create project-local credential metadata. Repeat the structural and silent scans after imports, exports and documentation changes. Keep signing material and raw device logs private.",
+    "The actual SDK inventory, hypervisor availability, renderer, APK replacement, private staging and cross-target fingerprints require runtime evidence. Keep emulator measurements explicitly qualified. A bridge blocker leaves the independent fingerprint and frame-time requirements outstanding.",
+    "Concurrent edits can invalidate build IDs, documentation sizes and the review diff. Preserve the planned exclusive window, complete S0 comparison and preview checks, especially after review fixes."
+  ]
+}

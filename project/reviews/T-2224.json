@@ -1,0 +1,59 @@
+{
+  "task": "T-2224",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T00:52Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Inspected all four screenshots: each is 1280×720, with complete readable menu text, unobscured rows and clear focus markers. Checked timestamps, capture code, documentation and saved MENU OK evidence. The visual criterion passes. A read-only completion check found two registry blockers; no files were changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Register the screenshot evidence on the task",
+          "where": "project/tasks/T-2224.md:20",
+          "claim": "links.code, links.tests and links.urls are all empty. The screenshots exist, but the task fails the required evidence-link gate.",
+          "why": "Owner approval is refused, and generated review context omits the evidence paths.",
+          "how_to_verify": "Load the current registry and call completionProblems(store, buildTree(store.tasks.values()), task, {assumeReview: true}). Expected: no evidence problem. Observed: 'no evidence links (links.code, links.tests or links.urls)'.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Settle the technical-documentation gate",
+          "where": "project/tasks/T-2224.md:24",
+          "claim": "docs.tech remains pending despite the completed handoff. No documentation update, delegation or explicit not-needed disposition is recorded.",
+          "why": "Owner approval remains blocked even after evidence links are added.",
+          "how_to_verify": "Run the read-only completionProblems call with assumeReview: true. Expected: no documentation problem. Observed: 'docs.tech is pending'.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "The reviewer's own check, run before the fix: completionProblems(store, buildTree(store.tasks.values()), task, {assumeReview: true}) for T-2224 returned the problem 'no evidence links (links.code, links.tests or links.urls)'. Run again after the fix it returns an empty list.",
+          "fix": "The four pictures that were looked at (those of 00:21Z on 2026-12-08) are copied into project/reviews/T-2224/pictures/ and named in links.urls, so the evidence is in the repository and in the review's context."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "The same check, before the fix: 'docs.tech is pending'. After the fix: an empty list.",
+          "fix": "docs.tech is set to not-needed, as docs/tooling/workflow.md asks when no page needs to change: the task looks at pictures and changes no behaviour, and the one sentence of the game's page that named it (the known gap that nobody had looked at the menu's screens) was taken out in T-2149's change."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-08T00:57Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Inspected all four screenshots: menu text is readable and complete, rows are unobscured, and focus markers are clear. Checked the handoff, capture code, documentation and registry changes. The completion check returned no problems, confirming both round-1 fixes. An optional checksum comparison was blocked by the sandbox; escalation failed. No files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

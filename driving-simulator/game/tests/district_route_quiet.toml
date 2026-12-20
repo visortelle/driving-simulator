@@ -1,0 +1,12 @@
+# The district check's own copy of the exercise "district_route" (data/exercises/district_route.toml), without other
+# drivers: game/tests/district.gd runs the red light of slice 3 on purpose, at real-time pacing, and traffic would
+# make that another drive. The same key, start and route; started through main.gd's start_exercise. Read by sim-core
+# (Exercise); the format is described in crates/sim-core/src/exercise.rs.
+
+key = "district_route"
+speed_limit_kmh = 50.0
+start = { x_m = 4.875, z_m = -170.0, heading_deg = 0.0 }
+traffic = "none"
+
+[goal.route]
+name = "tour"

@@ -1,0 +1,183 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2202](http://127.0.0.1:4400/t/T-2202) against the source, live spec, system model and module rules. The proposed controls, defaults, version changes and dependency direction are sound. The performance calculation and its measurement need correction before building. No files were changed; no builds or tests were run.",
+  "verified": [
+    {
+      "claim": "The task is size m, claimed by opus, and its work log records that the input work remains necessary.",
+      "where": "project/tasks/T-2202.md:8; project/tasks/T-2202.md:56; project/work/T-2202.md:12",
+      "holds": true,
+      "note": "The registry and current input types support this assessment."
+    },
+    {
+      "claim": "Input contains the existing controls and derives Default; pedal_from_fraction is private.",
+      "where": "driving-simulator/crates/sim-core/src/input.rs:9; driving-simulator/crates/sim-core/src/input.rs:135; driving-simulator/crates/sim-core/src/lib.rs:35",
+      "holds": true,
+      "note": "The proposed clutch conversion can reuse the existing clamping and rounding implementation."
+    },
+    {
+      "claim": "Presses is u16 with nine named bits, numbered 0 through 8.",
+      "where": "driving-simulator/crates/sim-core/src/input.rs:61; driving-simulator/crates/sim-core/src/input.rs:66; driving-simulator/crates/sim-core/src/input.rs:81; driving-simulator/crates/sim-core/src/input.rs:184",
+      "holds": true,
+      "note": "Eight additional independent presses require at least 17 bits. Widening to u32 is justified."
+    },
+    {
+      "claim": "The simulation State contains neither Input nor Presses, so widening them does not itself change the snapshot body.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:120; driving-simulator/crates/sim-core/src/snapshot.rs:79",
+      "holds": true,
+      "note": "The snapshot header will still change through its version and build id."
+    },
+    {
+      "claim": "Only controls.rs and vehicle/mod.rs read Input.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:358; driving-simulator/crates/sim-core/src/lib.rs:419; driving-simulator/crates/sim-core/src/controls.rs:84; driving-simulator/crates/sim-core/src/vehicle/mod.rs:219",
+      "holds": false,
+      "note": "Sim::step also reads reset and brake_fraction. The narrower claim that existing press consumers use named contains checks is correct."
+    },
+    {
+      "claim": "Current versions are snapshot 6, replay 5, checkpoint 2 and protocol 9.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:15; driving-simulator/crates/sim-core/src/replay.rs:21; driving-simulator/crates/sim-server/src/checkpoint.rs:13; driving-simulator/crates/sim-protocol/src/codec.rs:15",
+      "holds": true,
+      "note": "The proposed increments are the next numbers in the reviewed tree."
+    },
+    {
+      "claim": "Replays serialize Vec<Input>; checkpoints serialize held Input and pending Presses.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:33; driving-simulator/crates/sim-core/src/replay.rs:187; driving-simulator/crates/sim-server/src/checkpoint.rs:19; driving-simulator/crates/sim-server/src/checkpoint.rs:27",
+      "holds": true,
+      "note": "Both formats need version changes. Their body checksums include the new controls."
+    },
+    {
+      "claim": "The state hash includes the snapshot header and cannot serve as the cross-build baseline.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:563; driving-simulator/crates/sim-core/src/snapshot.rs:81; driving-simulator/crates/sim-core/build.rs:41; project/reviews/T-2151/baseline/baseline.py:90",
+      "holds": true,
+      "note": "The baseline comparator deliberately compares path and fault hashes, not the state hash."
+    },
+    {
+      "claim": "InputFrame has its own u16 press constants, and convert.rs explicitly translates the wire and simulation types.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:31; driving-simulator/crates/sim-protocol/src/lib.rs:47; driving-simulator/crates/sim-server/src/convert.rs:16; driving-simulator/crates/sim-server/src/convert.rs:39; driving-simulator/crates/sim-server/src/convert.rs:60",
+      "holds": true,
+      "note": "The identified production literals and codec/conversion tests need updating."
+    },
+    {
+      "claim": "Every Entry key has serde(default).",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:46",
+      "holds": false,
+      "note": "Every existing control is defaulted, but tick is required. Unknown keys are refused."
+    },
+    {
+      "claim": "Scenario entries hold controls until the next entry, while presses and reset apply only at the entry tick.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:153",
+      "holds": true,
+      "note": "A later entry replaces the held controls with its own defaulted values; omitted values do not inherit."
+    },
+    {
+      "claim": "The host preserves additional held fields through struct updates and records the applied input.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:446; driving-simulator/crates/sim-server/src/host.rs:456",
+      "holds": true,
+      "note": "No host production change is needed for the proposed fields."
+    },
+    {
+      "claim": "The bridge supplies defaults through Input::from_fractions and accepts names through Presses::from_name.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:141; driving-simulator/crates/godot-bridge/src/lib.rs:151",
+      "holds": true,
+      "note": "Updating the press comment is appropriate. New held controls will remain at defaults through the unchanged bridge method."
+    },
+    {
+      "claim": "The examples, headless runner and remaining input literals preserve new defaults or use frame().",
+      "where": "driving-simulator/crates/sim-server/examples/record_slalom.rs:131; driving-simulator/crates/sim-server/examples/record_district.rs:898; driving-simulator/crates/sim-server/src/bin/sim-headless.rs:122; driving-simulator/crates",
+      "holds": true,
+      "note": "The literal search found no additional full Input or InputFrame literal requiring production edits."
+    },
+    {
+      "claim": "The proposed control kinds and lever values match the spec.",
+      "where": "project/specs/SPEC-sim-vehicles.md:320; project/specs/SPEC-sim-vehicles.md:362; project/specs/SPEC-sim-vehicles.md:518",
+      "holds": true,
+      "note": "The spec requires eight new presses, four held flags, a clutch and eleven lever levels. The proposed defaults preserve existing behaviour."
+    },
+    {
+      "claim": "The spec requires the input expansion together, version increments and no consumers yet.",
+      "where": "project/specs/SPEC-sim-vehicles.md:607; project/specs/SPEC-sim-vehicles.md:676; project/specs/SPEC-sim-vehicles.md:803",
+      "holds": true,
+      "note": "The snapshot increment follows the explicit acceptance criterion even though its body does not gain Input."
+    },
+    {
+      "claim": "No stored-file migration is required.",
+      "where": "project/specs/SPEC-sim-vehicles.md:609; driving-simulator/crates/sim-core/src/snapshot.rs:101; driving-simulator/crates/sim-core/src/replay.rs:212; driving-simulator/crates/sim-server/src/checkpoint.rs:39",
+      "holds": true,
+      "note": "Version/build mismatches are refused; scenario files retain defaulted controls."
+    },
+    {
+      "claim": "The baseline has 27 drives; the current scenario set has 31, with the four additions named by the plan.",
+      "where": "project/reviews/T-2151/baseline/drives.tsv:1; driving-simulator/data/scenarios",
+      "holds": true,
+      "note": "The additions are district-contact, district-route-traffic-clean, parallel-far and slalom-cone."
+    },
+    {
+      "claim": "baseline.py capture runs every scenario with --check, derive overwrites adjacent baseline files, and compare reports new drives.",
+      "where": "project/reviews/T-2151/baseline/baseline.py:24; project/reviews/T-2151/baseline/baseline.py:29; project/reviews/T-2151/baseline/baseline.py:70; project/reviews/T-2151/baseline/baseline.py:83",
+      "holds": true,
+      "note": "Keeping the original baseline unchanged and separately capturing additions is appropriate."
+    },
+    {
+      "claim": "The proposed encoding adds six bytes at defaults and at most eight bytes with non-default new controls.",
+      "where": "project/reviews/T-2202/plan-1.md:76; driving-simulator/crates/sim-core/src/input.rs:10; project/specs/SPEC-sim-vehicles.md:771",
+      "holds": false,
+      "note": "The default calculation, 8 to 14 bytes, is consistent. With original fields defaulted, clutch=65535 and lift_axle require 18 bytes: ten more than today's default input."
+    },
+    {
+      "claim": "Using four separate bools instead of one packed byte costs three bytes per tick, or 108 kB over ten minutes.",
+      "where": "project/reviews/T-2202/plan-1.md:59; driving-simulator/crates/sim-core/src/lib.rs:57; project/specs/SPEC-sim-vehicles.md:771",
+      "holds": true,
+      "note": "This is an analytical payload calculation: 3 × 60 × 600 bytes, excluding envelopes and key frames."
+    },
+    {
+      "claim": "The existing 400-tick replay-size test measures the added bytes per input when its before/after totals are divided by 400.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:187; driving-simulator/crates/sim-core/src/replay.rs:413; driving-simulator/crates/sim-core/src/replay.rs:432",
+      "holds": false,
+      "note": "It measures the entire encoded replay, including two snapshots, headers, lengths and checksum. Its inputs also leave all new controls defaulted, so it cannot establish the non-default cost range."
+    },
+    {
+      "claim": "Every game check that reads a replay first writes that file during the same run.",
+      "where": "driving-simulator/game/tests/smoke.gd:65; driving-simulator/game/tests/instruments.gd:112; driving-simulator/game/tests/rewind_finish.gd:88; driving-simulator/game/tests/exercise.gd:108",
+      "holds": false,
+      "note": "The named save/play checks do. The exercise check also presses P without creating the saved replay, but explicitly accepts a missing-file or replay-refusal message."
+    },
+    {
+      "claim": "The README's eleven headless checks are the complete game-check set.",
+      "where": "driving-simulator/README.md:114; driving-simulator/README.md:151; driving-simulator/game/tests/traffic.gd:1",
+      "holds": false,
+      "note": "The README lists eleven, but traffic.tscn is another existing headless check covering traffic drawing, replay and take-over."
+    },
+    {
+      "claim": "Neither the game's README nor architecture page mentions presses or versions.",
+      "where": "driving-simulator/README.md:28; driving-simulator/docs/architecture.md:45; driving-simulator/docs/architecture.md:85",
+      "holds": false,
+      "note": "Both mention these concepts. However, neither hard-codes an input layout or affected format number, so leaving them unchanged is reasonable."
+    },
+    {
+      "claim": "The three selected capability pages contain the input descriptions and affected format numbers.",
+      "where": "docs/driving-simulator/sim-vehicles/README.md; docs/driving-simulator/sim-core/messages.md:37; docs/driving-simulator/sim-core/messages.md:47; docs/driving-simulator/sim-core/messages.md:78; docs/driving-simulator/sim-core/README.md:135; docs/driving-simulator/sim-core/README.md:179; project/specs/SPEC-sim-vehicles.md:827",
+      "holds": true,
+      "note": "The planned documentation scope is appropriate."
+    },
+    {
+      "claim": "The change adds no module boundary or dependency.",
+      "where": "driving-simulator/crates/sim-core/Cargo.toml; driving-simulator/crates/sim-protocol/Cargo.toml; driving-simulator/crates/sim-server/Cargo.toml; driving-simulator/crates/sim-server/src/convert.rs:1",
+      "holds": true,
+      "note": "It does extend interfaces across existing boundaries. Keeping separate simulation and wire types with server-owned translation preserves dependency direction."
+    }
+  ],
+  "disagreements": [
+    "Correct sections 2 and 5's performance contract. The proposed encoding can add ten bytes per input, not eight: three for clutch, four for flags, one for lever, and two additional press bytes when a high new bit is set. The existing replay-size test measures an envelope containing snapshots and exercises only default new controls. Replace that inference with direct serialized Input/InputFrame measurements at defaults and encoding boundaries, retaining whole-replay size as a separate measurement. Reconcile the live spec's four-to-six-byte estimate with the chosen representation instead of leaving correction optional. This is required by the system model's measured-cost rule (docs/driving-simulator/system-model.md:167); packing the flags is not required."
+  ],
+  "missing": [
+    "Use independently varied held flags in the scenario and conversion tests. Setting starter, wheel steering and both tipping controls true together cannot detect swapped fields. Assert expected wire fields directly as well as round-tripping, and pin the promised wire bit assignments.",
+    "Include the existing traffic headless check, whose command is documented at driving-simulator/game/tests/traffic.gd:23, and require its TRAFFIC OK marker.",
+    "Preserve added.py with the baseline evidence, or provide a complete reproducible comparison command. The new README must not depend on an unavailable scratch script.",
+    "Add the final external change-review step before owner handoff, as required by docs/tooling/reviews.md. Record the measurement's machine and date alongside its command."
+  ],
+  "risks": [
+    "Concurrent edits can invalidate before/after evidence. Hashing only traffic and scenario files does not establish that all other simulation inputs stayed fixed; reconcile unexpected changes and rerun affected captures.",
+    "Old binary recordings will be refused after the version/build changes. Keep this expected behaviour distinct from failures of freshly written replay tests.",
+    "The inert-controls test is temporary by design. Later tasks should remove only controls they begin consuming, retaining coverage for those still unused."
+  ]
+}

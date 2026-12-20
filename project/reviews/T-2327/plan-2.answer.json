@@ -1,0 +1,284 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "The revised plan for [T-2327](http://127.0.0.1:4400/t/T-2327) addresses both round-one disagreements and all five missing items. Its architecture respects the simulation boundary, existing module contracts and camera decisions. I inspected the saved pictures, verified all 101 snapshot hashes, recalculated the camera targets and reproduced the documentation sizes. This was a read-only review. I ran no builds or game tests. Paths beginning with game/, data/ or crates/ below are relative to driving-simulator/.",
+  "verified": [
+    {
+      "claim": "Round two addresses both prior disagreements and all five missing items.",
+      "where": "project/reviews/T-2327/plan-1.answer.json:1, project/reviews/T-2327/plan-2.md:3–16,135–146,186–207,226–251,381–453,471",
+      "holds": true,
+      "note": "The revision covers the full contact matrix, both traffic window checks, the layout contract, task links, simultaneous bindings, paused route counters, STOP during review and settings persistence."
+    },
+    {
+      "claim": "The task remains necessary, with four incomplete acceptance items and no linked specification or design prerequisite.",
+      "where": "project/tasks/T-2327.md:5–30,55–68, project/work/T-2327.md:5–9",
+      "holds": true,
+      "note": "The task is in progress, its technical documentation is pending, and its design state is not-needed. Code and test links remain empty."
+    },
+    {
+      "claim": "A build verdict must be recorded before implementation.",
+      "where": "docs/tooling/workflow.md:202, docs/tooling/reviews.md:128–153, project-tracker/bin/plan-review:1–8",
+      "holds": true,
+      "note": "The task's size and proposed module boundary both qualify it for plan review."
+    },
+    {
+      "claim": "The saved 960×540 pictures establish the three reported layout failures.",
+      "where": "project/work/T-2279.md:19, project/work/T-2265.md:22, project/reviews/T-2327/plan-2.md:592–594",
+      "holds": true,
+      "note": "I inspected all three PNGs. The contact panel intersects the help and speedometer, the forward-parking goal loses text at the right edge, and the Controls refusal screen loses heading and footer content."
+    },
+    {
+      "claim": "The existing checks leave the reported combinations unchecked.",
+      "where": "game/tests/contact_details.gd:164–181, game/tests/practice_profile_text.gd:24–39, game/tests/drive_help_bindings.gd:14–19,38–50, game/tests/menu.gd:1153–1158",
+      "holds": true,
+      "note": "They check individual enclosure, hide competing labels, exercise help with the list closed, or construct a reference window around the headless viewport."
+    },
+    {
+      "claim": "The seeded resize and content walk addresses the class of independently positioned content competing for space.",
+      "where": "docs/driving-simulator/system-model.md:273–277, project/reviews/T-2327/plan-2.md:26,170–174",
+      "holds": true,
+      "note": "The proposed common allocation rule and reproducible seed satisfy rule 25's approach to recurring findings."
+    },
+    {
+      "claim": "The matrix covers every requested dimension and adds an exact 21:9 case and a native-density comparison.",
+      "where": "project/tasks/T-2327.md:61–64, project/reviews/T-2327/plan-2.md:32–54",
+      "holds": true,
+      "note": "There are 13 distinct backing sizes. The requested 2560×1080 reduces to 64:27. The additional 2520×1080 is exactly 21:9. The 4:3 case is the narrowest requested ratio."
+    },
+    {
+      "claim": "The project defaults to 1280×720 without a stretch setting, and an M4 Pro picture run used that resolution on 2026-11-15.",
+      "where": "game/project.godot:13–25, driving-simulator/PROGRESS.md:1285,1316–1319",
+      "holds": true,
+      "note": "The project configuration and recorded Metal run agree. That historical run does not establish a native 1× display."
+    },
+    {
+      "claim": "The repository's October 2026 Steam research reports 50.23% for 1920×1080 primary displays.",
+      "where": "driving-simulator/research_notes/Driving simulator overview research/engine_rendering_platforms.md:3,215–216,238",
+      "holds": true,
+      "note": "The report records the November retrieval date and identifies the survey as voluntary. The plan appropriately treats the other dimensions as coverage choices."
+    },
+    {
+      "claim": "Mac development and Android emulator work precede later real-phone measurements, without prescribed display dimensions.",
+      "where": "project/decisions/D-0166.md:6–15, project/tasks/T-2113.md:57–65, project/tasks/T-2326.md:57–67",
+      "holds": true,
+      "note": "[D-0166](http://127.0.0.1:4400/decisions#D-0166) supports the target-platform rationale. Landscape window coverage leaves phone packaging and device performance outside this task."
+    },
+    {
+      "claim": "The current HUD fits two labels independently and uses the stated fixed dimensions and positions.",
+      "where": "game/main.gd:700–715,797–857, game/instruments.gd:12,59–62, game/fault_list.gd:18–43",
+      "holds": true,
+      "note": "The goal starts at x=24 with width 960, giving an end at 984. The cluster measures 568×190. The fault panel requests a minimum width of 760 at (24,150)."
+    },
+    {
+      "claim": "The proposed formula gives the stated minimum and paired density scales.",
+      "where": "project/reviews/T-2327/plan-2.md:66–79, game/main.gd:710–715, game/instruments.gd:97–104,120–147",
+      "holds": true,
+      "note": "Both choices give 1 at the minimum. The paired Automatic scales are 1 and 2, and Larger gives 1.2 and 2.4. Existing help and instrument captions reach 11 nominal pixels. Actual glyph quality remains to be measured."
+    },
+    {
+      "claim": "Existing checks require the reference anchors, help clearance, headless startup behavior and menu stacking described in the plan.",
+      "where": "game/tests/settings.gd:997–1001,1073–1096, game/tests/drive_help_bindings.gd:38–50, game/tests/menu.gd:1067–1085,1153–1158",
+      "holds": true,
+      "note": "The checks establish the 64×64 synthetic convention, exact logical offsets, 24-unit clearance, viewport shade coverage and the final two sibling positions."
+    },
+    {
+      "claim": "The ordinary minimum-width arrangement leaves 330 units for help, and an earlier long assignment occupied 330×324 at 13 pixels.",
+      "where": "game/main.gd:818–829, project/work/T-2265.md:17, game/tests/drive_help_bindings.gd:25–50",
+      "holds": true,
+      "note": "The width follows from 960 minus the two offsets of 24 and 606. The earlier measurement covers the single long assignment, leaving the simultaneous fixture's fit unproven."
+    },
+    {
+      "claim": "The simultaneous long-binding fixture uses the stated button, keys, axis assignments and F1–F35 sequence.",
+      "where": "game/tests/controls.gd:62,731–752, game/controls.gd:78–102,109–146,205–229,325–337, game/main.gd:658–698",
+      "holds": true,
+      "note": "The existing test resets the assignments immediately after checking the Controls page. Carrying them through driving, review and replay adds meaningful coverage. Deliberately conflicting hand-edited assignments explain the need for named actions."
+    },
+    {
+      "claim": "The menu already provides scrolling, focus restoration, wrapped content and input stepping.",
+      "where": "game/menu.gd:79–138,146–208,376–476, docs/driving-simulator/sim-game/menu.md:36–40,61–77",
+      "holds": true,
+      "note": "Its current sizing depends on the configured reference height. The existing focus and scrolling machinery can be retained while dimensions become responsive."
+    },
+    {
+      "claim": "The fault list owns its rows and selection signals, and contact explanations contain one explicit newline followed by both speeds.",
+      "where": "game/fault_list.gd:6–15,26–41,47–95, data/text/texts.csv:85–86,98–108",
+      "holds": true,
+      "note": "The third displayed line depends on wrapping. The revised plan checks natural layout and additionally exercises the three-line presentation through the production placement path."
+    },
+    {
+      "claim": "The revised contact verification covers 104 combinations and can use independent recorded speed bits.",
+      "where": "project/reviews/T-2327/plan-2.md:186–193, crates/sim-server/examples/contact_replay.rs:11–65, game/tests/contact_details.gd:44–107,131–211, game/tests/district_contact.toml:1–9",
+      "holds": true,
+      "note": "Thirteen sizes multiplied by two preferences, two units and two phases gives 104. The existing recording provides both f32 bit patterns and the accepted contact tick."
+    },
+    {
+      "claim": "The real fixtures cover nine exercises, shortened and unavailable replay history, and STOP with an earlier move-off fault.",
+      "where": "data/modes/modes.csv:1–4, crates/sim-server/examples/replay_after_a_fault.rs:12–55, game/tests/row_gone.gd:67–115,161–173, game/tests/stop_sign.gd:19–69",
+      "holds": true,
+      "note": "The current STOP test opens the list and activates its first row in the same callback. The proposed settled observation closes that coverage gap."
+    },
+    {
+      "claim": "The existing tests provide techniques for checking glyphs, clipping and observing instrument drawing.",
+      "where": "game/tests/controls.gd:601–647, game/tests/menu.gd:1088–1117,1129–1150, game/tests/instruments.gd:28–55, game/instruments.gd:92–161,226–230",
+      "holds": true,
+      "note": "The current dial subclass observes a separately created instrument. Injecting the observing subclass into the real HUD will allow the check to include its actual transform and clipping ancestors."
+    },
+    {
+      "claim": "Opening the fault list entails linear work in fault count, and refilling it changes selection and marker identity.",
+      "where": "game/fault_list.gd:52–78, game/main.gd:493–511,535–547, game/training_ground.gd:56–71",
+      "holds": true,
+      "note": "Opening iterates over faults and selects row zero. Mark construction frees every previous marker and creates new instances. The proposed identity check can detect accidental reconstruction."
+    },
+    {
+      "claim": "The paused resize test can use an active route, a real move-off fault, settled state and test-only counters.",
+      "where": "game/tests/route_display_queries.gd:218–248,258–315,317–364,610–704, game/tests/district_route_quiet.toml:6–12, game/tests/contact_details.gd:110–127, crates/sim-core/src/judge.rs:380–401,435–445",
+      "holds": true,
+      "note": "The quiet route uses a real exercise and route without traffic. The existing helpers start the drive, drain pending states and compare the accepted and drawn epoch and tick."
+    },
+    {
+      "claim": "Route answers are cached per newly drawn state, and fault activation carries the recording epoch.",
+      "where": "game/main.gd:285–295,329–372,578–599, crates/godot-bridge/src/lib.rs:895–922, docs/driving-simulator/modules.md:182–210, docs/driving-simulator/system-model.md:218–222",
+      "holds": true,
+      "note": "The proposed geometry-only invalidation respects both contracts. The paused counter check and nonzero-selection check give direct evidence of preservation."
+    },
+    {
+      "claim": "The proposed optional setting fits the version-1 store and leaves the five-value quality preset independent.",
+      "where": "data/settings/settings.csv:19–45, game/settings.gd:19–29,68–148,174–191,216–233,381–387",
+      "holds": true,
+      "note": "The store supports choice validation, missing-value defaults, page resets and change signals. Empty preset columns exclude the choice from Quality. No settings-version migration is needed."
+    },
+    {
+      "claim": "The setting's name, explanation, two values and displayed controls use existing data and menu conventions.",
+      "where": "data/text/texts.csv:149,165–166,189–203, data/settings/controls.csv:59–64, game/settings_menu.gd:64–110,139–157, game/menu.gd:459–468, crates/sim-core/tests/texts.rs:413–445,527–557",
+      "holds": true,
+      "note": "The checks require the choice texts. Left and Right step within bounds, while Enter, Space, A and click cycle values. The task leaves the exact multiplier and typography floor open."
+    },
+    {
+      "claim": "Main can inject the layout root before applying node-local settings, independently of 3D resolution.",
+      "where": "game/main.gd:179–199,1042–1077, game/settings_engine.gd:25–29,82–106,148–161, docs/driving-simulator/sim-game/settings.md:185–236",
+      "holds": true,
+      "note": "HUD construction precedes apply_own. The existing graphics.scale applies to scaling_3d_scale. A narrow UI application and readback interface preserves the settings engine's responsibilities."
+    },
+    {
+      "claim": "The exhaustive settings test needs an additive reading for the new choice, and existing tests provide the planned replay, restart, Defaults and invalid-value checks.",
+      "where": "game/tests/settings.gd:203–251,309–329,401–513,517–649,848–862,1127–1197",
+      "holds": true,
+      "note": "Unknown settings reach the no-reading failure. The existing replay comparison includes faults and nearby vehicles. The proposed additions preserve the existing assertions and extend their coverage."
+    },
+    {
+      "claim": "The driving cameras use 70° and 75° settings, the top camera is orthographic and the construction camera is separate.",
+      "where": "game/main.gd:718–746,754–769,1242–1249, project/decisions/D-0185.md:20,30, project/tasks/T-2263.md:62–65",
+      "holds": true,
+      "note": "The driver's eye comes from the simulation. Measuring the existing projections preserves [D-0185](http://127.0.0.1:4400/decisions#D-0185) and [T-2263](http://127.0.0.1:4400/t/T-2263)."
+    },
+    {
+      "claim": "All fourteen calculated horizontal field-of-view targets follow from the proposed height-preserving projection formula.",
+      "where": "project/reviews/T-2327/plan-2.md:113–129, game/main.gd:718–736",
+      "holds": true,
+      "note": "I independently recalculated both angles at all seven ratios. Every value matches to two decimal places. Runtime ray and orthographic-span measurements remain necessary."
+    },
+    {
+      "claim": "The broader driving-screen design owns the content changes, compact instruments and fault-map interaction.",
+      "where": "project/decisions/D-0186.md:18,28,70, project/tasks/T-2256.md:61–63, project/tasks/T-2274.md:62–65, project/tasks/T-2275.md:63–66, project/tasks/T-2278.md:62–64",
+      "holds": true,
+      "note": "[D-0186](http://127.0.0.1:4400/decisions#D-0186) establishes STOP precedence and the wide and narrow review arrangements. The plan preserves current content and identifies when another content decision becomes necessary."
+    },
+    {
+      "claim": "The single-file layout module and its handwritten capability-page contract are permitted by the simulator's documented exceptions.",
+      "where": "docs/awsmdb/modules.md:149–168,189–201,229–239, docs/awsmdb/modules-standing.md:185–190, docs/driving-simulator/modules.md:44–46,212–230, project/decisions/D-0098.md:26–37",
+      "holds": true,
+      "note": "The proposed contract identifies ownership, permitted dependencies, forbidden knowledge, replacement requirements and verification. Main remains the composition point. No upward simulation dependency is introduced."
+    },
+    {
+      "claim": "The proposed presentation and settings changes require no recording, simulation-data or protocol migration.",
+      "where": "docs/driving-simulator/system-model.md:80–87,137–155,218–222, crates/sim-core/build.rs:37–65, game/main.gd:329–372,493–604",
+      "holds": true,
+      "note": "The proposed scripts and UI data are outside the simulation build-id inputs. The design leaves judgment, traffic, replay state and timeline authority with their current owners."
+    },
+    {
+      "claim": "The existing picture writer verifies PNG dimensions, and the existing manifest lacks the limit, selected fault explanation and assigned help entry.",
+      "where": "game/main.gd:1444–1483, game/tests/picture_output.gd:52–104,163–179, game/instruments.gd:70–72,107–110,132–147, game/settings.gd:25–27,151–153",
+      "holds": true,
+      "note": "The separate answer manifest is justified. The bridge readings and conversion rule support independently deriving speed and limit. The existing picture check verifies the expected 48 pictures."
+    },
+    {
+      "claim": "Some screenshot regressions currently produce diagnostics without failing the process.",
+      "where": "game/main.gd:1324–1404, driving-simulator/run.sh:39–71, project/reviews/T-2327/plan-2.md:334–343",
+      "holds": true,
+      "note": "A full-screen timeout fails the picture run. Anchor mismatch and quick-toggle mismatch are printed. The proposed wrapper explicitly rejects the anchor mismatch and requires inspection of the other readbacks."
+    },
+    {
+      "claim": "The existing local-home and output-folder checks support isolated evidence collection.",
+      "where": "game/local_home.gd:9–17, game/tests/route_display_queries.gd:112–139, game/tests/picture_output.gd:163–179, driving-simulator/run.sh:10–36",
+      "holds": true,
+      "note": "LocalHome checks directory prefixes. The route test adds link and fresh-directory checks, and the picture test compares the player's settings and replay before and after."
+    },
+    {
+      "claim": "There are 38 recorded scenario files, and comparing complete sim-headless output covers more than its built-in check.",
+      "where": "driving-simulator/data/scenarios/, crates/district-gen/src/main.rs:6–21, crates/sim-server/src/bin/sim-headless.rs:1–13,87–104,135–178",
+      "holds": true,
+      "note": "I counted 38 TOMLs. The built-in check compares fault kinds and finish status. The proposed byte comparison additionally covers emitted paths, timing and final hashes."
+    },
+    {
+      "claim": "Both changed CSVs are fingerprinted by the route fixture, and the ordinary build accepts a previous trace.",
+      "where": "crates/sim-server/examples/route_display.rs:151–178, game/tests/route_display_queries.gd:1–8,49–80,124–195,474–485",
+      "holds": true,
+      "note": "The input folder must be regenerated after the CSV edits. The scene checks the registered getter set and library identity, and supports the proposed ordinary trace comparison."
+    },
+    {
+      "claim": "The revised regression plan covers all 26 existing game scenes, including the 23 headless scenes and both previously omitted traffic window scenes.",
+      "where": "docs/driving-simulator/sim-game/README.md:145, docs/driving-simulator/sim-game/checks.md:42–150,179–196, game/tests/, project/reviews/T-2327/plan-2.md:296–300,356–453",
+      "holds": true,
+      "note": "I counted 26 scene files. The revision includes both drawing rates, picture file-only and failure cases, the existing window regressions and both traffic checks."
+    },
+    {
+      "claim": "The traffic picture check uses five fixed PNG names, waits up to ten minutes for the required traffic and does not independently verify saved images.",
+      "where": "game/tests/traffic_pictures.gd:15–18,42–67,81–104,109–152, driving-simulator/local/screenshots/",
+      "holds": true,
+      "note": "The five existing PNGs match the wrapper's names and measure 1280×720. The writer ignores the save result. Fresh files and independent inspection are therefore necessary."
+    },
+    {
+      "claim": "The traffic frame check writes the stated report and requires at least 80% of frames at 50 or more nearby road users in each view.",
+      "where": "game/tests/traffic_frames.gd:24–31,63–149,185–190, driving-simulator/local/measurements/traffic-frames.json",
+      "holds": true,
+      "note": "The existing report contains the three views and recorded conditions. The wrapper covers the correct sixth fixed output and provides backup, archival, restoration and checksum verification."
+    },
+    {
+      "claim": "The previous unlocked Mac run reported 3024×1898 in full screen.",
+      "where": "project/work/T-2262.md:22",
+      "holds": true,
+      "note": "The plan correctly leaves exact 4K and native 1×/2× availability unverified."
+    },
+    {
+      "claim": "The documentation budget, current page sizes and proposed section move are accurate.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39,833–849, docs/driving-simulator/sim-game/settings.md:238–284, project/reviews/T-2327/plan-2.md:455–469",
+      "holds": true,
+      "note": "Using the tracker's pageSize, I reproduced 19,615, 19,607, 5,651, 18,293, 19,094 and 19,076 characters in plan order. Moving the 3,800-character section leaves 15,815 in Settings. The limit is 20,000."
+    },
+    {
+      "claim": "The named documentation sections contain the assumptions and links that need updating.",
+      "where": "docs/driving-simulator/sim-game/README.md:78,110–118,145–154, docs/driving-simulator/sim-game/menu.md:36–40,61–77,90–96, docs/driving-simulator/sim-game/drive.md:195–264, docs/driving-simulator/sim-game/checks.md:111,206–208, driving-simulator/README.md:91–103, docs/tooling/tracker/split-a-page.md:29–47",
+      "holds": true,
+      "note": "The current settings anchor resolves. The proposed split procedure preserves old links and establishes the new reference page through the tracker."
+    },
+    {
+      "claim": "All previous and current SHA-256 snapshot prefixes match the checkout, and the four proposed new files are absent.",
+      "where": "project/reviews/T-2327/plan-1.md:302–382, project/reviews/T-2327/plan-2.md:488–601",
+      "holds": true,
+      "note": "I recomputed all 69 round-one and 101 round-two prefixes, including the saved pictures and traffic report. Every prefix matches. I also syntax-checked the proposed shell blocks without executing their build or test commands."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Make the effective scale change explicit in the parent settings replay test. The 64×64 startup convention makes both choices scale 1. Before recording S1, establish a 1280×720 viewport at density 1 and assert 1.2 for S1 and 1.0 for S2, alongside the independent 3D resolution readings. The restart child already has this safeguard.",
+    "Include the routine generated-view refresh and tracker verification after the documentation split and registry updates, following the [workflow](http://127.0.0.1:4400/docs/page?file=docs/tooling/workflow.md) at lines 217–218. The plan currently names documentation lint and track check."
+  ],
+  "risks": [
+    "The simultaneous binding fixture may exceed the available space at 960×540. Perform the planned feasibility measurement first and use the stated content-decision path if it fails. Preserve enabled information and the font floor.",
+    "Fractional transforms can produce clipping or blurred glyphs even when control rectangles fit. Check transformed glyph bounds, fallback characters, outlines, instrument captions and pointer targeting against the actual rendered layout.",
+    "A synthetic density and a clamped physical window cannot establish native-density acceptance. Keep the affected picture and physical-size evidence open until the independent reader has inspected genuine captures at the required dimensions.",
+    "The window readback prints quick-toggle and windowed-mode failures without necessarily failing the process. Reject NOT AS STORED and unsuccessful windowed readbacks during inspection, and confirm the requested vsync transitions.",
+    "The traffic checks and bridge builds share fixed locations. Serialize them, retain the original hashes and backup directory until restoration is verified, and investigate any leftover lock before another run.",
+    "The proposed cost model remains unmeasured. Verify that stationary frames settle, numeric updates avoid unnecessary layout passes, and repeated resizing preserves marker identity without accumulating deferred work or route queries."
+  ]
+}

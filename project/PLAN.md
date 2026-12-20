@@ -1,0 +1,204 @@
+# Plan (generated — do not edit; `track build` regenerates this from project/)
+
+Generated 2026-12-19 from 181 tasks, 1 milestones, 14 decisions.
+
+Legend: ☐ todo · ◐ in-progress · ⛔ blocked · 👀 review · ☑ done · ⏸ parked · 📄 docs pending · 🎨 design to make or approve
+
+## Driving Simulator: the first slice, a district with traffic on macOS (`sim-slice`)
+
+**Gate:** On macOS the owner starts the game with one command and drives the test district among other drivers and people on foot, who obey the lights, the lines and priority. Every fault, also one that needs another road user, is listed with its place and reason and opens in the replay, which can be taken over at any moment. A reviewed design says how a new country or a new city is added without rewriting the game. The folder is in the repository, its checks run before every push that changes it, a second model has read every part, and the project's pages under docs/driving-simulator say how it works.
+
+The Driving Simulator's first milestone, for work under its root (T-2085). The owner, 2026-12-06: "I like what we have now and going to continue the work." and "Plan the work and write it down to a tracker as a separate project with an own milestone, tasks root, etc." The name is the development plan's for its first stage. The gate and the place in this list are the planning session's proposal, which the owner has not confirmed. No date: on the time the game gets beside the other projects the owner said on 2026-11-15 "It's not fixed. I'll decide it over our progress."
+
+Leaf tasks done: `███████████░░░░░░░░░ 45/80` · acceptance: `███████████░░░░░░░░░ 162/288` · blocked: 0 · docs pending: 45
+
+- ☐ **T-2086** The Driving Simulator in the repository: its record and its reviews — 4/5 done 📄
+  - ☑ **T-2087** What was built before the tracker is recorded and handed over: each part, the check that proves it, what no reviewer has read (5/5 acceptance)
+  - ☑ **T-2088** A second model reads what no reviewer has read: the other drivers after their second round of fixes, and the instrument cluster (4/4 acceptance)
+  - ☑ **T-2188** Every data file of the game states the source, licence, date and grade of its values, and a test refuses one that does not (3/3 acceptance)
+  - ☑ **T-2307** A second model has checked the last fixes to slices two and three (3/3 acceptance)
+- ☐ **T-2089** The Driving Simulator's pages: the rules every task keeps, and one page per capability — 7/9 done 📄
+  - ☑ **T-2090** The Driving Simulator's system page: the rules every task and review keeps (4/4 acceptance)
+  - ☑ **T-2091** The simulation's page: the clock, the state, snapshots and replays, the messages and the server (6/6 acceptance)
+  - ☑ **T-2092** The car's page: the car model, its controls, the switches and the driver's gaze (6/6 acceptance)
+  - ☑ **T-2093** The rules' page: exercises, the fault engine, the rules preset and the rules profile (6/6 acceptance)
+  - ☑ **T-2094** The road network's page: lanes, junctions, signals and signs, the district generator and routes (6/6 acceptance)
+  - ☑ **T-2095** The other drivers' page: arrivals, the driver model, junctions, the player among them (6/6 acceptance)
+  - 👀 **T-2096** The game's page: the bridge, the views, the instrument cluster and the checks without a screen (5/7 acceptance)
+  - ☑ **T-2254** The simulator's module page says that a review is handed its four contracts (1/1 acceptance)
+- ☐ **T-2097** Other drivers: the game shows them, and what slice 4 left is built — 11/20 done 📄
+  - ☑ **T-2098** A contact with another vehicle is a recorded drive, opens in the replay, and ends the drive as its preset says (4/4 acceptance)
+  - ☑ **T-2099** The messages carry the vehicles near the player (5/5 acceptance)
+  - ☑ **T-2100** The game draws the other vehicles, on every view (5/5 acceptance)
+  - ☑ **T-2101** The district's free drive and its route have traffic; the training ground stays empty (4/4 acceptance)
+  - ☐ **T-2102** Traffic detail can be reduced without hiding a road user or changing the drive (0/3 acceptance) 📄
+  - ☑ **T-2103** Traffic comes through a snapshot, a replay and a re-cut network unchanged (3/3 acceptance)
+  - ☑ **T-2104** The traffic keeps its rules for simulated hours, and with the player crawling through it (4/4 acceptance)
+  - ☑ **T-2105** One traffic step is measured for 100, 500 and 2,000 vehicles (3/3 acceptance)
+  - ☑ **T-2106** A world in which a driver would wait for ever is refused when it is loaded (4/4 acceptance)
+  - ☐ **T-2107** Other drivers change lane where their route needs it (0/4 acceptance) 📄
+  - ☑ **T-2229** Every vehicle leaves the district within 15 minutes for two simulated hours (3/3 acceptance)
+  - ☑ **T-2230** The traffic's data and its map leave the traffic's code as modules of their own (3/3 acceptance)
+  - ☐ **T-2273** Nearby vehicles show which way they face and when they brake or turn (0/3 acceptance) 📄
+  - ☑ **T-2279** A contact explanation shows both recorded speeds (3/3 acceptance)
+  - ☐ **T-2303** Other drivers change lanes on bends and wider roads and prepare more than one junction ahead (0/6 acceptance) 📄
+  - ☐ **T-2304** Other drivers slow to merge and let one another in (0/3 acceptance) 📄
+  - ☐ **T-2305** The cost of a traffic step is measured with lane changes (0/2 acceptance) 📄
+  - ☐ **T-2306** Keep each numerical discrepancy after a road cut as a reproducible regression (0/4 acceptance) 📄
+  - ☐ **T-2330** Keep the traffic check's signal-group getter out of the ordinary bridge (0/2 acceptance) 📄
+- ☐ **T-2108** People on foot, and the faults that need another road user — 0/2 done 📄
+  - ☐ **T-2109** People on foot and the faults that need another road user: the design (0/7 acceptance) 📄
+- ☐ **T-2110** A new country or a new city is easy to add, without rewriting the game — 0/2 done 📄
+  - ☐ **T-2111** Adding a country or a city without rewriting the game: the design (0/9 acceptance) 📄
+- ☐ **T-2148** The game opens on a menu, with settings and a choice of mode and vehicle before a drive — 3/4 done 📄
+  - ☑ **T-2149** The game opens on a menu, and a drive starts by choosing a mode and then a vehicle (8/8 acceptance)
+  - ☑ **T-2150** Settings for the game, the graphics and the sound are kept between runs and take effect at once (7/7 acceptance)
+  - ☑ **T-2224** The menu's screens are seen in a window: the four pictures of the screenshot run, looked at (1/1 acceptance)
+- ☐ **T-2154** Help under the pointer: each control, part and object says what it is, shows its key, and works on a click — 1/4 done 📄
+  - ☐ **T-2155** The instrument panel explains itself: help at the top right, each control's key, and a click that works it (0/11 acceptance) 📄
+  - ☐ **T-2156** The world and the vehicle's parts explain themselves under the pointer (0/10 acceptance) 📄
+  - ☑ **T-2265** Driving instructions name the controls the player has assigned (3/3 acceptance)
+- ☐ **T-2152** Steering wheels, pedals and gear shifters: any controller, set up from the menu — 1/3 done 📄
+  - ☐ **T-2153** Steering wheels, pedals, shifters and force feedback: the design (0/11 acceptance) 📄
+  - ☑ **T-2231** Keys and gamepad buttons are set from the menu: a controls page lists every action and lets the player change it (8/8 acceptance)
+- ☐ **T-2157** Weather and the time of day: set from a panel, felt on the road, seen in the city, counted by the rules — 0/2 done 📄
+  - ☐ **T-2158** Weather and the time of day in the simulation, the rules, the city and the picture: the design (0/15 acceptance) 📄
+- ☐ **T-2112** Vehicles: an engine and gearbox, four more vehicles, and trailers — 10/27 done 📄
+  - ☑ **T-2151** Vehicles, their variants, gearboxes and trailers as data: the design (13/13 acceptance)
+  - ☐ **T-2201** Vehicles, variants, gearboxes and trailers as data (0/1 acceptance) — 9/23 done 📄
+    - ☑ **T-2202** AC1: The input takes its new controls: Input, a scenario's entry and the protocol's input… (1/1 acceptance)
+    - ☑ **T-2203** AC2: A unit is described by its file: the description of The description of a unit is parsed… (1/1 acceptance)
+    - ☑ **T-2204** AC3: The drivetrain is state, with a manual gearbox: ignition, engine, clutch and gearbox as… (1/1 acceptance)
+    - ☑ **T-2205** AC4: The engine is started with a key: the ignition, the starter, the three locks, a diesel's… (1/1 acceptance)
+    - ◐ **T-2206** AC5: The instrument cluster shows the drivetrain: the rev counter with its red line, the… (0/1 acceptance) 📄
+    - ☐ **T-2207** AC6: Sequential and automated gearboxes: the two schemes as the table says. Evidence:… (0/1 acceptance) 📄
+    - ☐ **T-2208** AC7: Range change and splitter: the two switches as the table says, chosen ahead and taken at… (0/1 acceptance) 📄
+    - ☑ **T-2209** AC8: The game draws a vehicle from its description: every unit's parts, its axles with single… (1/1 acceptance)
+    - ☑ **T-2222** AC15: The looks a class must take: the preset's looks by class, each table whole and marked as… (1/1 acceptance)
+    - ☐ **T-2210** AC9: The four vehicles: the files of the hatchback, the van, the rigid truck and the tractor… (0/1 acceptance) 📄
+    - ☐ **T-2211** AC10: A trailer on a hitch: the configuration takes a trailer; the joint, the hitch's force… (0/1 acceptance) 📄
+    - ☐ **T-2212** AC11: Coupling, supports, a lifted axle, a tipping body: the four kinds of a unit's own… (0/1 acceptance) 📄
+    - ☐ **T-2213** AC12: The trailers: the files of a light trailer, a caravan, a drawbar trailer with its axles… (0/1 acceptance) 📄
+    - ☐ **T-2214** AC13: Rules by class, and every unit judged: the profile's limits by class and with a trailer,… (0/1 acceptance) 📄
+    - ☐ **T-2215** AC14: The catalogue, and the menu's trailer step: the function of The catalogue; what each… (0/1 acceptance) 📄
+    - ☑ **T-2245** The page on what the game is sent of the other drivers gives today's message sizes (1/1 acceptance)
+    - ☑ **T-2258** The vehicle spec defines a complete cabin and all six observation checks (4/4 acceptance)
+    - ☑ **T-2259** The game receives the vehicle class and its checked mirrors when a drive starts (5/5 acceptance)
+    - ◐ **T-2260** The game receives the checked interior and seat limits with the vehicle (0/4 acceptance) 📄
+    - ◐ **T-2261** The fault list explains the checks the vehicle actually required (0/2 acceptance) 📄
+    - ☐ **T-2272** The sedan’s sloping bonnet leaves a useful view of the road ahead (0/3 acceptance) 📄
+    - ☐ **T-2329** The game draws a trailer from its description, coupled to the vehicle that tows it (0/1 acceptance) 📄
+  - ☐ **T-2323** A hill-start exercise measures rollback and faults it when it is too much (0/2 acceptance) 📄
+  - ☐ **T-2324** The clutch and gear changes have keys and gamepad buttons the player can change, shown in the help (0/3 acceptance) 📄
+- ◐ **T-2179** The game paints a broken line with one rhythm however its lanes are cut (0/2 acceptance) 📄
+- ☐ **T-2180** The other drivers include trucks that keep to their lanes through the district's turns (0/2 acceptance) 📄
+- ☑ **T-2181** A drive's recording has a measured size and a bound, and loading a long replay has a measured cost (1/1 acceptance)
+- ☐ **T-2182** A snapshot, checkpoint or replay crafted to pass the checksum and the checks cannot make the simulation panic or loop (0/1 acceptance) 📄 ⟵ owner:sim-crafted-files
+- ☑ **T-2183** Moving into the lane beside needs the indicator and the mirror look, and a lane change without them is a fault with its recorded drive (1/1 acceptance)
+- ☑ **T-2184** Every kind of fault has a recorded drive that raises it (1/1 acceptance)
+- ☐ **T-2185** A struck cone moves and keeps its position and orientation in replay (0/2 acceptance) 📄
+- ☑ **T-2186** The build id covers everything that decides a result: the build script itself and the compiler's version (1/1 acceptance)
+- ☑ **T-2187** Four stale notes in the code and data are corrected (1/1 acceptance)
+- ☐ **T-2189** One traffic step is measured on a floor-class phone (0/2 acceptance) 📄
+- ☑ **T-2190** Every vehicle leaves a large road network within the traffic's time limit, or the limit is the network's (1/1 acceptance)
+- ☑ **T-2191** The traffic step works out each vehicle's junction ahead once a step (2/2 acceptance)
+- ☑ **T-2192** Finding a traffic light's colour does not search every signal plan (2/2 acceptance)
+
+## Unassigned to a milestone
+
+- ☐ **T-2085** Driving Simulator — 63/181 done 📄
+  - ☐ **T-2113** Measured on real devices: the bridge, the fixed step and a whole frame, on phones, tablets, Windows and the web (0/5 acceptance) — 0/3 done 📄
+    - ☐ **T-2292** The lowest mirror setting is measured on two low-cost phones (0/5 acceptance) 📄
+    - ◐ **T-2326** The game runs on an Android emulator: export, bridge and a replayed drive (0/3 acceptance) 📄
+  - ☐ **T-2114** One hand-drawn district of about one square kilometre, and the manoeuvre ground (0/4 acceptance) 📄 ⟵ owner:sim-first-world
+  - ☐ **T-2115** The first country's driving test: its rules, signs and faults, and a mock exam (0/6 acceptance) 📄 ⟵ owner:sim-exam-country
+  - ☐ **T-2116** One city: the whole designed city, with sound, weather and every car control (0/3 acceptance) 📄
+  - ☐ **T-2117** Public demo: a free web demo and the store page, tried by real learners (0/3 acceptance) 📄
+  - ☐ **T-2118** After the demo: a second country, real districts, accounts, the stores and phones (0/3 acceptance) 📄
+  - ☐ **T-2233** The city holds every driving situation a learner meets: hills, bridges, tunnels, car parks, roundabouts, railways, road borders, people and animals (0/2 acceptance) — 2/21 done 📄
+    - ☐ **T-2234** The city's roads: heights, levels, curves, changing widths, lane kinds, areas, borders, solid things and roundabouts: the design (0/5 acceptance) 📄
+    - ☐ **T-2235** The driving situations as data, and a check that every one has a place and every route passes what it claims (0/5 acceptance) 📄
+    - ☑ **T-2236** The walk ahead lists each line and path once at its shortest distance, with a proven bound where lanes part and meet again (3/3 acceptance)
+    - ☑ **T-2237** The district generator takes a lane width per street, and a test network has narrow and wide streets (3/3 acceptance)
+    - ☐ **T-2238** Slopes in the vehicle model: holding still, rolling back and the hitch's load on a slope: the design (0/3 acceptance) 📄
+    - ☐ **T-2239** Kinds of people and animals, each with its own behaviour, place and hours: the design (0/5 acceptance) 📄
+    - ☐ **T-2240** The city's look on the weakest supported device: terrain, buildings by district, trees, tunnels and car parks: the design, measured on a device (0/5 acceptance) 📄
+    - ◐ **T-2241** How a wheel meets a kerb: its edge, its face and narrow strips: the design (0/4 acceptance)
+    - ☐ **T-2242** Pavements, blocks and islands are raised ground: every street kerb is a step the wheels feel, in every replay (0/4 acceptance) 📄
+    - ☐ **T-2243** Touching the kerb is judged on every kerb, and mounting the pavement is a fault (0/4 acceptance) 📄
+    - ☐ **T-2244** Buildings, posts, signs, signals, barriers and trees are solid: the car stops against them, and the contact is judged and replayed (0/5 acceptance) 📄
+    - ☐ **T-2299** Pedestrian crossing signs stand the intended distance beyond the kerb on each approach (0/2 acceptance) 📄
+    - ☐ **T-2300** A parking bay beside a T junction stays clear of the pavement on its closed side (0/3 acceptance) 📄
+    - ☐ **T-2301** The network and the district generator use one rule for valid lane widths (0/2 acceptance) 📄
+    - ☐ **T-2302** The narrow and wide street test network can be generated from a world file (0/2 acceptance) 📄
+    - ☐ **T-2308** Each road has one distance along its original line, and its pieces are ranges on it (0/4 acceptance) — 0/5 done 📄
+      - ◐ **T-2309** Design how road-network maps each piece to its original line (0/4 acceptance) 📄
+      - ☐ **T-2310** Store the original lines and piece ranges in a versioned road pack and regenerate it (0/5 acceptance) 📄
+      - ☐ **T-2311** Use RoadMap’s original distances for projection, walks, route membership and traffic (0/5 acceptance) 📄
+      - ☐ **T-2312** Give the painter each marking’s owner and origin through the bridge (0/4 acceptance) 📄
+  - ☐ **T-2247** A restored car's wheels are checked whole: how far each has rolled and how long its spring is (0/1 acceptance) 📄
+  - ☑ **T-2248** The picture run shows the driven vehicle from the side, so its wheels and axles can be seen (1/1 acceptance)
+  - ☑ **T-2249** A driver enters a junction path only if the lane after it has room for it behind those already on the path (3/3 acceptance)
+  - ☑ **T-2250** The standoff's turn goes only to a driver who can use it (2/2 acceptance)
+  - ☑ **T-2251** On a drive longer than its recording, the fault list plays a fault from the earliest moment still held and says when a fault is no longer held (3/3 acceptance)
+  - ☐ **T-2120** The game's checks without a screen run from one command, with a pinned Godot that the development shell provides (0/5 acceptance) 📄
+  - ☐ **T-2246** The menu check fails by timing: one part asks too early whether a row is in view, another loses its keys below 60 frames a second (0/2 acceptance) 📄
+  - ☑ **T-2252** A check of the game saves over the player's last replay (2/2 acceptance)
+  - ☐ **T-2256** The driving screen shows the next thing to do first (0/3 acceptance) — 0/5 done 📄 🎨 needed
+    - ☐ **T-2270** The dashboard shows the posted speed limit and its conversion together (0/3 acceptance) 📄
+    - ☐ **T-2274** The next direction and urgent warnings take priority while driving (0/4 acceptance) 📄
+    - ☐ **T-2275** The instrument panel stays readable on small screens and across vehicles (0/4 acceptance) 📄
+    - ☐ **T-2278** The selected fault and its explanation stay visible together (0/3 acceptance) 📄
+  - ☐ **T-2257** The driver's seat: a cabin for each vehicle, working mirrors, quick looks and a camera ready for a headset (0/3 acceptance) — 0/10 done 📄
+    - ☐ **T-2284** The driver’s camera follows a seat and a head without changing the three views (0/4 acceptance) 📄
+    - ☐ **T-2285** The view from behind fits the vehicle the learner is driving (0/3 acceptance) 📄
+    - ☐ **T-2286** The sedan and test truck have their own cabins and a readable dashboard (0/5 acceptance) 📄 🎨 needed
+    - ☐ **T-2287** Each installed mirror reflects the road from the driver’s actual eye (0/4 acceptance) 📄
+    - ☐ **T-2288** Mirror detail can be changed and its cost and image age are measured (0/5 acceptance) 📄
+    - ☐ **T-2289** Holding a check turns the view to the right mirror or shoulder (0/6 acceptance) 📄
+    - ☐ **T-2290** Players can look around with a mouse or stick and see when a check is recorded (0/5 acceptance) 📄 🎨 needed
+    - ☐ **T-2291** The hatchback, van, rigid truck and tractor each show the right cabin and checks (0/4 acceptance) 📄
+    - ☐ **T-2293** A reviewed seated VR design shows what each headset option needs and how to test it (0/5 acceptance) 📄
+  - ☑ **T-2262** A picture run reports success only for pictures it actually saved (3/3 acceptance)
+  - ☐ **T-2263** Reference pictures show what the driver can see at measured distances (0/4 acceptance) 📄
+  - ☑ **T-2264** A replay jump or restart changes the whole picture at once (3/3 acceptance)
+  - ☐ **T-2266** Lane arrows show the permitted turns before the driver must choose (0/4 acceptance) 📄
+  - ☐ **T-2267** Drivers can tell which signal controls their lane and which light is on (0/3 acceptance) 📄
+  - ☐ **T-2268** Drivers can recognise practice signs and read the speed limit on approach (0/3 acceptance) 📄
+  - ☑ **T-2269** Zebra stripes follow traffic on narrow and wide roads (3/3 acceptance)
+  - ☐ **T-2271** Daylight keeps markings, kerbs and hazards visible at every graphics preset (0/4 acceptance) 📄
+  - ☑ **T-2276** Players can tell when the streets and rules are for practice (2/2 acceptance)
+  - ☑ **T-2277** The fault list says what happened and how much replay is available (2/2 acceptance)
+  - ☑ **T-2280** The route display asks for its instruction and distance once per state (3/3 acceptance)
+  - ☐ **T-2281** The route map distinguishes the next turn from later visits to the same junction (0/3 acceptance) 📄
+  - ☐ **T-2282** A person drives with the instruments and records what was unclear (0/3 acceptance) 📄 ⟵ ext:human-driver
+  - ☐ **T-2283** The exercise kerb has the same edge and height on screen, under the wheels and in replay (0/3 acceptance) 📄
+  - ☐ **T-2294** A macOS export finds its data and the district network outside the repository (0/2 acceptance) 📄
+  - ☐ **T-2295** The game shows credits, licences and where to find the source of gdext (0/2 acceptance) 📄 🎨 needed
+  - ☑ **T-2296** The instrument and exercise checks catch stuck lamps and wrong fault points (2/2 acceptance)
+  - ☐ **T-2297** Drivers leave room for traffic on another path from the same lane into the same lane (0/2 acceptance) 📄
+  - ☐ **T-2298** Drivers cross a pedestrian crossing only when there is room beyond everyone ahead (0/2 acceptance) 📄
+  - ☑ **T-2084** Driving Simulator's root, record entry, first page, milestone and areas, and the plan of its work (10/10 acceptance)
+  - ☐ **T-2313** Follow the shortest way through a merge when looking around a lane (0/3 acceptance) 📄
+  - ☐ **T-2119** A push that changes the Driving Simulator runs its formatting check, its lints and its tests (0/4 acceptance) 📄
+  - ☐ **T-2314** Order equally distant stop lines and junction paths by geometry (0/4 acceptance) 📄
+  - ☐ **T-2121** Git LFS carries the Driving Simulator's heavy assets: the patterns, and the upload in the repository's own pre-push hook (0/4 acceptance) 📄
+  - ☐ **T-2315** Resolve equal-distance lane matches without a link id (0/3 acceptance) 📄
+  - ☐ **T-2316** Keep the sedan on its route when a cut falls just before the start (0/3 acceptance) 📄
+  - ☐ **T-2317** Recognise a finish after reversing across a cut into the finish zone (0/3 acceptance) 📄
+  - ☐ **T-2318** Apply the entry horizon to each vehicle’s rear on the first lane (0/3 acceptance) 📄
+  - ☐ **T-2319** Give way to the moving player when a road cut crosses the car (0/3 acceptance) 📄
+  - ☐ **T-2320** Keep the street name on the same stretch when a lane is cut (0/3 acceptance) 📄
+  - 👀 **T-2321** Keep an unchanged speed limit from triggering braking during a lane change (1/3 acceptance)
+  - ☑ **T-2322** The rules for markings, the share of vehicle kinds and the lamps' thresholds each have a test that fails when the rule is broken (4/4 acceptance)
+  - ☑ **T-2325** The instruments check proves the replay's handbrake lamp the same way every run (2/2 acceptance)
+  - 👀 **T-2327** The driving screen and menus fit every supported screen size and aspect ratio (2/4 acceptance)
+  - ☐ **T-2131** The owner's overview of the Driving Simulator is refused to an agent's edit, as Outsort's overview is (0/4 acceptance) 📄
+  - ☑ **T-2328** Keep opposite lane neighbours reciprocal after closely spaced road cuts (3/3 acceptance)
+  - ☐ **T-2331** The picture-files check fails by timing: its wait for the standing car ends after ten seconds of the clock, which a slow machine runs out (0/2 acceptance) 📄
+
+## Open owner decisions
+
+- **D-0164** Which country's driving test the Driving Simulator rehearses first — recommendation: The United Kingdom if a first release that drives on the left is acceptable, otherwise Poland; a left-hand country needs code first, since roads are generated for the right side only, so a right-hand answer makes that work optional (gates T-2115, T-2114, T-2112, T-2116, T-2111, T-2151)
+- **D-0165** The Driving Simulator's first world: one city of our own design, real cities from the open map, or a mix — recommendation: A — the mix: one city of our own design first, drawn in the open map's data format, with real districts later through the same tools; one district is drawn and timed before the city is planned (gates T-2114, T-2116, T-2118, T-2111)
+- **D-0183** A crafted replay or saved moment can crash the simulation inside the physics library: when do we act? — recommendation: A — wait until replays can be shared, since the risk needs access to the learner's own folder today; correct the page's known gap now, and choose between sealing the files and rebuilding the physics state when sharing a drive is designed (gates T-2182)

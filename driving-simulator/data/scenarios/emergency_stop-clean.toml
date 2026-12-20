@@ -1,0 +1,37 @@
+# Recorded drive, clean: "emergency_stop". With the brake held: D, a look in the centre mirror, then over the left
+# shoulder; pull away, reach 40 km/h and hold it; the stop signal comes (with seed 1, in the state of tick 542,
+# which sim-headless prints as stop_signal_at); full brake from the input of tick 572, half a second later. Must
+# raise no fault and finish (standing still).
+# Run: sim-headless data/scenarios/emergency_stop-clean.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/emergency_stop.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 900
+expect_faults = []
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.6
+
+[[input]]
+tick = 425
+throttle = 0.05
+
+[[input]]
+tick = 572
+brake = 1.0

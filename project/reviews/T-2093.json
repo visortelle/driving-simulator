@@ -1,0 +1,76 @@
+{
+  "task": "T-2093",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T17:24Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed both new pages, the architecture migration and handoff against the implementation, data files and test sources. All 58 judge and street tests passed using the existing test binary. Tracker checks found no errors but one warning on the new page; documentation lint was not rerun.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The client receives the signposted limit without the tolerance",
+          "where": "docs/driving-simulator/sim-rules/README.md:157",
+          "claim": "The page says the client receives the same tolerance-adjusted limit used for judging speeding. However, judge.rs adds profile.speed_tolerance_kmh, while Sim::speed_limit_kmh and the server conversion send the signposted limit without that addition.",
+          "why": "A client implementer would misunderstand the meaning of speed_limit_kmh and could apply the tolerance incorrectly.",
+          "how_to_verify": "On a lane limited to 30 km/h with the shipped 3 km/h tolerance, inspect the server state and judge a sustained 32 km/h drive. The state reports 30 and no speeding fault occurs; the documented claim implies the state would report 33.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The wrong-way description omits suppression after no-entry",
+          "where": "docs/driving-simulator/sim-rules/faults.md:73",
+          "claim": "The wrong_way row, also described at README.md:217, says travelling against a lane for more than 10 m raises a fault without mentioning that no_entry suppresses it for the same stretch. StreetJudge::judge_passage explicitly sets against.faulted to true after raising NoEntry.",
+          "why": "The reference predicts an additional fault that the engine deliberately does not raise, misrepresenting how a drive is scored.",
+          "how_to_verify": "Run driving_against_the_lanes_and_into_a_one_way_street_past_its_no_entry_sign. Its second drive enters past the no-entry sign and continues 30 m against the lane. The test passes with only NoEntry, whereas the unqualified documentation predicts WrongWay too.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "The generated Open work list is stale",
+          "where": "docs/driving-simulator/sim-rules/README.md:295",
+          "claim": "The Open work block is empty and behind the registry. This fails the acceptance requirement that track check --no-git report no finding on the page.",
+          "why": "Readers cannot see the registry-backed work associated with this capability.",
+          "how_to_verify": "Run project-tracker/track check --no-git --json. It reports docs.openwork for this README: 'the Open work list is behind the registry (track build)'. Expected: no finding on the page.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/judge.rs:524-530 judges against the lane's limit plus profile.speed_tolerance_kmh; judge.rs:240-243 (street_limit_kmh) and lib.rs:535-545 (Sim::speed_limit_kmh, what the state carries) give the signposted limit without it.",
+          "fix": "README, Touches, speed and order: the state carries the lane's limit as signposted, without the tolerance, or off the network the exercise's."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/street.rs:517-526 raises NoEntry and starts the stretch already faulted; street.rs:481 raises WrongWay only on a stretch not yet faulted (the test driving_against_the_lanes_and_into_a_one_way_street_past_its_no_entry_sign holds it).",
+          "fix": "faults.md's wrong_way row and the README's wrong-way paragraph: a stretch begun past a no-entry sign raised no_entry and raises no wrong-way fault."
+        },
+        {
+          "id": "F3",
+          "verdict": "refuted",
+          "test": "project-tracker/track check --no-git ends 'track: clean': docs.openwork is a warning; the acceptance's last item names the size budget and the docs lint, which pass.",
+          "note": "The Open work block is tool-written: track build fills it at the coordinating session's cut, and a task never writes it by hand."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T17:37Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed both documentation pages, the architecture migration and handoff against the implementation, data and scenario test sources. Both confirmed round-one findings are fixed; no new actionable findings. All 58 judge and street tests passed using the existing binary, and track check --no-git completed without errors. Documentation lint and full scenario execution were not rerun.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

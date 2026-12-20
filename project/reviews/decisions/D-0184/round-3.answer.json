@@ -1,0 +1,114 @@
+{
+  "pick": "D",
+  "confidence": "high",
+  "agrees_with_recommendation": true,
+  "reasoning": "I agree with D and with proceeding on both paused tasks, subject to the interim refinements below. One authoritative geometry, with validated intervals for artificial subdivisions, preserves discrete decisions without requiring exact square roots. Build the correspondence once in RoadMap, with storage proportional to the original geometry and its pieces, and keep reconstruction off the 60 Hz simulation path. Rust retains authority over driving, priority and faults. Godot receives read-only drawing information. The local pack introduces no new permission boundary or personal data. D costs more to implement and may require pack regeneration, but it also serves the city's planned height and width profiles. A cannot reconcile exact decisions with its rounding allowance. B leaves structural differences unresolved. C removes useful subdivisions. The interim is worthwhile provided known failures remain executable, individually tracked regressions and new structural differences cannot be excused as rounding. I found two additional structural traffic cases and a cut-dependent map label. I ran 69 selected tests and all 38 recorded scenarios on their original worlds using existing binaries. They passed. The new counterexamples are in-memory reproductions of the source calculations, using the decoded district pack where applicable. I did not rebuild, run Godot or run the native recut scenario test that writes packs. No files were changed.",
+  "verified": [
+    {
+      "claim": "Rule 13 permits explicitly tracked implementation gaps while retaining its promise.",
+      "where": "docs/driving-simulator/system-model.md:61-64,184-200,267-271",
+      "holds": true,
+      "note": "The [system model](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/system-model.md) requires each gap to name its task. Rule 14 keeps one shared walk for stop lines and paths. Rule 25 requires seeded regressions covering the class of a finding. Only the painter is currently named as a rule 13 gap."
+    },
+    {
+      "claim": "Both plans paused on cut invariance.",
+      "where": "project/work/T-2107.md:24, project/work/T-2179.md:15",
+      "holds": true,
+      "note": "The lane-change review also identified redraw-counter exhaustion. The painter review identified unresolved geometric ties and quadratic scans. Resuming planning leaves those findings open."
+    },
+    {
+      "claim": "The brief correctly labels the diagonal measurements and establishes a general 1 cm/km rounding bound.",
+      "where": "project/decisions/D-0184.md:32,38, project/reviews/T-2107/plan-3.answer.json:109-118,284, driving-simulator/crates/road-network/src/transform.rs:11-32,46-89, driving-simulator/crates/road-network/src/locate.rs:50-65",
+      "holds": false,
+      "note": "The brief still reverses the labels. I reproduced 1000.005432129 m densified without splitting and 999.999786377 m split at 370 m then densified. The original two-point line measures 1000 m. The braking demands are 1.79990054 and 1.80009947 m/s². Splitting the densified (998,63) diagonal at its existing midpoint changes the sum by 14.618 mm."
+    },
+    {
+      "claim": "Only comparisons involving summed lengths need numerical counterexamples.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:329-345,376-398,448-499, project/reviews/decisions/D-0184/position-3.md:7",
+      "holds": false,
+      "note": "I reproduced the 150 m horizon changing from 149.999969482 to 150.000015259 m. Separately, inserting (3,4) on the 15 m line from (0,0) to (9,12) changes the offset at (2,5.375) from 1.625000119 to 1.624999881 m, changing lane membership without changing total length. Track both classes."
+    },
+    {
+      "claim": "The proposed structural fixes address real walk and tie-breaking defects.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:253-278,307-351,384-394, driving-simulator/crates/road-network/src/tests.rs:784-809,834-845, driving-simulator/crates/sim-core/src/street.rs:22-29,297-313",
+      "holds": true,
+      "note": "run_around finalizes the first visit even when another route is shorter. The locator compares Link at line 393 after the geometric key. The separate ahead walk revisits shorter paths but orders equal distances by index, which its test explicitly requires. That test must change alongside the ordering contract."
+    },
+    {
+      "claim": "The route-start and traffic-entry defects are independent of floating-point rounding.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:189-235, driving-simulator/crates/sim-core/src/route.rs:110-182,396-406,430-476, driving-simulator/crates/sim-core/src/judge.rs:773-796, driving-simulator/crates/sim-core/src/traffic.rs:401-423,1984-2031",
+      "holds": true,
+      "note": "Route membership advances through individual pieces. The start discrepancy also has a reverse-finish counterpart. On the 60 m fixture ending at 30 m, cut at 25 m, advance to 50 m and reverse to stand at 20 m. The cut route cannot match the earlier piece. Traffic entry examines occupants before applying the horizon. Its implementation is at lines 1984-2031, correcting the position's citation."
+    },
+    {
+      "claim": "The proposed lane-change braking check can differ across cuts only near a rounded distance threshold.",
+      "where": "project/reviews/T-2107/plan-3.md:154-157,212-223,279,320,334-336,518,589, driving-simulator/crates/sim-core/src/traffic.rs:1449-1459,1592-1635,2057-2063, driving-simulator/data/traffic/default.toml:46-55",
+      "holds": false,
+      "note": "A new exact-distance case uses clear parallel 200 m runs, source limit 45 km/h, target 36 km/h, front at 20 m, speed 11 m/s, speed factor 1, acceleration 1.8 and comfortable braking 2 m/s². The target's uncut free acceleration is −0.83538 m/s². Cut both lanes at 24 m. The planner treats the unchanged target speed on the next piece as a speed to reach in 4 m, demanding −2.625 m/s². This flips the proposed own-braking gate with identical present progress and no rounding."
+    },
+    {
+      "claim": "The listed traffic defects cover the remaining structural effects on junction decisions.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:386-400, driving-simulator/crates/sim-core/src/traffic.rs:1391-1433,1886-1891,1920-1927,1954-1969, driving-simulator/crates/road-network/src/locate.rs:212-218,466-478, driving-simulator/crates/sim-core/src/traffic_tests.rs:196-210,2487-2533, driving-simulator/data/traffic/default.toml:59-61",
+      "holds": false,
+      "note": "On the decoded district's Main road approach, paths 47 and 56 conflict. Use the existing 4.5 m player fixture centred at (4.875,−157.5), moving north at 5 m/s. A cut at z=−157.75 lies between centre and nose. Projecting the corners onto the centre's piece clamps the front, changing the reported distance from 32 to 34 m. The arrival time changes from 6.4 to 6.8 seconds and flips the straight driver's 6.5-second give-way predicate. The existing priority test cuts beyond the entire player."
+    },
+    {
+      "claim": "The three cited tests establish exact discrete behaviour throughout a drive.",
+      "where": "driving-simulator/crates/district-gen/src/tests.rs:509-516,627-644, driving-simulator/crates/sim-core/src/traffic_tests.rs:852-901, driving-simulator/crates/sim-server/tests/scenarios.rs:416-469",
+      "holds": false,
+      "note": "The network test allows 1 mm and excludes the final metre of its stop-line horizon. Traffic compares entry and exit ticks exactly, with sampled positions within 1 cm and no player. Scenarios compare faults and final attempt information. These tests leave intermediate route guidance, priority and braking decisions unobserved."
+    },
+    {
+      "claim": "The network accepts both reported degeneracies, and the current painter restarts dashes per lane.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:289-303,332-359,518-584, driving-simulator/game/streets.gd:62-84,177-203, project/reviews/T-2179/plan-2.md:396-424,458-480,503-513",
+      "holds": true,
+      "note": "Validation checks consecutive points and reciprocal references. The present painter selects the lower-numbered lane. Plan 2 resets at every occurrence of the least vertex and can select both painters on a complete tie. I verified the existing district pack's fingerprint and found 47 distinct lane centres with 94 points and no repeated vertices within a lane."
+    },
+    {
+      "claim": "The two proposed refusals and the drawing coverage percentage establish cut-stable painting.",
+      "where": "project/reviews/T-2179/plan-2.answer.json:247-256, driving-simulator/crates/road-network/src/transform.rs:75-87, driving-simulator/game/tests/street_drawing.gd:95-125, project/tasks/T-2179.md:55-60",
+      "holds": false,
+      "note": "A repeated anchor can span several distinct lanes. The transform can omit a nearby authored vertex. In the actual sample pattern, shifting the dash origin by 3 m leaves 58 of 116 samples painted while reversing every sample's answer. Compare corresponding samples and count marking owners independently."
+    },
+    {
+      "claim": "The drawing boundary covers all cut-dependent bridge geometry.",
+      "where": "driving-simulator/crates/godot-bridge/src/streets.rs:89-107, driving-simulator/game/streets.gd:143-162",
+      "holds": false,
+      "note": "street_label chooses the midpoint of the longest individual lane and keeps the first on a tie. In the decoded district, cutting South street's western stretch at x=−80 moves its label from x=−76.625 to x=76.625, a 153.25 m shift. The bridge should select a stable original stretch."
+    },
+    {
+      "claim": "The generator intentionally cuts lanes at approach markings, crossings and bus stops.",
+      "where": "driving-simulator/crates/district-gen/src/lanes.rs:208-251,338-342, driving-simulator/crates/district-gen/src/extras.rs:186-204, driving-simulator/crates/district-gen/src/lib.rs:24-45",
+      "holds": false,
+      "note": "Approach marking transitions create intentional cuts. Crossings reference existing stretches. The description has no bus-stop field. The marking transitions already suffice to reject C."
+    },
+    {
+      "claim": "The existing transform provides a starting point for D, and the city design has compatible needs.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:11-32,46-89,189-235, driving-simulator/crates/road-network/src/lib.rs:261-278, driving-simulator/city-plan.md:111-136,425-442, project/tasks/T-2234.md:61-66",
+      "holds": true,
+      "note": "The cutter constructs ordered piece starts temporarily and discards the mapping. Densification replaces both lane and connector vertices. Preserve original geometry through both operations. Height and width profiles over distance are provisional city choices. [T-2234](http://127.0.0.1:4400/t/T-2234) delivers a design, so the proposed separate implementation series is necessary."
+    },
+    {
+      "claim": "D can preserve the current pack and recording checks.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:9-12,36-67, driving-simulator/crates/sim-core/build.rs:37-65, driving-simulator/crates/sim-core/src/replay.rs:239-245,274-293, docs/driving-simulator/modules.md:126-142",
+      "holds": true,
+      "note": "Persisted mapping changes require a format bump and regeneration. Include it in the serialized network fingerprint and validate it on load. The build hashes sim-core and road-network. Replay checks the build and world independently. TrafficMap can consume the road network while remaining independent of the simulation step."
+    },
+    {
+      "claim": "The decision lists every existing task whose contract changes.",
+      "where": "project/decisions/D-0184.md:7-12, project/tasks/T-2266.md:58-65, project/tasks/T-2303.md:58-65, project/tasks/T-2306.md:60-70, project/tasks/T-2236.md:55-61, docs/tooling/decisions.md:29-33,123-128",
+      "holds": false,
+      "note": "[T-2303](http://127.0.0.1:4400/t/T-2303) and [T-2306](http://127.0.0.1:4400/t/T-2306) already reference A's measured margins. Link and align both with D. The current [T-2266](http://127.0.0.1:4400/t/T-2266) acceptance requires identical permissions, selection and placement. Coordinate the shared walk with [T-2236](http://127.0.0.1:4400/t/T-2236)."
+    }
+  ],
+  "disagreements": [
+    "Replace the interim's undefined rounding exception in position-3.md:7 with this wording. Keep every existing discrete equality. For each newly reproduced numerical discrepancy, record the seed, equivalent inputs, first divergent tick and predicate, expected reference answer, observed answer and measured error in the compared quantity's units. Keep the discrepancy as a task-linked executable expected failure. Every unlisted difference fails. Require exact agreement when its fix or D lands. No exception applies to structural choices, safe gaps, overtaking or overlap.",
+    "For [T-2107](http://127.0.0.1:4400/t/T-2107), require the unchanged-speed-limit counterexample to pass before accepting the revised implementation. Artificial boundaries must introduce no braking event. Preserve anticipation of real lower limits and curves. Test the diagonal at its critical remaining distance of 51.083676 m and on both sides. A failed admission can redraw the route and clear an amber decision and grant, so the brief's claim that no real drive distinguishes the difference is unsupported (project/reviews/T-2107/plan-3.md:367-384).",
+    "Extend the structural regression tasks to cover a cut through the moving player's footprint, reverse travel into the finish zone, and the bridge's street-label placement. The first changes a give-way decision by 0.4 seconds on the existing district. The route and label examples likewise use exact distances. The claim in [T-2179](http://127.0.0.1:4400/t/T-2179) that the simulation already keeps rule 13 is incorrect.",
+    "For [T-2179](http://127.0.0.1:4400/t/T-2179), require one rendered shared marking even when the complete geometric keys tie, one occurrence of the chosen cycle origin, and identical paint/gap answers at corresponding samples under cuts and renumbering. Preserve distinct one-sided markings. Avoid the repeated membership scans identified in project/reviews/T-2179/plan-2.answer.json:251. Dropping the blanket refusal of identical pieces is appropriate.",
+    "D's linear target applies to validating supplied ordered intervals. Require finite, ordered, gap-free coverage with consistent ownership, attributes and connectivity. Preserve authored vertices and distinguish real changes from artificial cuts. The existing ahead walk can revisit a link through many branches and linearly searches its visited list (driving-simulator/crates/road-network/src/locate.rs:320-350). Its separate complexity obligation remains open. The one-lane-cut fixture at driving-simulator/crates/sim-core/src/traffic_tests.rs:2008-2049 also changes neighbour references to medians, so it cannot establish semantic equivalence by itself.",
+    "Correct the diagonal labels and generator examples in the brief, and the task list identified above. B's explanation also overstates the arithmetic limitation. Some square roots are exactly representable. The decisive problem is that independently rounded pieces need not sum to the same value and even exact lengths leave structural failures."
+  ],
+  "missing_option": null,
+  "questions": []
+}

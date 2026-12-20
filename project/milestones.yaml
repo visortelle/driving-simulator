@@ -1,0 +1,19 @@
+milestones:
+  - id: sim-slice
+    title: 'Driving Simulator: the first slice, a district with traffic on macOS'
+    target: null
+    order: 16
+    gate: >-
+      On macOS the owner starts the game with one command and drives the test district among other drivers and
+      people on foot, who obey the lights, the lines and priority. Every fault, also one that needs another road
+      user, is listed with its place and reason and opens in the replay, which can be taken over at any moment. A
+      reviewed design says how a new country or a new city is added without rewriting the game. The folder is in the
+      repository, its checks run before every push that changes it, a second model has read every part, and the
+      project's pages under docs/driving-simulator say how it works.
+    description: >-
+      The Driving Simulator's first milestone, for work under its root (T-2085). The owner, 2026-12-06: "I like what
+      we have now and going to continue the work." and "Plan the work and write it down to a tracker as a separate
+      project with an own milestone, tasks root, etc." The name is the development plan's for its first stage. The
+      gate and the place in this list are the planning session's proposal, which the owner has not confirmed. No
+      date: on the time the game gets beside the other projects the owner said on 2026-11-15 "It's not fixed. I'll
+      decide it over our progress."

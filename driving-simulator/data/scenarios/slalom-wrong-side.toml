@@ -1,0 +1,1259 @@
+# Recorded drive, with faults: "slalom". With the brake held: D, a look in the centre mirror, then over
+# the left shoulder; then a scripted driver at about 10 km/h keeps west of every cone, so the second and the fourth are passed on the wrong side (cone_missed, twice), and crosses the finish line, which finishes the exercise.
+# Written by crates/sim-server/examples/record_slalom.rs (inputs held five ticks each); not edited by hand.
+# Run: sim-headless <this file> --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/slalom.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1900
+expect_faults = ["cone_missed", "cone_missed"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.4
+steer = -0.235
+
+[[input]]
+tick = 90
+throttle = 0.4
+steer = -0.234
+
+[[input]]
+tick = 95
+throttle = 0.4
+steer = -0.232
+
+[[input]]
+tick = 100
+throttle = 0.4
+steer = -0.231
+
+[[input]]
+tick = 105
+throttle = 0.4
+steer = -0.228
+
+[[input]]
+tick = 110
+throttle = 0.4
+steer = -0.226
+
+[[input]]
+tick = 115
+throttle = 0.4
+steer = -0.223
+
+[[input]]
+tick = 120
+throttle = 0.382
+steer = -0.219
+
+[[input]]
+tick = 125
+throttle = 0.363
+steer = -0.216
+
+[[input]]
+tick = 130
+throttle = 0.345
+steer = -0.212
+
+[[input]]
+tick = 135
+throttle = 0.328
+steer = -0.208
+
+[[input]]
+tick = 140
+throttle = 0.312
+steer = -0.204
+
+[[input]]
+tick = 145
+throttle = 0.297
+steer = -0.2
+
+[[input]]
+tick = 150
+throttle = 0.282
+steer = -0.196
+
+[[input]]
+tick = 155
+throttle = 0.269
+steer = -0.191
+
+[[input]]
+tick = 160
+throttle = 0.256
+steer = -0.187
+
+[[input]]
+tick = 165
+throttle = 0.243
+steer = -0.183
+
+[[input]]
+tick = 170
+throttle = 0.231
+steer = -0.179
+
+[[input]]
+tick = 175
+throttle = 0.22
+steer = -0.175
+
+[[input]]
+tick = 180
+throttle = 0.21
+steer = -0.171
+
+[[input]]
+tick = 185
+throttle = 0.2
+steer = -0.167
+
+[[input]]
+tick = 190
+throttle = 0.19
+steer = -0.163
+
+[[input]]
+tick = 195
+throttle = 0.181
+steer = -0.159
+
+[[input]]
+tick = 200
+throttle = 0.173
+steer = -0.155
+
+[[input]]
+tick = 205
+throttle = 0.165
+steer = -0.15
+
+[[input]]
+tick = 210
+throttle = 0.157
+steer = -0.146
+
+[[input]]
+tick = 215
+throttle = 0.15
+steer = -0.142
+
+[[input]]
+tick = 220
+throttle = 0.143
+steer = -0.138
+
+[[input]]
+tick = 225
+throttle = 0.136
+steer = -0.133
+
+[[input]]
+tick = 230
+throttle = 0.13
+steer = -0.129
+
+[[input]]
+tick = 235
+throttle = 0.124
+steer = -0.124
+
+[[input]]
+tick = 240
+throttle = 0.119
+steer = -0.119
+
+[[input]]
+tick = 245
+throttle = 0.113
+steer = -0.114
+
+[[input]]
+tick = 250
+throttle = 0.108
+steer = -0.109
+
+[[input]]
+tick = 255
+throttle = 0.104
+steer = -0.103
+
+[[input]]
+tick = 260
+throttle = 0.099
+steer = -0.098
+
+[[input]]
+tick = 265
+throttle = 0.095
+steer = -0.092
+
+[[input]]
+tick = 270
+throttle = 0.091
+steer = -0.086
+
+[[input]]
+tick = 275
+throttle = 0.087
+steer = -0.079
+
+[[input]]
+tick = 280
+throttle = 0.083
+steer = -0.073
+
+[[input]]
+tick = 285
+throttle = 0.08
+steer = -0.066
+
+[[input]]
+tick = 290
+throttle = 0.077
+steer = -0.059
+
+[[input]]
+tick = 295
+throttle = 0.074
+steer = -0.052
+
+[[input]]
+tick = 300
+throttle = 0.071
+steer = -0.044
+
+[[input]]
+tick = 305
+throttle = 0.068
+steer = -0.037
+
+[[input]]
+tick = 310
+throttle = 0.065
+steer = -0.029
+
+[[input]]
+tick = 315
+throttle = 0.063
+steer = -0.021
+
+[[input]]
+tick = 320
+throttle = 0.06
+steer = -0.013
+
+[[input]]
+tick = 325
+throttle = 0.058
+steer = -0.005
+
+[[input]]
+tick = 330
+throttle = 0.056
+steer = 0.004
+
+[[input]]
+tick = 335
+throttle = 0.054
+steer = 0.012
+
+[[input]]
+tick = 340
+throttle = 0.052
+steer = 0.021
+
+[[input]]
+tick = 345
+throttle = 0.05
+steer = 0.029
+
+[[input]]
+tick = 350
+throttle = 0.049
+steer = 0.038
+
+[[input]]
+tick = 355
+throttle = 0.047
+steer = 0.047
+
+[[input]]
+tick = 360
+throttle = 0.046
+steer = 0.056
+
+[[input]]
+tick = 365
+throttle = 0.044
+steer = 0.065
+
+[[input]]
+tick = 370
+throttle = 0.043
+steer = 0.073
+
+[[input]]
+tick = 375
+throttle = 0.042
+steer = 0.082
+
+[[input]]
+tick = 380
+throttle = 0.041
+steer = 0.091
+
+[[input]]
+tick = 385
+throttle = 0.039
+steer = 0.099
+
+[[input]]
+tick = 390
+throttle = 0.038
+steer = 0.107
+
+[[input]]
+tick = 395
+throttle = 0.037
+steer = 0.112
+
+[[input]]
+tick = 400
+throttle = 0.036
+steer = 0.116
+
+[[input]]
+tick = 405
+throttle = 0.036
+steer = 0.119
+
+[[input]]
+tick = 410
+throttle = 0.035
+steer = 0.121
+
+[[input]]
+tick = 415
+throttle = 0.034
+steer = 0.121
+
+[[input]]
+tick = 420
+throttle = 0.033
+steer = 0.12
+
+[[input]]
+tick = 425
+throttle = 0.032
+steer = 0.119
+
+[[input]]
+tick = 430
+throttle = 0.031
+steer = 0.117
+
+[[input]]
+tick = 435
+throttle = 0.031
+steer = 0.115
+
+[[input]]
+tick = 440
+throttle = 0.03
+steer = 0.112
+
+[[input]]
+tick = 445
+throttle = 0.029
+steer = 0.109
+
+[[input]]
+tick = 450
+throttle = 0.029
+steer = 0.106
+
+[[input]]
+tick = 455
+throttle = 0.028
+steer = 0.102
+
+[[input]]
+tick = 460
+throttle = 0.027
+steer = 0.099
+
+[[input]]
+tick = 465
+throttle = 0.027
+steer = 0.095
+
+[[input]]
+tick = 470
+throttle = 0.026
+steer = 0.091
+
+[[input]]
+tick = 475
+throttle = 0.026
+steer = 0.087
+
+[[input]]
+tick = 480
+throttle = 0.026
+steer = 0.083
+
+[[input]]
+tick = 485
+throttle = 0.025
+steer = 0.079
+
+[[input]]
+tick = 490
+throttle = 0.025
+steer = 0.075
+
+[[input]]
+tick = 495
+throttle = 0.024
+steer = 0.072
+
+[[input]]
+tick = 500
+throttle = 0.024
+steer = 0.068
+
+[[input]]
+tick = 505
+throttle = 0.024
+steer = 0.065
+
+[[input]]
+tick = 510
+throttle = 0.023
+steer = 0.061
+
+[[input]]
+tick = 515
+throttle = 0.023
+steer = 0.058
+
+[[input]]
+tick = 520
+throttle = 0.023
+steer = 0.055
+
+[[input]]
+tick = 525
+throttle = 0.022
+steer = 0.051
+
+[[input]]
+tick = 530
+throttle = 0.022
+steer = 0.049
+
+[[input]]
+tick = 535
+throttle = 0.022
+steer = 0.046
+
+[[input]]
+tick = 540
+throttle = 0.022
+steer = 0.043
+
+[[input]]
+tick = 545
+throttle = 0.021
+steer = 0.041
+
+[[input]]
+tick = 550
+throttle = 0.021
+steer = 0.038
+
+[[input]]
+tick = 555
+throttle = 0.021
+steer = 0.036
+
+[[input]]
+tick = 560
+throttle = 0.021
+steer = 0.034
+
+[[input]]
+tick = 565
+throttle = 0.021
+steer = 0.032
+
+[[input]]
+tick = 570
+throttle = 0.02
+steer = 0.029
+
+[[input]]
+tick = 575
+throttle = 0.02
+steer = 0.028
+
+[[input]]
+tick = 580
+throttle = 0.02
+steer = 0.026
+
+[[input]]
+tick = 585
+throttle = 0.02
+steer = 0.024
+
+[[input]]
+tick = 590
+throttle = 0.02
+steer = 0.023
+
+[[input]]
+tick = 595
+throttle = 0.02
+steer = 0.021
+
+[[input]]
+tick = 600
+throttle = 0.02
+steer = 0.02
+
+[[input]]
+tick = 605
+throttle = 0.02
+steer = 0.019
+
+[[input]]
+tick = 610
+throttle = 0.019
+steer = 0.018
+
+[[input]]
+tick = 615
+throttle = 0.019
+steer = 0.016
+
+[[input]]
+tick = 620
+throttle = 0.019
+steer = 0.015
+
+[[input]]
+tick = 625
+throttle = 0.019
+steer = 0.014
+
+[[input]]
+tick = 630
+throttle = 0.019
+steer = 0.013
+
+[[input]]
+tick = 640
+throttle = 0.019
+steer = 0.012
+
+[[input]]
+tick = 645
+throttle = 0.019
+steer = 0.011
+
+[[input]]
+tick = 650
+throttle = 0.019
+steer = 0.01
+
+[[input]]
+tick = 655
+throttle = 0.019
+steer = 0.009
+
+[[input]]
+tick = 665
+throttle = 0.019
+steer = 0.008
+
+[[input]]
+tick = 675
+throttle = 0.019
+steer = 0.007
+
+[[input]]
+tick = 680
+throttle = 0.018
+steer = 0.007
+
+[[input]]
+tick = 685
+throttle = 0.018
+steer = 0.006
+
+[[input]]
+tick = 695
+throttle = 0.018
+steer = 0.005
+
+[[input]]
+tick = 710
+throttle = 0.018
+steer = 0.004
+
+[[input]]
+tick = 730
+throttle = 0.018
+steer = 0.003
+
+[[input]]
+tick = 750
+throttle = 0.018
+steer = 0.002
+
+[[input]]
+tick = 780
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 855
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 865
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 870
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 885
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 890
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 920
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 925
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 955
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 960
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 985
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 990
+throttle = 0.018
+steer = 0.001
+
+[[input]]
+tick = 995
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1000
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1005
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1020
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1025
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1035
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1040
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1050
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1055
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1065
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1070
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1080
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1085
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1100
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1105
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1115
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1120
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1130
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1135
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1145
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1150
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1165
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1170
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1180
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1185
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1195
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1200
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1210
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1215
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1225
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1230
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1245
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1250
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1260
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1265
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1275
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1280
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1290
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1295
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1310
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1315
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1325
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1330
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1340
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1345
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1355
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1360
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1370
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1375
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1390
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1395
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1405
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1410
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1420
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1425
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1435
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1440
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1455
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1460
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1470
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1475
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1485
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1490
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1500
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1505
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1520
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1525
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1535
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1540
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1550
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1555
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1565
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1570
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1580
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1585
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1600
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1605
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1615
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1620
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1630
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1635
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1645
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1650
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1665
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1670
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1680
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1685
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1695
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1700
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1710
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1715
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1725
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1730
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1745
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1750
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1760
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1765
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1775
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1780
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1790
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1795
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1810
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1815
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1825
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1830
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1840
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1845
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1855
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1860
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1875
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1880
+throttle = 0.018
+steer = 0
+
+[[input]]
+tick = 1890
+throttle = 0.017
+steer = 0
+
+[[input]]
+tick = 1895
+throttle = 0.018
+steer = 0

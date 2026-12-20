@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the documentation migration against the original sections, handoff, implementation, tests, and linked gap tasks, including transport access, checkpoint behavior, replay costs, and scenario loading. Registry checks, Mermaid parsing, and Markdown lint passed; registry warnings remain. Vale and Rust tests were not run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "Checkpoint continuation guarantee omits pause and playback restrictions",
+      "where": "docs/driving-simulator/sim-core/messages.md:79",
+      "claim": "The unconditional claim that restoring on the same clock continues exactly like the source host is false. Checkpoint contains neither paused nor playing state. Restore preserves the destination host's pause flag and calls restart(None), leaving playback for live input. The same overstatement appears in README.md's behavior rule 16.",
+      "why": "A client implementing save/resume from this contract can unexpectedly advance a paused drive or replace recorded replay inputs with live controls.",
+      "how_to_verify": "Pause a real-time Host, request Snapshot, and restore it into a fresh real-time Host. Advance both with identical clock readings. The documented guarantee predicts equal ticks; the original remains paused while the restored host advances. Separately, checkpoint during playback and restore: the returned State has replay=None. Qualify the documentation to describe these existing restrictions.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Migration loses the scenario's mandatory traffic choice",
+      "where": "docs/driving-simulator/sim-core/README.md:177",
+      "claim": "The removed architecture section explicitly required scenarios to declare traffic=\"none\" or a traffic data file and seed, independently of the exercise's traffic setting. The replacement mentions only the case with traffic and omits the independent-choice rule. Neither omission has a recorded dropping reason in the handoff. Scenario.traffic remains mandatory and Scenario::load deliberately uses it instead of the exercise's choice.",
+      "why": "This loses an existing contract during a migration required to preserve every statement. Authors can omit traffic for a solo scenario and receive a parse error, or incorrectly expect the exercise's traffic setting to control the recorded drive.",
+      "how_to_verify": "Run the existing a_scenario_with_traffic_names_its_data_and_seed_and_one_without_a_world_is_refused test: its final case confirms that omitting traffic fails. Compare Scenario::load's assignment from scenario.traffic with the replacement paragraph and the removed architecture text; restore both the explicit 'none' requirement and the override rule.",
+      "confidence": "high"
+    }
+  ]
+}

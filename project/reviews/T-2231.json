@@ -1,0 +1,42 @@
+{
+  "task": "T-2231",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-10T01:09Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed all files and full scoped diffs omitted from the supplied bundle, plus acceptance criteria, documentation, input routing, persistence, replay isolation and module boundaries. The existing Rust texts-test executable passed all six tests. Inspected saved Godot results; did not rerun checks that write files. Found one layout defect.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Long remapped bindings overlap their action titles",
+          "where": "driving-simulator/game/menu.gd:234",
+          "claim": "Binding values are drawn in a right-aligned child over the button's title, without reserving space or wrapping either text. Valid combinations such as assigning “Look over right shoulder” to “Kp Multiply” and “Right stick press” exceed the available width and overlap. The layout tests check defaults and short function-key assignments, missing this case.",
+          "why": "Players can make valid changes that leave the action name and its current bindings difficult to read on the Controls page.",
+          "how_to_verify": "Starting from defaults, use the controls check's capture helpers to assign KEY_KP_MULTIPLY and JOY_BUTTON_RIGHT_STICK to look_right_shoulder, then call its existing _page_fits check. Expect separated, readable title and value; the current layout produces overlapping text and fails the gap assertion. KEY_MEDIAPREVIOUS produces an even wider overlap.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/controls.gd::_finding_f1_long_inputs_stay_clear_of_the_title (part C of the controls check). Red on the code as reviewed, exit 1: the title of \"Look over right shoulder\" ends 16 px past the start of \"Kp Multiply · Right stick press\". Green after the fix, exit 0, the least gap between any title and its value 16 px.",
+          "fix": "driving-simulator/game/menu.gd, _add_value: a row's value has the room its title leaves and no more. One too long for it takes more lines there, and the row grows with them. driving-simulator/game/controls.gd, input_text: the spaces inside an input's name do not break, so a line ends between two inputs. The step also gives every control the longest inputs there are, and one control all 35 function keys, as a hand edit of the file can. _page_fits now judges where the text is drawn, not the label's box. Each of the six parts of the fix, taken out alone, fails the check."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-10T01:15Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed all scoped files and full diffs, including omitted content, against acceptance criteria, documentation, input routing, persistence, replay invariance, performance, privacy and module boundaries. Round-one F1 is fixed, supported by the regression test, saved failing/passing results and screenshot. The existing Rust texts-test executable passed all six tests. Godot results were inspected rather than rerun to preserve read-only review.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

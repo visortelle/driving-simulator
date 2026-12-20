@@ -1,0 +1,71 @@
+{
+  "summary": "Reviewed all six changed documentation files against the base revision, implementation, test scenes and acceptance criteria. The architecture is now a links page, and all 19 scenes are listed. Registry checks returned no errors but flagged stale Open work; Markdown lint passed. Godot scenes and full Vale lint were not run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The check guide incorrectly promises isolated file writes",
+      "where": "docs/driving-simulator/sim-game/checks.md:38",
+      "claim": "The guide says file-writing checks use fresh run folders and reject reused ones, but smoke and instruments are classified as log-only checks. Both save and reload fixed paths under local/replays and neither reads --run-dir.",
+      "why": "Concurrent instances of either scene share a replay file and can overwrite or load each other's recording. Following the documented fresh-folder command does not isolate them.",
+      "how_to_verify": "Run two smoke instances with different --run-dir values. The documented behavior requires separate replay files; game/tests/smoke.gd instead passes local/replays/smoke.replay to both save and playback. instruments.gd does the same with instruments.replay.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Remaining work was carried over without closing tasks",
+      "where": "docs/driving-simulator/sim-game/checks.md:125",
+      "claim": "The page explicitly leaves the manual instrument-cluster drive without a task, although PROGRESS.md lists it as unfinished. Exported-game data packaging and the credits notice likewise moved from the architecture's open work into README's Limits without linked tasks. Acceptance item 4 requires remaining gaps to have tasks or be closed.",
+      "why": "The migration preserves these omissions as prose but leaves no tracked work to resolve them. Packaging and credits are also unfinished work, rather than deliberate design limits.",
+      "how_to_verify": "Compare PROGRESS.md:44 and the base architecture's 'What is left open' with the new Known gaps and linked tasks. Expect each unfinished item to have a closing task; these items have none.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The instrument check does not prove every listed lamp turns off",
+      "where": "docs/driving-simulator/sim-game/checks.md:67",
+      "claim": "The row claims main beam and wipers light and go dark again. instruments.gd checks main beam on and slow wipers on, then proceeds to replay, where it checks only the handbrake. It never asserts main beam or wipers off.",
+      "why": "The documented proof overstates coverage: either lamp could remain lit incorrectly while this check succeeds.",
+      "how_to_verify": "Use a mutation that keeps main-beam and wiper lamps lit after activation, then run instruments.tscn. The documented coverage implies failure, but the current assertions never reject those lamps remaining lit.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The exercise check does not validate displayed points",
+      "where": "docs/driving-simulator/sim-game/checks.md:63",
+      "claim": "The row says exercise.tscn proves the faults' displayed points. Its _check_the_list checks fault kinds, row count and each row's text prefix, but never checks the points.",
+      "why": "Incorrect or missing scores can pass a check documented as validating them.",
+      "how_to_verify": "Change only the displayed points in a test mutation, preserving each fault's text prefix, and run exercise.tscn. The documented guarantee implies failure; _check_the_list at exercise.gd:136 accepts such rows.",
+      "confidence": "high"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The new detail pages disable source-change tracking",
+      "where": "docs/driving-simulator/sim-game/drive.md:12",
+      "claim": "drive.md, menu.md and checks.md all declare code: [] despite describing specific implementation and test files. The documentation rules require those paths, and the tracker skips source-staleness checks when this list is empty.",
+      "why": "After extracting the detailed facts into these pages, subsequent source changes cannot flag those pages as stale.",
+      "how_to_verify": "Check the three frontmatters against project-tracker/packages/core/src/check.ts:327. A current page with an empty code list bypasses both docs.stale and docs.dirty detection; populated source paths enable them.",
+      "confidence": "high"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "The capability's generated Open work block is stale",
+      "where": "docs/driving-simulator/sim-game/README.md:248",
+      "claim": "The generated Open work block is behind the registry, so the acceptance requirement that track check report no finding on this page is not met.",
+      "why": "Readers see outdated task statuses and counts.",
+      "how_to_verify": "Run project-tracker/track check --no-git --json. It reports docs.openwork for this README: 'the Open work list is behind the registry (track build)'.",
+      "confidence": "high"
+    }
+  ]
+}

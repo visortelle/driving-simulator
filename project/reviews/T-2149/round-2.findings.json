@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the scoped code, tests and documentation, including input routing, pause/replay handling, catalogue costs and local file access. The existing text-test binary passed all three tests; saved Godot logs support the reported checks. Round-one focus documentation is corrected, but scrolling still misses vehicle details, and required screenshots remain absent. No files were changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "Required menu screenshots remain unverified",
+      "where": "driving-simulator/game/main.gd:838",
+      "claim": "Round-one F1 remains open: acceptance item 1 requires rendered pictures, but menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png are still absent. Deferral to T-2224 does not satisfy that criterion.",
+      "why": "Headless geometry checks do not establish that rendered controls, text and focus indicators are readable and unobscured.",
+      "how_to_verify": "Run the documented screenshot command at 1280×720 and inspect all four menu images. Expected: all exist and show usable screens. Currently none exists in driving-simulator/local/screenshots/.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Scrolling reveals vehicle titles but clips their statistics",
+      "where": "driving-simulator/game/menu.gd:89",
+      "claim": "Each vehicle's detail label is a sibling below its Button, while follow_focus and _show_focus reveal only the Button. When downward navigation scrolls a button to the viewport's bottom, its mass, wheelbase, power and driven-wheel text remains below the clipped area. The new _in_view assertion checks only the button rectangle.",
+      "why": "Keyboard and gamepad users cannot reliably read the selection information for the focused vehicle in a larger catalogue. The round-one scrolling fix therefore covers only part of each logical row.",
+      "how_to_verify": "Extend the existing twenty-vehicle test to require both the focused button and its detail label inside the clipping rectangle after every Down/D-pad move and when reopening on vehicle twenty. Expected: both visible. The current scrolling target excludes the label, so that assertion should fail once scrolling begins. This expanded check was not executed during this read-only review.",
+      "confidence": "high"
+    }
+  ]
+}

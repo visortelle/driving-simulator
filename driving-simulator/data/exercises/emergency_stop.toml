@@ -1,0 +1,30 @@
+# Exercise "emergency_stop": drive north along the lane, reach 40 km/h, and stop as quickly as you can when the
+# stop signal comes (one to three seconds after you reach the speed, drawn from the simulation's random source).
+# The limits: a reaction within 1.0 s (from the signal to the brake pedal) and a stopping distance within 20 m
+# (from the signal to standing still; at 40 km/h, 11 m of reaction and about 7 m of braking). Read by sim-core
+# (Exercise); the format is described in crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south;
+# heading 0 faces north.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of
+# this project's design (an invented place or exercise), not a claim about the world.
+
+key = "emergency_stop"
+speed_limit_kmh = 50.0
+start = { x_m = 100.0, z_m = 110.0, heading_deg = 0.0 }
+# No other drivers on the training ground.
+traffic = "none"
+
+# The lane's edges, 3.6 m apart.
+markings = [
+    { x0 = 98.05, z0 = -60.0, x1 = 98.2, z1 = 114.0 },
+    { x0 = 101.8, z0 = -60.0, x1 = 101.95, z1 = 114.0 },
+]
+
+[goal.emergency_stop]
+target_speed_kmh = 40.0
+signal_delay_min_s = 1.0
+signal_delay_max_s = 3.0
+max_reaction_s = 1.0
+max_stopping_distance_m = 20.0

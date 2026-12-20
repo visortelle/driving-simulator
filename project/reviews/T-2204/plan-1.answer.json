@@ -1,0 +1,291 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2204](http://127.0.0.1:4400/t/T-2204) against the specification, system model, module rules, implementation, tests and documentation. The module split, configuration placement and format-version strategy are sound. The clutch-crossing calculation, numerical validation and wheel-contact semantics need revision. Verification was source-based; no files changed and no tests ran.",
+  "verified": [
+    {
+      "claim": "The task remains needed, is size m, and follows the completed vehicle-description task.",
+      "where": "project/tasks/T-2204.md:6; project/tasks/T-2203.md:6; project/specs/SPEC-sim-vehicles.md:676",
+      "holds": true,
+      "note": "The first two criteria are checked; the drivetrain criterion remains open."
+    },
+    {
+      "claim": "Vehicle currently has no engine speed, clutch or manual gear state, and supports only automatic_v0.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:80; driving-simulator/crates/sim-core/src/vehicle/params.rs:192",
+      "holds": true,
+      "note": "Vehicle holds the chassis, controller, selector, steering and lamp/handbrake flags."
+    },
+    {
+      "claim": "The new input controls already exist but do not affect the current sedan.",
+      "where": "driving-simulator/crates/sim-core/src/input.rs:13; driving-simulator/crates/sim-core/src/input.rs:78; driving-simulator/crates/sim-core/src/input.rs:122; driving-simulator/crates/sim-core/tests/input.rs:52",
+      "holds": true,
+      "note": "Clutch, eight lever slots, reverse and gear presses exist. There is no clutch_fraction method; the existing regression varies these controls while driving the sedan."
+    },
+    {
+      "claim": "The tick applies input and updates the vehicle before stepping physics and judging faults.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:361",
+      "holds": true,
+      "note": "The stated reset, controls, vehicle input, self-cancel, vehicle update, traffic, physics and judgment order matches the code."
+    },
+    {
+      "claim": "The automatic selector uses 0.3 m/s motion limits and a brake threshold of 0.1.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:28; driving-simulator/crates/sim-core/src/vehicle/mod.rs:250",
+      "holds": true,
+      "note": "Its ordered press loop emits SelectorMoved or SelectorRefused exactly as described."
+    },
+    {
+      "claim": "The current traction expression cuts drive for any service-brake input and at the reverse-speed limit.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:276",
+      "holds": true,
+      "note": "The operands and evaluation order quoted by the plan match."
+    },
+    {
+      "claim": "Service braking, handbrake sharing, rolling resistance, park locking and steering can remain in vehicle.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:294",
+      "holds": true,
+      "note": "These calculations use vehicle/axle parameters; the wheel loop converts braking force to impulse using DT."
+    },
+    {
+      "claim": "Pinned Rapier ignores a wheel's brake when its engine_force is nonzero.",
+      "where": "driving-simulator/Cargo.toml:29; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:613",
+      "holds": true,
+      "note": "The driving branch applies engine_force × dt; only the other branch reads the braking impulse."
+    },
+    {
+      "claim": "Rapier refreshes wheel contacts inside update_vehicle, after apply_input has assigned forces; contact information is serialized and initially false.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:345; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:111; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:236; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:429",
+      "holds": true,
+      "note": "This establishes the one-tick age of the proposed sharing input, rather than proving it meets the specification."
+    },
+    {
+      "claim": "The sedan regression checks twelve situations against the old expressions, including reverse negative zero, without stepping physics.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/wheel_tests.rs:135; driving-simulator/crates/sim-core/src/vehicle/wheel_tests.rs:255",
+      "holds": true,
+      "note": "Returning f itself in the zero-drive row preserves the required negative zero. The four direct selector accesses identified by the plan are present."
+    },
+    {
+      "claim": "Vehicle parameters reject unknown keys, variants contain whole steering/drivetrain tables, and validation preserves key/value and variant-prefix diagnostics.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:19; driving-simulator/crates/sim-core/src/vehicle/params.rs:268; driving-simulator/crates/sim-core/src/vehicle/params.rs:342; driving-simulator/crates/sim-core/src/vehicle/params.rs:817",
+      "holds": true,
+      "note": "The existing drivetrain check and private refusal helpers match the plan's descriptions."
+    },
+    {
+      "claim": "chosen_variant is configuration-only, is rejected in vehicle-file input, and is preserved by cloning other configuration fields in with_variant.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:41; driving-simulator/crates/sim-core/src/vehicle/params.rs:283; driving-simulator/crates/sim-core/src/vehicle/params.rs:299",
+      "holds": true,
+      "note": "This supports the proposed configuration-only engine_at_start field inside VehicleParams; the spec does not require a top-level SimConfig field."
+    },
+    {
+      "claim": "There are three external accesses to drivetrain.max_power_kw and no external drivetrain struct literals.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:941; driving-simulator/crates/sim-server/tests/axles.rs:111; driving-simulator/crates/sim-server/tests/replay.rs:298",
+      "holds": true,
+      "note": "Repository searches support retaining these scalar fields for the existing automatic scheme."
+    },
+    {
+      "claim": "SimConfig has four fields and sixteen complete construction sites.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:71; driving-simulator/crates",
+      "holds": true,
+      "note": "The listed complete literals exist; additional literals use struct-update syntax. Their allocation to particular concurrent sessions is external coordination, not established by these files."
+    },
+    {
+      "claim": "Scenario loading resolves vehicle paths relative to the scenario, and each entry replaces the held input until the next entry.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:21; driving-simulator/crates/sim-server/src/scenario.rs:127; driving-simulator/crates/sim-server/src/scenario.rs:168",
+      "holds": true,
+      "note": "Unknown fields are refused; omitted held controls return to defaults; presses and reset apply only at the entry's tick."
+    },
+    {
+      "claim": "Moving-off/reversing judgment uses motion rather than the selector; parking completion requires P.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:403; driving-simulator/crates/sim-core/src/judge.rs:650",
+      "holds": true,
+      "note": "A manual represented only by N/D/R cannot complete the existing parking goal."
+    },
+    {
+      "claim": "The free exercise has a 50 km/h limit and no finish; observation uses a three-second window and a 0.3 m movement threshold.",
+      "where": "driving-simulator/data/exercises/free.toml:10; driving-simulator/data/rules/presets/default.toml:23; driving-simulator/data/scenarios/free-speeding.toml:15",
+      "holds": true,
+      "note": "The proposed mirror/shoulder preparation follows an existing scenario."
+    },
+    {
+      "claim": "Current format versions are snapshot 9, replay 6, checkpoint 3 and protocol 11.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:18; driving-simulator/crates/sim-core/src/replay.rs:30; driving-simulator/crates/sim-server/src/checkpoint.rs:14; driving-simulator/crates/sim-protocol/src/codec.rs:17",
+      "holds": true,
+      "note": "Replay key frames and checkpoint simulation state are opaque snapshot bytes. Only the snapshot layout necessarily changes in this plan."
+    },
+    {
+      "claim": "Old snapshots are rejected by format before build, and changed sim-core source changes the build identifier.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:104; driving-simulator/crates/sim-core/build.rs:37",
+      "holds": true,
+      "note": "The build hashes recursively collected Rust sources, manifests, lockfile, build script and compiler version. No saved-state migration is required."
+    },
+    {
+      "claim": "A physics-independent drivetrain directory is the specified boundary, and moving its parameter types below vehicle avoids a dependency cycle.",
+      "where": "project/specs/SPEC-sim-vehicles.md:799; docs/awsmdb/modules.md:189; docs/awsmdb/modules.md:198",
+      "holds": true,
+      "note": "The proposed ownership is compatible with the shared rules while VehicleParams retains whole-file parsing and axle-related validation."
+    },
+    {
+      "claim": "The simulator has no general layer table, and existing standalone compilation tests provide a usable boundary-enforcement pattern.",
+      "where": "docs/driving-simulator/modules.md:132; driving-simulator/crates/sim-core/tests/traffic_data_alone.rs:7; driving-simulator/crates/sim-core/tests/traffic_map_alone.rs:27; driving-simulator/crates/sim-core/tests/alone/mod.rs:26; driving-simulator/crates/sim-core/tests/traffic_modules.rs:13",
+      "holds": true,
+      "note": "The dependency hiding, compiler-input list and extern prohibition exist as described. Input's own tests require postcard."
+    },
+    {
+      "claim": "The current vehicle module contains 1,342 production lines: 485 in mod.rs and 857 in params.rs.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs; driving-simulator/crates/sim-core/src/vehicle/params.rs; tools/module-graph.py:293",
+      "holds": true,
+      "note": "The physical counts and test-only exclusion sites support these figures. The counter execution itself was unavailable; the proposed future size remains an estimate."
+    },
+    {
+      "claim": "The proposed units, torque interpolation, idle governor, manual engagement conditions and stopped-engine holding behavior come from the spec.",
+      "where": "project/specs/SPEC-sim-vehicles.md:314; project/specs/SPEC-sim-vehicles.md:333; project/specs/SPEC-sim-vehicles.md:343",
+      "holds": true,
+      "note": "The two acceptance arithmetic examples and the running/off configuration default are also present. The within-tick crossing algorithm is the plan's addition."
+    },
+    {
+      "claim": "Finite positive parameter checks ensure every produced engine state remains valid.",
+      "where": "project/reviews/T-2204/plan-1.md:255; project/reviews/T-2204/plan-1.md:270; project/reviews/T-2204/plan-1.md:365; project/specs/SPEC-sim-vehicles.md:792",
+      "holds": false,
+      "note": "An accepted finite inertia of 1e-40 with 120 N·m produces an overflowing f32 division in the proposed free-engine update. A live run can therefore create a snapshot its own restore check rejects."
+    },
+    {
+      "claim": "The met-and-over-capacity clutch branch implements the specified engine integration.",
+      "where": "project/reviews/T-2204/plan-1.md:368; project/specs/SPEC-sim-vehicles.md:318",
+      "holds": false,
+      "note": "After reaching the gearbox speed, it integrates another full Δt instead of the remaining time. It also chooses the post-crossing force direction for the whole tick."
+    },
+    {
+      "claim": "The six proposed wheel-force rows preserve the specification and the sedan's expressions.",
+      "where": "project/specs/SPEC-sim-vehicles.md:254; project/specs/SPEC-sim-vehicles.md:273; driving-simulator/crates/sim-core/src/vehicle/mod.rs:321",
+      "holds": true,
+      "note": "The signed-zero refinement is necessary for the explicit bit-preservation requirement."
+    },
+    {
+      "claim": "Using the previous ray cast implements sharing among wheels on the ground this tick.",
+      "where": "project/reviews/T-2204/plan-1.md:436; project/specs/SPEC-sim-vehicles.md:237; driving-simulator/crates/sim-core/src/lib.rs:369",
+      "holds": false,
+      "note": "The plan explicitly substitutes previous-tick contacts. Contact transitions can allocate force to an airborne wheel while withholding it from a newly grounded wheel."
+    },
+    {
+      "claim": "Applying the force table changes automatic_v0 behavior when a driven axle also has a handbrake.",
+      "where": "driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:62; driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:72; driving-simulator/crates/sim-core/src/vehicle/wheel_tests.rs:449; driving-simulator/game/tests/wheels.gd:86",
+      "holds": true,
+      "note": "The existing examples test acceleration and braking separately. The sedan's driven front axle has no handbrake."
+    },
+    {
+      "claim": "VehicleView is constructed in one place, and the server explicitly converts its fields and events to protocol types.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:392; driving-simulator/crates/sim-server/src/convert.rs:137; driving-simulator/crates/sim-server/src/convert.rs:350; driving-simulator/crates/godot-bridge/src/lib.rs:264",
+      "holds": true,
+      "note": "Adding an internal drivetrain view need not change the wire. The event matches are exhaustive."
+    },
+    {
+      "claim": "The scenario test automatically discovers all top-level scenario TOML files.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:19; driving-simulator/crates/sim-server/tests/scenarios.rs:53",
+      "holds": true,
+      "note": "The four proposed scenarios would run without changing this discovery code."
+    },
+    {
+      "claim": "There are currently 34 scenarios, ten clean; four additional clean scenarios would produce 38 total and fourteen clean.",
+      "where": "driving-simulator/data/scenarios; docs/driving-simulator/sim-rules/README.md:96; docs/driving-simulator/sim-core/README.md:214",
+      "holds": true,
+      "note": "The stated documentation counts and the nineteen scripted drives match the current tree."
+    },
+    {
+      "claim": "The provenance test excludes scenarios and test fixtures, and the sedan's wheel radius is 0.32 m.",
+      "where": "driving-simulator/crates/sim-core/tests/data_provenance.rs:10; driving-simulator/data/vehicles/sedan.toml:46; driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:8",
+      "holds": true,
+      "note": "The fixture-header precedent exists. The proposed fifth ratio and final drive give approximately 1,280 rpm at 45 km/h, as calculated rather than measured."
+    },
+    {
+      "claim": "The existing axle measurement uses 21 measured runs of 3,000 ticks and reports snapshot sizes.",
+      "where": "driving-simulator/crates/sim-core/tests/axles.rs:170; docs/driving-simulator/sim-vehicles/description.md:139",
+      "holds": true,
+      "note": "The page records 2,426 bytes for two axles and names the release command, machine and date."
+    },
+    {
+      "claim": "The baseline tools preserve path/fault comparisons while allowing the final state hash to change.",
+      "where": "project/reviews/T-2151/baseline/baseline.py:42; project/reviews/T-2151/baseline/added-T-2202/added.py:34",
+      "holds": true,
+      "note": "The original table contains 27 drives; the supplementary table adds four. New drives are reported as absent from both tables."
+    },
+    {
+      "claim": "The predecessor used bracketed captures and recorded seven pre-existing comparison differences.",
+      "where": "project/reviews/T-2203/plan-4.md:819; project/work/T-2203.md:569",
+      "holds": true,
+      "note": "This is supported by its recorded evidence. It does not substitute for the proposed fresh before/after captures."
+    },
+    {
+      "claim": "sim-headless --check alone does not prove baseline equivalence.",
+      "where": "driving-simulator/crates/sim-server/src/bin/sim-headless.rs:87",
+      "holds": true,
+      "note": "It checks fault kinds and whether the exercise finished, rather than fault timing, positions or the path."
+    },
+    {
+      "claim": "The normal vehicle picker currently lists only the sedan, and its displayed power comes directly from max_power_kw.",
+      "where": "driving-simulator/data/vehicles; driving-simulator/crates/godot-bridge/src/lib.rs:920",
+      "holds": true,
+      "note": "Keeping the manual fixture outside this folder avoids a new selectable vehicle; a future manual would otherwise display zero power under the proposed schema."
+    },
+    {
+      "claim": "The bridge lacks held clutch/lever arguments but already accepts named gear presses.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:127; driving-simulator/crates/godot-bridge/src/lib.rs:151",
+      "holds": true,
+      "note": "The identified game-input integration gap is real."
+    },
+    {
+      "claim": "No game script names a clutch, gear or lever.",
+      "where": "driving-simulator/game/instruments.gd:6; driving-simulator/game",
+      "holds": false,
+      "note": "The literal statement is too broad: an instruments comment mentions gears. The substantive claim—no implemented clutch/manual-gear input wiring—holds."
+    },
+    {
+      "claim": "Completed menu/settings tasks do not supply the missing manual controls, while the controls task and vehicles page expect them.",
+      "where": "project/tasks/T-2149.md:6; project/tasks/T-2150.md:6; project/tasks/T-2231.md:59; docs/driving-simulator/sim-vehicles/README.md:242; project/specs/SPEC-sim-vehicles.md:704",
+      "holds": true,
+      "note": "The later criteria explicitly cover starting and instruments, but do not clearly assign the complete keyboard clutch/gear integration."
+    },
+    {
+      "claim": "The documentation identified for correction currently describes an automatic-only drivetrain and unread new controls.",
+      "where": "docs/driving-simulator/sim-vehicles/README.md:68; docs/driving-simulator/sim-vehicles/README.md:99; docs/driving-simulator/sim-vehicles/description.md:45; docs/driving-simulator/sim-core/messages.md:52; driving-simulator/README.md:102",
+      "holds": true,
+      "note": "The planned corrections are necessary. The older architecture paragraph specifically describes the automatic sedan."
+    },
+    {
+      "claim": "The generated module table omits vehicle/params.rs and is maintained through module-sizes.yaml.",
+      "where": "docs/driving-simulator/modules.md:39; project/module-sizes.yaml:172",
+      "holds": true,
+      "note": "The table is a dated snapshot and the source file has no vehicle/params.rs row. Its update needs an assigned owner."
+    },
+    {
+      "claim": "Starting the game through run.sh regenerates the district pack.",
+      "where": "driving-simulator/run.sh:22",
+      "holds": true,
+      "note": "Keeping these runs outside the baseline capture bracket is justified."
+    },
+    {
+      "claim": "The design is local, adds no personal-data processing, and explicitly leaves slopes and engine inertia in vehicle mass out of scope.",
+      "where": "project/specs/SPEC-sim-vehicles.md:291; project/specs/SPEC-sim-vehicles.md:330; project/specs/SPEC-sim-vehicles.md:784",
+      "holds": true,
+      "note": "These limits match the spec; local edited files and snapshots still require numerically safe validation."
+    }
+  ],
+  "disagreements": [
+    "High severity, high confidence — Sections 3.2–3.3 do not establish numerical safety. Positive finite inertia, torques and ratios can still overflow the proposed f32 operations: inertia_kgm2 = 1e-40 and a free-engine torque of 120 N·m pass the listed checks, but T / J becomes infinity. The stall comparison does not remove positive infinity, so a validly created run produces state its own restore check rejects. This contradicts the spec's finite-state requirement (project/specs/SPEC-sim-vehicles.md:792). Require documented numerical bounds or checked arithmetic that keeps engine speed, derived ratios and wheel forces finite for every accepted parameter combination, including restored configurations.",
+    "High severity, high confidence — Section 3.4's met-and-|T|>C branch advances beyond the tick and can reverse the transmitted force prematurely. With ω=100, ω_g=100.5 rad/s, T=20 N·m, C=10 N·m, J=1 kg·m² and Δt=1/60 s, the initially slower engine reaches ω_g exactly at tick end. The plan then advances another 10/60 rad/s and returns drive force, although the clutch transferred torque toward the engine throughout that tick. This does not implement the slipping equation or torque direction in project/specs/SPEC-sim-vehicles.md:318–329. Account for the time already consumed before meeting and derive the engine update and wheel impulse from the same torque history; add independent crossing-boundary tests.",
+    "Medium severity, high confidence — Section 3.5 replaces 'on the ground this tick' with the previous ray cast without amending the contract. The specification explicitly requires current-tick contacts (project/specs/SPEC-sim-vehicles.md:237), while Vehicle::update refreshes them after force assignment (driving-simulator/crates/sim-core/src/vehicle/mod.rs:345). If one driven wheel leaves the ground as another lands, the proposed allocation can put all force on the airborne wheel. Use contacts for the current tick, or obtain and record an explicit specification amendment accepting delayed allocation and its limits before building this version."
+  ],
+  "missing": [
+    "Add tests for accepted parameter combinations producing finite state and forces, and prove that snapshots from those runs restore successfully. Cover derived arithmetic, not only individual NaN/negative inputs.",
+    "Add seeded tests around clutch meeting at the beginning, middle and end of a tick, with both torque signs and both sides initially faster. Expected results must come from an independent torque/time calculation.",
+    "Add real-physics contact-transition tests, including first update, reset and snapshot continuation. Made-up contact flags only test distribution arithmetic.",
+    "Correct the held-engine assertions in steps 5–6: compare against the speed entering the drivetrain step and only while held. The post-step VehicleView speed has already changed through physics, and moving off initially involves slip.",
+    "Specify and test the exact stall-transition tick. The plan marks the engine stopped after selecting Push but does not say whether that previously selected drive is replaced by holding force.",
+    "Add a regression for the deliberately changed automatic_v0 case: accelerator plus handbrake on a driven axle. Also exercise a manual drive through replay seek/take-over, beyond snapshot continuation alone.",
+    "Assign coordinator ownership for the controls/events/parking follow-ups and the excluded documentation/count updates before handoff. The required lane brief and scratch-only coordination records are not independently verifiable from the supplied repository references."
+  ],
+  "risks": [
+    "Concurrent edits can invalidate line references, format numbers, measurements and baseline attribution. Keep the proposed capture brackets and repeat final verification after review fixes.",
+    "The standalone compilation check enforces the tested configuration, not release-only or target-specific code. Review those branches and the forbidden clock/random/math dependencies explicitly.",
+    "The manual fixture must remain outside the normal catalogue until controls, displayed power, instruments and parking completion have assigned implementations.",
+    "Preserve the sedan's operand order and signed zero exactly; algebraically equivalent rewrites can fail the required bit-level and recorded-drive baselines."
+  ]
+}

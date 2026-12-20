@@ -1,0 +1,106 @@
+{
+  "task": "T-2181",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-09T23:20Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all scoped changes against the acceptance criterion, system rules, module rules, and both documentation pages, including replay trimming, restore/take-over, fault selection, and transport limits. Ran existing binaries: 13 replay tests, two recording integration tests, the release measurement, and the frame-size test passed. Measured byte counts matched the documentation; hour-long replay loads took 0.41 s without traffic and 2.62 s with traffic. No files changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "The recording cap is not enforced when its newest snapshot exceeds it",
+          "where": "driving-simulator/crates/sim-core/src/replay.rs:425",
+          "claim": "Trimming stops with one key frame remaining even when that frame alone exceeds the bound. Snapshot size has no corresponding limit: accepted configuration strings and accumulated simulation state can exceed 32 MiB. Thus the documented unconditional cap and guarantee that an exported recording fits one transport frame do not hold.",
+          "why": "Large worlds or growing simulation state can leave the recording above its advertised memory limit indefinitely. Removing older intervals cannot resolve this case.",
+          "how_to_verify": "Create a valid free-driving configuration with vehicle.name containing RECORDING_BYTES + 1 characters, construct Host::new, and retrieve its recording before and after 300 ticks. Assert that the drive advances and the recording stays within RECORDING_BYTES. The size assertion fails because the retained snapshot already exceeds the cap. The existing one-byte-bound unit test also explicitly confirms this behavior at smaller scale.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Faults still retained near the recording start cannot be selected for replay",
+          "where": "driving-simulator/game/main.gd:530",
+          "claim": "Fault selection subtracts 180 ticks and clamps only to the attempt's start. After the new trimming advances the recording start, a fault within its first 180 retained ticks requests a discarded tick, even though the fault itself remains replayable. The live state does not expose the recording start for the client to clamp against.",
+          "why": "A learner receives an out-of-range refusal for a fault whose recording is still available. This affects retained faults as well as the intentionally discarded older faults described in the handoff.",
+          "how_to_verify": "Exercise fault selection against a real bounded host with an attempt starting at 0, retained recording starting at 1500, and a fault at 1560. Selecting that row should play from 1500 and reach the fault. The current handler requests tick 1380 and receives Declined, while a direct PlayFrom at 1500 succeeds.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "The test-only host constructor expands the shipping public API",
+          "where": "driving-simulator/crates/sim-server/src/host.rs:69",
+          "claim": "Host::recording_within is explicitly introduced for tests but is public in ordinary production builds. Shared module rule 9 requires test-only helpers behind a test-support feature; no applicable exception covers this constructor.",
+          "why": "Production consumers acquire an unnecessary configurable retention API, including the ability to disable the default bound, which must then be maintained as part of the module's public contract.",
+          "how_to_verify": "Compile a consumer with the normal sim-server dependency and call Host::recording_within(sim, Mode::Lockstep, usize::MAX). It currently compiles without test support; the test-only entry point should be unavailable in that build.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "The reviewer's scenario, run on the code before the fixes: a free drive whose vehicle name takes RECORDING_BYTES + 1 bytes, Host::new, the recording read before and after 300 ticks. It failed: 'the recording holds 33556858 bytes at the start and 33556955 after 300 ticks, over the bound of 33554432' (.git/claude-handover-2026-12-06/sim-extra/T-2181/port/r1/f1-probe.rs and f1-probe-red.txt, not tracked). In the suite now: driving-simulator/crates/sim-server/src/host_tests.rs::a_state_larger_than_the_bound_is_recorded_as_its_newest_key_frame_alone, which pins what is held in that case, beside sim-core's a_bound_smaller_than_one_key_frame_keeps_the_newest_key_frame_and_its_inputs.",
+          "fix": "The promise, not the behaviour. A recorder keeps its newest key frame and the inputs after it whatever they take: with only that left nothing older can be forgotten, and forgetting it too would leave nothing to watch again or take over. So a state larger than the bound is recorded as that alone and the recording then holds more than the bound, by design. The reviewer's assertion (within RECORDING_BYTES in that case too) is not what the recorder is meant to keep, and it stays false; the probe is not in the suite. What was wrong is that the pages and comments promised the bound without this case. They now say it: rule 19, Limits and How it works of docs/driving-simulator/sim-core/README.md; a paragraph of docs/driving-simulator/sim-core/recording.md (what is held then and why, that nothing bounds a state, that the shipped worlds' key frames take 3 to 25 kB of the 32 MiB, and that the file of such a recording has no promise to fit one frame: past 64 MiB the server cannot send it and closes the connection); the comments of RECORDING_BYTES (host.rs), of the module, Recorder::within and forget_past_the_bound (replay.rs), and of the frame test, renamed the_file_of_a_recording_within_the_bound_fits_one_frame_whatever_its_inputs (tcp.rs). The new host test asserts the case: the drive goes on like the same drive under the default bound, the recording is its newest key frame and the inputs after it, it loads, it plays from its start, and a moment before is refused."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "task": "T-2251",
+          "test": "Read in driving-simulator/game/main.gd:530: a row plays from maxi(fault_tick - REPLAY_LEAD_TICKS, attempt_started_at()), and the live state carries a recording's range only while a replay plays (ReplayProgress, driving-simulator/crates/sim-server/src/convert.rs:183). The server's half is asserted in driving-simulator/crates/sim-server/src/host_tests.rs: a tick before the recording's start is refused with 'tick N is outside the recording (A to B)' (a_drive_past_its_bound_keeps_driving_and_keeps_its_newest_part), and the start itself plays (a_state_larger_than_the_bound_is_recorded_as_its_newest_key_frame_alone). No game check can show the case today: the game cannot make a host with a small bound, and under the shipped one it needs a drive of over 90 minutes.",
+          "note": "Must-fix, deferred because the fix belongs to other work. It needs the recording's first tick in the live state (a message change; the protocol's version moves) and a change of the game's list code. T-2181 changes no message and no game file, and the game's list and menu code is held by T-2231 until that task is approved. T-2251 carries it, with the reviewer's case as an acceptance item. Until then the gap is a Known gap on the simulation's page and a paragraph on the recording's page."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "Before the fixes: driving-simulator/crates/sim-server/tests/recording.rs, an integration test and so a consumer of the normal build with no feature, called Host::recording_within(sim(), Mode::Lockstep, bound), compiled and passed (the suite of 2026-12-09T22:36Z, .git/claude-handover-2026-12-06/sim-extra/T-2181/port/suites-full.txt, not tracked). After: the same call from a test under tests/ does not compile, error[E0624]: associated function `recording_within` is private (.git/claude-handover-2026-12-06/sim-extra/T-2181/port/r1/f3-probe.rs and f3-probe-after.txt, a probe in the scratch copy, not in the suite).",
+          "fix": "Host::recording_within is private (driving-simulator/crates/sim-server/src/host.rs): Host::new and the module's own tests use it. The two tests of the bound moved from tests/recording.rs into driving-simulator/crates/sim-server/src/host_tests.rs, a test module of host.rs; tests/recording.rs keeps the measurement, which uses only the public API. Nothing test-only is public any more, so no test-support feature is needed."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-09T23:26Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the scoped code, tests, documentation, retention costs, authorization boundaries and module rules. Round-one F1's documented exception and F3's private constructor are addressed. Existing binaries passed 17 focused tests and the release measurement; the latter uses the earlier build ID. No new defects found; round-one F2 remains unresolved despite its follow-up task. No files changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Retained faults near the recording start still cannot be selected",
+          "where": "driving-simulator/game/main.gd:530",
+          "claim": "Round-one F2 remains present: fault selection subtracts 180 ticks and clamps only to the attempt's start, so it can request discarded history even when the fault remains recorded. The live state still omits the recording's start. Deferral to T-2251 documents this defect but does not fix it.",
+          "why": "A learner receives a refusal instead of replaying an available fault after retention trimming.",
+          "how_to_verify": "Use a bounded host with an attempt starting at 0, recording starting at 1500, and a fault at 1560. Selecting the fault should play from 1500 and reach 1560. The current handler requests 1380 and receives Declined; PlayFrom at 1500 succeeds.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2251",
+          "test": "Read, as in round 1 (its F2), and unchanged since: driving-simulator/game/main.gd:530 plays a row from maxi(fault_tick - REPLAY_LEAD_TICKS, attempt_started_at()), and the live state carries a recording's range only while a replay plays (ReplayProgress, driving-simulator/crates/sim-server/src/convert.rs:183). The server's half is asserted in driving-simulator/crates/sim-server/src/host_tests.rs: a tick before the recording's start is refused with 'tick N is outside the recording (A to B)', and the start itself plays. No game check can show the case today: the game cannot make a host with a small bound, and under the shipped one it needs a drive of over 90 minutes.",
+          "note": "The same finding as round 1's F2. Nothing changed in the game's code, which this task does not touch, so the finding stands and this review stays open on it. The fix needs the recording's first tick in the live state (a message change; the protocol's version moves) and a change of the game's list code, which T-2231 holds until it is approved; T-2251 carries it, with the reviewer's case as an acceptance item. No third round was run: it would read the same code. Whether T-2181 is approved with this gap written down (a Known gap on the simulation's page) and T-2251 to follow, or held until T-2251 is built, is the approver's choice and is asked in the handoff."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-10T04:28Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all 18 scoped files, changed documentation, retention costs, authorization boundaries and module rules. Earlier findings are addressed: retained fault rows now play correctly, oversized snapshots have a documented exception, and the test constructor remains private. Existing binaries passed 38 focused Rust tests and the release measurement; documented byte counts and retention durations matched. Inspected the Godot regression and its passing logs, with source hashes verified; did not rerun Godot or rebuild. No files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

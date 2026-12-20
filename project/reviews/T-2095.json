@@ -1,0 +1,134 @@
+{
+  "task": "T-2095",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T17:49Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the four new pages and architecture removal against the task, handoff, implementation, data, and tests, including performance and access boundaries. Three existing test binaries passed, reproducing the message measurements and exercising replay and crawling-player behavior. No files changed; no rebuild or full documentation lint was run.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The documented test coverage is out of date",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:49",
+          "claim": "The default long run now uses 16/6/6 minutes, not 16/10/10; the ignored hours test uses five seeds, not three. The arrivals and player-interaction rows likewise describe the ignored full versions rather than the named default tests. README.md:245 also says crawling across lane lines or junctions is not tested, although no_driver_drives_into_the_players_car_crawling now covers those cases.",
+          "why": "Readers get an incorrect account of what routine verification covers and which coverage remains missing.",
+          "how_to_verify": "Compare the named tests and their ignored *_in_full variants in traffic_tests.rs. Run no_driver_drives_into_the_players_car_crawling: the existing binary passed nine cases, including lane-straddling and junction traversal, contradicting the documented gap.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The boundary contract incorrectly makes physics read-only",
+          "where": "docs/driving-simulator/sim-traffic/README.md:226",
+          "claim": "The list introduced by 'It reads, and never changes' includes the physics world. Traffic::new inserts parked colliders, and Traffic::step inserts vehicle bodies, updates their kinematic positions, and removes departed bodies and colliders.",
+          "why": "This misstates an important integration responsibility: replacing the traffic implementation requires managing its physics objects, beyond returning views and contacts.",
+          "how_to_verify": "Create traffic with occupied parking bays and compare physics collider counts before and after Traffic::new. Then advance through a vehicle's arrival and departure and inspect body counts and poses. They change, contrary to the documented read-only contract.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2104",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs as it stands: long_run's default seeds (line 495, the two shorter seeds six minutes), the _in_full variants (508, 593, 799, 1189, 1504), traffic_keeps_its_rules_for_hours (517) and no_driver_drives_into_the_players_car_crawling (790), against checks.md's The long runs (three seeds, 16 and 10 minutes) and the README's long-runs gap line.",
+          "note": "T-2104's builder, still at work, shortened the tests and added the crawling test; its handoff brings checks.md and the README's gap line (tagged T-2104) to what the tests finally are."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic.rs:880 (Traffic::new inserts a collider for each parked car), :1007 (an arrival's body inserted by insert_box), :1035 (set_next_kinematic_position every step), :985 (remove_body_with_colliders when a vehicle leaves); contacts read with contact_pairs_with (:1045-1056).",
+          "fix": "Boundaries: the physics world leaves the list of what the traffic reads and never changes. A paragraph says it keeps its own boxes there (a fixed collider per parked car, a kinematic body per driving vehicle, put in on arrival, moved every step, taken out on leaving), that the physics never moves them, and that another implementation keeps its boxes the same way."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T18:26Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the four new pages and architecture removal against the implementation, data, tests and handoff, including performance and access boundaries. Both round-1 corrections hold. Nine tests passed using existing binaries, message measurements matched, and registry and Markdown checks passed; no rebuild or full Vale lint was run.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The clear-junction check treats the player differently than documented",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:46",
+          "claim": "The page says the player counts only in the listed places, like other vehicles. However, Checks::after in traffic_tests.rs marks the junction busy whenever any sampled point of the player's footprint lies anywhere inside that junction, including on a nonconflicting path. Other vehicles on nonconflicting paths do not suppress the timeout.",
+          "why": "The page overstates the check's coverage: a driver can wait indefinitely with the player on a nonconflicting path without triggering the documented clear-junction failure.",
+          "how_to_verify": "Extend the existing clear-junction test's nonconflicting-path case with a player footprint wholly on that path. Hold the waiting driver for over 10 simulated seconds and call Checks::after each tick. The documented definition predicts a timeout; the player_busy junction_at branch suppresses it. The existing test passes because its player cases do not cover this placement.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "Read Checks::after in driving-simulator/crates/sim-core/src/traffic_tests.rs (lines 381 to 416): player_busy is true when any sample of the player's footprint lies anywhere on the junction (junction_at), in the first 10 m after the path, or on a lane that leads within 60 m to the start of a conflicting path, while another road user counts only on the path or a conflicting one, in the first 10 m after it, or with its own next path a conflicting one within 60 m.",
+          "fix": "sim-traffic/checks.md now says the player's car counts in more places, since the check does not know which way it will go: anywhere on the junction, in the first 10 m after the path, and on any lane from which a conflicting path starts within 60 m; a driver that waits while the car is on the junction is not caught, even on a path that does not conflict."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T19:17Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all four pages, the architecture removal and migration ledger against current code, data and tests, including performance and access boundaries. Earlier fixes hold. Five tests passed using existing binaries; registry checking passed with warnings. No files changed; no rebuild or full documentation lint was run.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The crawling-test description contradicts its current coverage",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:96",
+          "claim": "The page says the centre-line case meets no oncoming vehicle within 30 m and junction cases do not identify crossing traffic. The current test explicitly classifies Oncoming and Crossing vehicles and requires encounters and queue clearance for those roles.",
+          "why": "Readers assessing coverage are told that checks already implemented and passing remain absent.",
+          "how_to_verify": "Run traffic::tests::no_driver_drives_into_the_players_car_crawling with --exact --nocapture. It passed: case 4 reported one Oncoming encounter, and cases 6–8 reported 3, 2 and 2 Crossing encounters. These results contradict the documented limitations.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "Message-size figures no longer match the cited measurement",
+          "where": "docs/driving-simulator/sim-traffic/messages.md:79",
+          "claim": "The busiest-state size and all three table entries are three bytes below what the cited test currently reports.",
+          "why": "The documented measurement cannot be reproduced with the current protocol.",
+          "how_to_verify": "Run the_size_of_a_state_message_with_0_50_and_200_vehicles_near with --exact --nocapture. Observed: 2,011 bytes for the busiest state and 248, 1,738 and 6,205 bytes for 0, 50 and 200 vehicles. The page states 2,008 and 245, 1,735 and 6,202 respectively. Update the corresponding per-second figures too.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "test": "Read crates/sim-core/src/traffic_tests.rs at 19:17Z: no_driver_drives_into_the_players_car_crawling (line 815) now classifies the road users met by role (enum Role at 859 with Oncoming and Crossing; the classification at 1053-1079), and the reviewer's run reported one oncoming encounter in case 4 and crossing encounters in cases 6 to 8, so the row's last sentence on checks.md no longer holds.",
+          "note": "The sentence went stale with work in progress, not with this task's lines: the builder of T-2104 is adding these checks now (T-2104's round 1, F2). The row is rewritten with T-2104's documentation when that change lands, and this task then gets a confirming round that sees it.",
+          "task": "T-2104"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "cargo test -p sim-server --test traffic_messages -- --exact the_size_of_a_state_message_with_0_50_and_200_vehicles_near --nocapture at 19:16Z (exit 0): the busiest state 2,011 bytes with 3 faults in its attempt; 248, 1,738 and 6,205 bytes with 0, 50 and 200 near; 14,880, 104,280 and 372,300 bytes a second. Each is 3 bytes more than the page said: protocol version 9 (T-2098) gives every fault a byte for its absent speeds, and the state carries 3.",
+          "fix": "messages.md's section The size of a message gives those figures, and says the busiest state carries 3 faults in its attempt."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-07T19:32Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all four pages, the full scoped diffs and migration ledger against current implementation, data and tests, including performance and access boundaries. Earlier fixes hold. Five tests passed using existing binaries; message measurements matched. Registry checking passed with warnings and no findings on these pages. No files changed; no rebuild or full documentation lint was run.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

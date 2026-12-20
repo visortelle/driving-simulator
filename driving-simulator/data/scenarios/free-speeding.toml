@@ -1,0 +1,32 @@
+# Recorded drive with a fault: "free" driving. With the brake held: D, a look in the centre mirror, then over the
+# left shoulder; full accelerator north for 12 s, past the ground's limit of 50 km/h for several seconds (speeding,
+# once, at the tick the 2 s tolerance runs out); then the brake. Free driving has no finish.
+# Run: sim-headless data/scenarios/free-speeding.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1200
+expect_faults = ["speeding"]
+expect_finished = false
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 1.0
+
+[[input]]
+tick = 800
+brake = 0.5

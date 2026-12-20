@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# The `track` launcher of this repository. The tracker itself is not here: it lives in the AwsmDB checkout
+# beside this one. This script runs that tool with this repository as its root, so every command the pages
+# and the work logs spell as `project-tracker/track …` works here as written, from any folder.
+#   AWSMDB_CHECKOUT  the AwsmDB checkout's folder; by default `awsmdb` beside this repository.
+set -u
+# An exported CDPATH makes `cd` print the folder it went to, and that line would end up in the paths below.
+unset CDPATH
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/.." && pwd)"
+if [ -z "$root" ] || [ ! -d "$root/project" ]; then
+  echo "the root of this repository was not found from $0" >&2
+  exit 1
+fi
+checkout="${AWSMDB_CHECKOUT:-$(cd "$root/.." && pwd)/awsmdb}"
+tool="$checkout/project-tracker/track"
+if [ "$tool" -ef "$0" ]; then
+  echo "the tracker's path leads back to this launcher: $tool" >&2
+  echo "AWSMDB_CHECKOUT must name the AwsmDB checkout, which holds the tracker, not this repository." >&2
+  exit 1
+fi
+if [ ! -x "$tool" ]; then
+  echo "the tracker is not at $tool" >&2
+  echo "It lives in the AwsmDB checkout beside this repository. Point AWSMDB_CHECKOUT at that checkout," >&2
+  echo "or put it beside this one as the folder 'awsmdb'." >&2
+  exit 1
+fi
+exec env TRACK_ROOT="$root" "$tool" "$@"

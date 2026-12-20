@@ -1,0 +1,3 @@
+# Preview gates — release readiness by observable outcome (validated by `track check`, shown by `track gates` and the Roadmap).
+# A gate passes when every task is done and a proof is named; splitting tasks cannot move it. Reuse existing tasks; do not create a second backlog here.
+gates: []

@@ -1,0 +1,152 @@
+{
+  "task": "T-2149",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T21:54Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped code, tests and documentation, including input routing, pause/replay handling, vehicle parsing, catalogue growth and module dependencies. The existing text-test binary passed all three tests; saved Godot logs support the reported functional checks. No files were changed. The required rendered menu screenshots remain unverified.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required menu screenshot evidence is missing",
+          "where": "driving-simulator/game/main.gd:838",
+          "claim": "Acceptance item 1 requires pictures of the menu flow, but the screenshot run was skipped and none of the four menu images exists in the available evidence. The headless check measures panel dimensions without checking rendered text, clipping or overlap.",
+          "why": "The stated visual acceptance criterion remains unverified despite passing functional checks.",
+          "how_to_verify": "Run the documented screenshot command at 1280×720 and inspect menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png. All four must exist and show readable, unobscured controls and focus indicators. Currently these images are absent.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Larger catalogues put choices outside the window",
+          "where": "driving-simulator/game/menu.gd:46",
+          "claim": "Every row is placed in an unconstrained VBoxContainer without scrolling or pagination. Adding valid vehicle files grows the centred panel beyond the viewport, leaving choices and Back off-screen. Neither discovery nor data validation limits the catalogue to a size this layout can display.",
+          "why": "The promised addition of vehicles through data alone stops producing a usable picker as the catalogue grows. Keyboard or gamepad focus can move to choices the player cannot see.",
+          "how_to_verify": "Extend the isolated vehicle fixture to 20 valid files, open the picker at 1280×720, and navigate to every row and Back. Assert that the focused row stays visible. The current layout grows beyond 720 pixels and provides no scrolling to reveal the off-screen rows; this expanded case was not executed in this read-only review.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "Focus restoration does not apply to every screen",
+          "where": "docs/driving-simulator/sim-game/README.md:80",
+          "claim": "The page says each screen restores its last chosen row, but _open_pause always focuses Resume and _last_focus excludes the pause screen.",
+          "why": "The documented keyboard/gamepad return state differs from the implementation.",
+          "how_to_verify": "Choose Restart from the pause menu, then open it again. The documented rule implies Restart should hold focus; the implementation focuses Resume. Qualify the documentation to describe this exception.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2224",
+          "test": "read in driving-simulator/local/screenshots/, the folder the screenshot run writes: 28 pictures and none of menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png; game/main.gd _take_screenshots saves the four, but that run opens a window, which the build may not do on the owner's machine. The headless half is covered by driving-simulator/game/tests/menu.gd: every screen's panel centred inside the 1280 by 720 window (part H), and since F2 the focused row inside the window and inside the rows' area on all 21 rows of the twenty-vehicle step (part F).",
+          "note": "high, test evidence: the pictures need the window run the planning session makes; T-2224 (under T-2148) takes and looks at them, and acceptance item 1 of T-2149 stays unticked until then."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/menu.gd part F, the step on twenty vehicle files: _in_view on the first row, after each Down to Back and when the step opens again on the twentieth vehicle, then _see (the panel inside the window). On the old menu it failed at once: F: twenty files, the first row, at y -688 above the window's top at -328 (run menu.5LuZkZ). With the fix it passed 7 of 7 runs, 6 of them three at a time; the vehicle panel is 586 px high.",
+          "fix": "game/menu.gd: the rows sit in a ScrollContainer as tall as they are up to ROWS_HEIGHT (440 px) that scrolls beyond, follow_focus on, each screen opening at its top; _show_focus brings a row focused as its screen opens into view two process frames later, once Godot has placed the new rows. The page says so in rule 7, The screens and Limits."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "read in driving-simulator/game/main.gd: _open_pause opens with the focus on resume (line 721) and _on_menu_chosen records the last row only on the main, mode and vehicle screens (lines 730 to 731); driving-simulator/game/tests/menu.gd part D chooses Restart in the pause menu, opens it again in _finish_under_the_pause_menu and expects Resume focused, and passes. The page said the focus returns to the last row on each screen.",
+          "fix": "docs/driving-simulator/sim-game/README.md, The screens: the focus returns to the row chosen last on the main, mode and vehicle screens, and the pause menu always opens on Resume."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T22:25Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped code, tests and documentation, including input routing, pause/replay handling, catalogue costs and local file access. The existing text-test binary passed all three tests; saved Godot logs support the reported checks. Round-one focus documentation is corrected, but scrolling still misses vehicle details, and required screenshots remain absent. No files were changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required menu screenshots remain unverified",
+          "where": "driving-simulator/game/main.gd:838",
+          "claim": "Round-one F1 remains open: acceptance item 1 requires rendered pictures, but menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png are still absent. Deferral to T-2224 does not satisfy that criterion.",
+          "why": "Headless geometry checks do not establish that rendered controls, text and focus indicators are readable and unobscured.",
+          "how_to_verify": "Run the documented screenshot command at 1280×720 and inspect all four menu images. Expected: all exist and show usable screens. Currently none exists in driving-simulator/local/screenshots/.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Scrolling reveals vehicle titles but clips their statistics",
+          "where": "driving-simulator/game/menu.gd:89",
+          "claim": "Each vehicle's detail label is a sibling below its Button, while follow_focus and _show_focus reveal only the Button. When downward navigation scrolls a button to the viewport's bottom, its mass, wheelbase, power and driven-wheel text remains below the clipped area. The new _in_view assertion checks only the button rectangle.",
+          "why": "Keyboard and gamepad users cannot reliably read the selection information for the focused vehicle in a larger catalogue. The round-one scrolling fix therefore covers only part of each logical row.",
+          "how_to_verify": "Extend the existing twenty-vehicle test to require both the focused button and its detail label inside the clipping rectangle after every Down/D-pad move and when reopening on vehicle twenty. Expected: both visible. The current scrolling target excludes the label, so that assertion should fail once scrolling begins. This expanded check was not executed during this read-only review.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2224",
+          "test": "read in driving-simulator/local/screenshots/ again: 28 pictures, none of them menu-main.png, menu-modes.png, menu-vehicles.png or menu-pause.png, as in round 1. The four come only from the screenshot run, which opens a window, and the build may not open one on the owner's machine.",
+          "note": "high, test evidence: confirmed as in round 1, and the reviewer is right that a deferral does not meet acceptance item 1. Item 1 of T-2149 stays unticked, and neither the task, the handoff nor the page claims it met. The fix is the window run, which belongs to T-2224 and the planning session; the headless check now holds every row, its detail included, inside the window and the scroll area."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/menu.gd part F, the twenty-vehicle step: _in_view now requires the focused row's button and its detail label, each inside the window and inside every clipping control around it, after every Down with the keys, every Up with the D-pad and when the step opens again on the twentieth vehicle. On the round-1 menu it failed at Down 6: the detail of vehicle-07 at y 256 to 278, below the scroll area's bottom at 250 (run menu.qyiVHu). With the fix it passed 7 of 7 runs, 6 of them three at a time.",
+          "fix": "game/menu.gd: each row is one box (a VBoxContainer) holding its button and its detail, spaced as before, so the layout is unchanged (the tallest panels still 224, 512, 586 and 266 px). A handler on the viewport's gui_focus_changed brings the focused button's box into view whole, in place of the ScrollContainer's follow_focus, which shows the button alone; _show_focus does the same for a row focused as its screen opens. The page says so in rule 7 and The screens."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T22:37Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped code, tests and documentation, including catalogue costs, local file access, module boundaries, input routing and pause/replay handling. The prior scrolling and focus-documentation fixes hold by inspection and saved Godot test evidence. All three tests in the existing text-test binary passed. No files changed; required screenshot evidence remains missing.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required menu screenshots remain unverified",
+          "where": "driving-simulator/game/main.gd:838",
+          "claim": "Rounds 1 and 2's F1 remains open: acceptance item 1 requires rendered pictures, but menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png are still absent. Deferring the window run does not satisfy this criterion.",
+          "why": "Headless geometry checks do not establish that rendered text, controls and focus indicators are readable and unobscured.",
+          "how_to_verify": "From driving-simulator/, run ./run.sh --resolution 1280x720 -- --screenshots=\"$PWD/local/screenshots\" and inspect all four menu images. Expected: four readable screens with visible controls and focus indicators. Observed: local/screenshots contains 28 PNGs, none of the four required menu images.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2224",
+          "test": "read in driving-simulator/local/screenshots/ a third time: still 28 pictures, none of them menu-main.png, menu-modes.png, menu-vehicles.png or menu-pause.png. game/main.gd _take_screenshots (line 838, the line the finding names) saves the four at lines 843 to 861, and only in the screenshot run, which opens a window; the build may not open one on the owner's machine.",
+          "note": "high, test evidence: confirmed as in rounds 1 and 2, and the reviewer is right again that a deferral does not meet acceptance item 1. Item 1 of T-2149 stays unticked, and neither the task, the handoff nor the page claims it met. No change to the code or the check can settle it: only the window run of T-2224 (todo, p1, under T-2148), which the planning session owes, takes the four pictures and looks at them."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-08T00:30Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped code, tests and documentation, including local file access, catalogue costs, module boundaries, input routing and pause/replay handling. Inspected all four menu screenshots; earlier screenshot, scrolling and focus-documentation findings are resolved. The existing text-test binary passed all three tests, and saved Godot logs support the menu checks. Godot was not rerun; the reported traffic B2 failure remains unresolved, with a similar failure recorded before this change. No files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

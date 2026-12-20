@@ -1,0 +1,4 @@
+key,title,description,exercises,first,world
+training_ground,mode.training_ground.title,mode.training_ground.description,free bay_forwards bay_reverse parallel slalom emergency_stop stop_line,bay_forwards,
+district,mode.district.title,mode.district.description,district,district,district
+district_route,mode.district_route.title,mode.district_route.description,district_route,district_route,district

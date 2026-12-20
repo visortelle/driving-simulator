@@ -1,0 +1,95 @@
+{
+  "task": "T-2150",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T17:52Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the full scoped change for T-2150, including both omitted test files and their diffs against 7409456d217b90d8254c428c3055a095fb075843. Checked persistence, privacy, performance, module boundaries, engine integration, replay coverage and changed documentation. The existing compiled text-test binary passed all four tests; inspected saved Godot logs and screenshots. Godot suites and the proposed reproductions below were not rerun. No files changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "correctness",
+          "title": "Window changes can be lost during a full-screen transition",
+          "where": "driving-simulator/game/settings_engine.gd:80",
+          "claim": "The handler saves and displays each requested mode but issues only one window.mode assignment, without reconciling the resulting mode. main.gd:1097 explicitly records that macOS ignores requests during a full-screen transition; only the screenshot procedure waits for that transition.",
+          "why": "Rapidly changing Full screen back to In a window can leave the actual window full screen while the menu and saved file say windowed, violating immediate application.",
+          "how_to_verify": "On macOS, use an isolated settings store and request full_screen followed by windowed before the first transition completes. Poll until the window settles. Expect DisplayServer.window_get_mode() to match the final stored value; the current handler can leave it full screen because the second request is never retried.",
+          "confidence": "medium"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Persistence warnings can push settings screens outside the window",
+          "where": "driving-simulator/game/settings_menu.gd:197",
+          "claim": "The persistence message is appended to the non-scrolling note, while menu.gd reserves up to 440 pixels for rows regardless of the note's height. The Sound page already measures 647 pixels without an error; a normal failed-backup message adds enough wrapped lines to exceed the 720-pixel window.",
+          "why": "The recovery paths explicitly supported by this change can clip the heading or navigation instructions. Scrolling the rows cannot reveal content outside that scroll container.",
+          "how_to_verify": "Reuse the real failed-backup fixture: settings.json contains 'not json' and settings.damaged.json is a nonempty directory. Hand its store to main, open Sound at 1280×720 and wait for layout. Expect the window to enclose the menu rectangle; the fixed row height plus the warning produces an oversized panel. Existing layout checks use stores without these messages.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Text validation rejects a second language",
+          "where": "driving-simulator/crates/sim-core/tests/texts.rs:70",
+          "claim": "The text validator still requires the exact header ['key', 'en'] and exactly two fields per row. Adding the second language that enables the new Language setting therefore fails the project's tests. Part J exercises a separate CSV copy and never passes it through this validator.",
+          "why": "The promised language extension cannot pass validation when applied to the shipped texts file, despite working in the isolated Godot example.",
+          "how_to_verify": "Add a valid de column, including language.name, to a test copy of the shipped CSV and run the same validation assertions. Expect a valid multilingual file to pass; the exact-header assertion rejects ['key', 'en', 'de'], and the two-field assertion also rejects its rows.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The settings check reads the player's file despite the documentation",
+          "where": "docs/driving-simulator/sim-game/settings.md:229",
+          "claim": "The page says the check never opens the player's file, also repeated in driving-simulator/README.md:160. However, tests/settings.gd:_player_state reads settings.json, its backup and its temporary file before and after the run using FileAccess.get_file_as_bytes.",
+          "why": "The documented isolation guarantee is inaccurate: the check avoids writing those files but reads them and depends on their shared contents remaining unchanged.",
+          "how_to_verify": "Run with an isolated user-data directory containing a sentinel settings.json and trace file opens. Expect no open under the documented guarantee; _player_state opens it twice for the before/after comparison.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/main.gd::_quick_toggle, the last step of the screenshot run (with a window, through the guarded picture script): full screen asked through the settings, then windowed 0.25 s later, during the macOS animation; read once the window's mode and size have held for 3 s, within 20 s. Red before the fix (17:45Z): settled with the window's mode 3 at 3024x1898 while the store held windowed, NOT AS STORED (f1-red-screenshots.log). Green after it (17:47Z): mode 0 at 1280x720, as stored (f1-green-screenshots.log)",
+          "fix": "driving-simulator/game/settings_engine.gd: for WATCH_MS (10 s) after the window setting is applied, a mode the display server has not reported for RE_ASK_MS (1.5 s) running is asked again, by _watch_window on the scene tree's process_frame, which disconnects at the watch's end. Bounded, so the engine never fights the display server, nor a change made outside the game after that time. docs/driving-simulator/sim-game/settings.md says so (When a setting acts, the screenshot run, the engine's contract)",
+          "note": "The headless settings, menu and smoke checks pass with the fix (t2150-settings-f1fix.1xFaTK, t2150-menu-f1fix.wMuj7T, t2150-smoke-f1fix.aip6wv under driving-simulator/local/checks); all 39 pictures of the green run looked at"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/settings.gd::_message_fits (part I): the real failed-backup fixture (settings.json holding not json, settings.damaged.json a folder that is not empty) handed to main, the sound page opened with the keys, and the menu's rectangle held to the game's window of 1280 by 720 once the layout settles. Red before the fix: the panel 568x777 against the window 1280x720 (driving-simulator/local/checks/t2150-settings-f2-red2.JDXZEP). Green after it: SETTINGS OK (t2150-settings-f2-green.PpHuhk, and again with F1's fix in t2150-settings-f1fix.1xFaTK)",
+          "fix": "driving-simulator/game/menu.gd _fit_rows: the rows' area takes what the window's 720 pixels leave once the margins, the heading, the note, the keys and the gaps have their room, never less than ROWS_LEAST (100 px) nor more than ROWS_HEIGHT (440 px), and is measured again whenever one of those heights changes. The menu check's tallest panels are unchanged (MENU OK). docs/driving-simulator/sim-game/README.md and settings.md updated"
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/tests/texts.rs::finding_f3_a_second_language_passes_the_shape_check: a copy of the shipped texts with a de column (language.name Deutsch, menu.settings Einstellungen, every other cell empty) through the same shape check as the shipped file. Red before the fix: the header assertion rejected [key, en, de] at texts.rs:70. Green after it: 5 passed",
+          "fix": "texts.rs check_shape: the header starts with key and en and names each further language once; every row has a field per header column; English is never empty, each key appears once, and every language has its language.name. The shipped texts go through the same function. cargo fmt --check and clippy are clean"
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "read in docs/driving-simulator/sim-game/settings.md:229 and driving-simulator/README.md:160: both said the check never opens the player's file; driving-simulator/game/tests/settings.gd _player_state reads settings.json, settings.damaged.json and settings.json.new from the user's data folder with FileAccess.get_file_as_bytes before and after the run",
+          "fix": "Both texts now say the check never writes the player's file, and reads it, its copy and its temporary file before and after the run, to prove them unchanged (part M)",
+          "note": "low: fixed under the owner's rule to fix every finding"
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-08T18:02Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped change for [T-2150](http://127.0.0.1:4400/t/T-2150), including the complete omitted tests and their diffs against the named revision. Checked acceptance criteria, persistence and recovery, engine integration, replay invariance, privacy, performance, module boundaries and changed documentation. All four previous findings are addressed by the code and regression evidence. The existing compiled text-test binary passed all five tests. Inspected saved Godot settings/menu/smoke logs, window-mode read-back and settings screenshots; Godot suites were not rerun. No new findings. No files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

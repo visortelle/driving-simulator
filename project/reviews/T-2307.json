@@ -1,0 +1,136 @@
+{
+  "task": "T-2307",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T04:23Z",
+      "reviewer": "Codex (independent second model)",
+      "summary": "T-2307 reviews only slice 2 round 7 and slice 3 round 6. S2 F1 holds, F2 left the map on an old selection. S3 F1–F5 each had a further case. R1–R6 failed before their fixes and now pass. R7 is the exact numerical exception under D-0184, T-2306 and T-2308. S3 F6 had no fix to review. The separate one-metre fixture reproduced 116/116 painted against 58/116 uncut (d56232bdaeccfd5f-dash-test.log, exit 1), already tracked in T-2179 and T-2312.",
+      "findings": [
+        {
+          "id": "R1",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "An empty replacement list keeps the former fault in view",
+          "where": "driving-simulator/game/main.gd:531–540,761",
+          "claim": "Refreshing an open fault list to an empty replay leaves the map targeting a fault of the previous drive.",
+          "why": "A player sees an empty list above the former drive’s location.",
+          "how_to_verify": "Extend rewind_finish F. Require a previous selection, zero faults after the accepted jump, no focus and the top camera over the current car."
+        },
+        {
+          "id": "R2",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "A lane end accepts duplicate stop lines",
+          "where": "driving-simulator/crates/road-network/src/lib.rs:584–613",
+          "claim": "Two lines across the same lane end can both pass the control check and judge a single crossing twice.",
+          "why": "Two accepted lines can judge one movement twice.",
+          "how_to_verify": "Duplicate the line on seeded approaches, including reversed endpoints. Require named rejection even when the controls match."
+        },
+        {
+          "id": "R3",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "A correct midpoint admits a wrongly oriented or collapsed stop line",
+          "where": "driving-simulator/crates/road-network/src/lib.rs:584–595",
+          "claim": "Matching only the midpoint accepts collapsed or longitudinal lines. Crossing reads the first end, so the fault can occur metres from the lane end.",
+          "why": "The crossing calculation reads the first endpoint. With a longitudinal line its leading edge can be metres from the lane end.",
+          "how_to_verify": "Keep the midpoint fixed and change the span or direction. Test reversed valid lines and shifts within the join allowance too."
+        },
+        {
+          "id": "R4",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "A cut through a bend changes direction at the same place",
+          "where": "driving-simulator/crates/road-network/src/locate.rs:383–495",
+          "claim": "Cutting at a bend vertex changes the matched direction over part of the outside corner. A single lane uses the first tied segment and two lanes use the bisector.",
+          "why": "One position can switch from north to west solely because a road vertex gained a lane boundary.",
+          "how_to_verify": "Compare both turns before and after a cut through the vertex on seeded points and exact ties."
+        },
+        {
+          "id": "R5",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "Amber and stop credit can disagree with the painted crossing",
+          "where": "driving-simulator/crates/sim-core/src/street.rs:193,230,301, driving-simulator/crates/road-network/src/locate.rs:293",
+          "claim": "A stop or amber at a shared line slightly beyond the lane end loses its approach while the crossing still counts. Distance to the paint is measured to the lane end instead.",
+          "why": "The same front position could lead to a false red light or a missed stop. A stop-zone boundary moved with the lane end.",
+          "how_to_verify": "Move the lines forward within the allowed 5 cm. Stand on the paint or start amber between lane end and paint. Cross at the boundary, with and without short pieces, and check fault counts. Check exactly 3 m, both sides of that threshold and a stop just past the paint."
+        },
+        {
+          "id": "R6",
+          "severity": "medium",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "A fork or a short piece after a junction can lose the finish zone",
+          "where": "driving-simulator/crates/sim-core/src/route.rs:126–169",
+          "claim": "Only the first plain successor can finish. A short last piece skipped when leaving the last junction also loses its finish zone.",
+          "why": "The driver can finish on the same road in one representation and be marked off route in another.",
+          "how_to_verify": "Reorder a fork and cut it with seeds. Check both branches inside and outside 15 m, and entry straight from the previous route step across one final junction."
+        },
+        {
+          "id": "R7",
+          "severity": "low",
+          "confidence": "high",
+          "category": "correctness",
+          "title": "Reconstructing a point from a local distance changes its x coordinate",
+          "where": "driving-simulator/crates/road-network/src/locate.rs:178–193,485",
+          "claim": "In R4's first run a continuous coordinate reconstructed from a lane-local distance also differed by two f32 steps. There was no discrete change at this point.",
+          "why": "This is a continuous measurement difference in metres. Only its exact measured pair can be expected under D-0184.",
+          "how_to_verify": "Pin the first such query with seed 0x5EED2307. Check the exact coordinate pair for a 10 m north then 10 m west bend, cut through its vertex, separately from the unconditional direction test. D-0184 assigns the numerical record to T-2306 until the shared distances in T-2308."
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "R1",
+          "verdict": "confirmed-fixed",
+          "test": "rewind_finish F. d56232bdaeccfd5f-red-R1-strong.log exit 1, camera x 9.132922, car x 8. 3aba334b6f36b41d-green-R1.log exit 0. The whole scene also checks A–F.",
+          "fix": "Clear the overhead camera target whenever the refreshed list has no place to select."
+        },
+        {
+          "id": "R2",
+          "verdict": "confirmed-fixed",
+          "test": "a_lane_end_has_only_one_stop_line. 6663963f5eb01cbf-red-R234-direction.log exit 101 accepted a second GiveWay on lane 9. d85d364c3b0d5dc9-green-R2347.log exit 0.",
+          "fix": "Reject a second stop line for any lane, including the same control and reversed endpoints."
+        },
+        {
+          "id": "R3",
+          "verdict": "confirmed-fixed",
+          "test": "both_ends_of_a_stop_line_meet_the_lane_edges_in_either_order. 6663963f5eb01cbf-red-R234-direction.log exit 101 accepted a longitudinal span. d85d364c3b0d5dc9-green-R2347.log exit 0.",
+          "fix": "Validate both ends against opposite lane edges in either order, within the existing 5 cm allowance."
+        },
+        {
+          "id": "R4",
+          "verdict": "confirmed-fixed",
+          "test": "cutting_at_a_bend_keeps_the_matched_direction. 6663963f5eb01cbf-red-R234-direction.log exit 101, north versus west. d85d364c3b0d5dc9-green-R2347.log exit 0.",
+          "fix": "Use one bisector for an internal vertex and a join. Use the same distance, side and direction comparisons in the lane queries."
+        },
+        {
+          "id": "R5",
+          "verdict": "confirmed-fixed",
+          "test": "a_stop_on_a_shifted_shared_line_counts_for_the_crossing and amber_between_the_lane_end_and_the_shifted_line_keeps_its_group. 58da5249d2d7f679-red-R5.log exit 101. a_shifted_line_is_ahead_only_as_far_as_the_paint. c317271ad6f08556-red-R5-distance.log exit 101. e4b1c68aae8127ba-green-R5-full.log exit 0 for all three including rolling and late-amber controls.",
+          "fix": "Measure along the shared walk to the paint. For a front between the end and the paint, query behind the front as at a crossing and measure back to the front."
+        },
+        {
+          "id": "R6",
+          "verdict": "confirmed-fixed",
+          "test": "the_finish_zone_follows_every_plain_branch_in_either_order and the_first_tick_out_of_the_last_junction_can_land_past_the_end. 75144dfea590feb4-red-R6.log exit 101. 9ce6cafa9015d9a6-green-R6.log exit 0.",
+          "fix": "Check every forward continuation without another junction in increasing distance order. Permit a single junction when a tick skips the last short piece, keeping the two-junction limit."
+        },
+        {
+          "id": "R7",
+          "verdict": "confirmed-deferred",
+          "test": "t_2306_distance_round_trip_at_a_cut_bend. 457f3dae89ddb602-red-R7.log exit 101. d85d364c3b0d5dc9-green-R2347.log exit 0 only for the pinned expected failure.",
+          "task": "T-2306",
+          "note": "Before stepping, seed 0x5EED2307 query [3] first differs on point_at(locate_lane(p).s). The uncut x is -2.07928466796875 m and the cut x is -2.079285144805908 m. Absolute difference 0.000000476837158203125 m. Require equality on correction or T-2308."
+        }
+      ],
+      "result": "open"
+    }
+  ]
+}

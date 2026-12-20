@@ -1,0 +1,8 @@
+# A start for recorded drives (data/scenarios/district-*.toml): free driving in the district, standing in
+# the main road's outer northbound lane, 80 m before the lights at Cross street. Not an exercise of the game; its key is the district's, whose texts it shares. Read by sim-core
+# (Exercise); x east, z south; heading 0 faces north, 90 east.
+
+key = "district"
+speed_limit_kmh = 50.0
+start = { x_m = 4.875, z_m = -310.0, heading_deg = 0.0 }
+goal = "free"

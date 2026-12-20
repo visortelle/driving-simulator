@@ -1,0 +1,158 @@
+# The first district, described for crates/district-gen, which writes its road network:
+#   district-gen data/worlds/district.toml local/worlds/district.network   (run.sh does this before every start)
+# Invented from an empty file: no map data, no real place. Coordinates in metres, x east and z south (-z is north),
+# as in the game. The training ground is the 300 m square around the origin; the district lies north of it, about
+# 300 by 400 m, and the main road links the two.
+#
+#            x = -150          x = 0           x = 150
+#   z = -600   +----North street---+-------------+       (0, -600): the main road ends; it gives way
+#              |                   |             |
+#   z = -500   +====Mill lane=====+             |       Mill lane: one way, westbound
+#              |                   |             |
+#   z = -400   +---Cross street----L-------------+       (0, -400): traffic lights, left-turn lanes on the main road
+#              |                  (z) crossing    |       (-150, -400): no signs at all; (150, -400): give way
+#   z = -300   |                   =             |
+#              |                   |             |
+#   z = -200   +---South street----S-------------+       (0, -200): stop signs on the south street
+#              | parking           |
+#   z = -150   ========== training ground ==========
+#
+# Values: lane widths, speeds and the signal timing are placeholders for this test district (grade C), 2026-11-16.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design; the
+# district is invented from an empty file, with no map data and no real place. Licence: values written for this
+# project. Date: 2026-11-16, every value (PROGRESS.md, slice 3, step 2). Grades: C = an estimate, or tuned to meet a
+# target the file names and checked by the test it names; D = a choice of this project's design (an invented place
+# or exercise), not a claim about the world. C: the lane width, the pavement width and each street's speed
+# (placeholders, as said above); D: every other value (where the streets, junctions, crossings, bays, the training
+# ground and the route lie, and how each junction is controlled).
+
+name = "district"
+lane_width_m = 3.25
+pavement_m = 3.0
+
+[[street]]
+name = "Main road"
+kind = "main"
+from = [0.0, -150.0]
+to = [0.0, -600.0]
+lanes = 2
+speed_kmh = 50
+centre_line = "solid"
+
+[[street]]
+name = "South street"
+kind = "side"
+from = [-150.0, -200.0]
+to = [150.0, -200.0]
+lanes = 1
+speed_kmh = 30
+
+[[street]]
+name = "Cross street"
+kind = "side"
+from = [-150.0, -400.0]
+to = [150.0, -400.0]
+lanes = 1
+speed_kmh = 30
+
+[[street]]
+name = "North street"
+kind = "side"
+from = [-150.0, -600.0]
+to = [150.0, -600.0]
+lanes = 1
+speed_kmh = 30
+
+[[street]]
+name = "West street"
+kind = "side"
+from = [-150.0, -200.0]
+to = [-150.0, -600.0]
+lanes = 1
+speed_kmh = 30
+
+[[street]]
+name = "East street"
+kind = "side"
+from = [150.0, -200.0]
+to = [150.0, -600.0]
+lanes = 1
+speed_kmh = 30
+
+[[street]]
+name = "Mill lane"
+kind = "side"
+from = [0.0, -500.0]
+to = [-150.0, -500.0]
+lanes = 1
+speed_kmh = 30
+one_way = true
+
+[[junction]]
+at = [0.0, -200.0]
+control = "stop"
+minor = ["South street"]
+
+[[junction]]
+at = [0.0, -400.0]
+control = "signals"
+minor = ["Cross street"]
+left_turn_lane_m = 40.0
+
+[[junction]]
+at = [0.0, -500.0]
+control = "give_way"
+minor = ["Mill lane"]
+
+[[junction]]
+at = [0.0, -600.0]
+control = "give_way"
+minor = ["Main road"]
+
+[[junction]]
+at = [-150.0, -400.0]
+control = "none"
+
+[[junction]]
+at = [150.0, -400.0]
+control = "give_way"
+minor = ["Cross street"]
+
+[[junction]]
+at = [-150.0, -500.0]
+control = "give_way"
+minor = ["Mill lane"]
+
+[[crossing]]
+at = [0.0, -300.0]
+
+[[crossing]]
+at = [75.0, -400.0]
+
+[[parking]]
+street = "South street"
+side = "left"
+from_m = 20.0
+to_m = 110.0
+
+[[parking]]
+street = "West street"
+side = "left"
+from_m = 60.0
+to_m = 150.0
+
+[[area]]
+kind = "training_ground"
+from = [-150.0, -150.0]
+to = [150.0, 150.0]
+
+# The fixed route: north on the main road, left at the traffic lights, right where no sign says anything, round the
+# north of the district and back along the south street, left at its stop sign, down to the training ground.
+[[route]]
+name = "tour"
+street = "Main road"
+start_m = 20.0
+forward = true
+turns = ["straight", "left", "right", "straight", "straight", "straight", "straight", "straight", "straight", "left"]
+end_m = 25.0

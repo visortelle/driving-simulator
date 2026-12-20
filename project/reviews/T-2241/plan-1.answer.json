@@ -1,0 +1,273 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2241](http://127.0.0.1:4400/t/T-2241) against the repository, system model, tracker implementation and locally cached pinned dependencies. Several contact-model claims, measurement gates and downstream contracts need correction before building. This was source review and independent arithmetic; no simulations were run or files changed. The scratch copy’s identity could not be verified from repository artifacts.",
+  "verified": [
+    {
+      "claim": "The kerb design remains needed, and the dependent implementation tasks are unstarted.",
+      "where": "project/tasks/T-2241.md:58; project/tasks/T-2242.md:6; project/tasks/T-2242.md:13; project/tasks/T-2243.md:6; project/tasks/T-2185.md:6",
+      "holds": true,
+      "note": "The acceptance criteria require comparison, cost measurements, deterministic-run evidence and a traffic disposition."
+    },
+    {
+      "claim": "Only the vehicles spec exists among SPEC-sim-* files, and the review directory does not exist.",
+      "where": "project/specs/; project/reviews/T-2241/",
+      "holds": false,
+      "note": "Only SPEC-sim-vehicles.md exists, but the review directory now contains this plan and its answer file. This is bookkeeping, not a blocker."
+    },
+    {
+      "claim": "The live vehicle files still match the 22,876-byte copied module and have not been changed by the axle work.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:113; driving-simulator/crates/sim-core/src/vehicle/mod.rs:159; driving-simulator/data/vehicles/sedan.toml:38",
+      "holds": false,
+      "note": "The live module changed during review and measured 24,237 bytes. It now constructs wheels from axles; the sedan uses the new description. Treat the frozen copy as a separate baseline."
+    },
+    {
+      "claim": "Rapier 0.36.1 is pinned with enhanced determinism and serialization; Parry is 0.31.1.",
+      "where": "driving-simulator/Cargo.toml:29; driving-simulator/Cargo.lock:457",
+      "holds": true,
+      "note": "The cached Rapier feature definition also enables libm-backed arithmetic and Parry enhanced determinism."
+    },
+    {
+      "claim": "Each wheel uses a downward suspension ray, with its axle along +x; the query excludes the chassis.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:115; driving-simulator/crates/sim-core/src/vehicle/mod.rs:345",
+      "holds": true,
+      "note": "Still true after the axle changes; four wheels are now the sedan’s data, not a universal module constraint."
+    },
+    {
+      "claim": "Ray length, suspension clamping and the reverse-ray treatment of inside hits work as described.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:334",
+      "holds": true,
+      "note": "The ray length is rest length plus radius. The resulting suspension length is clamped, while the contact point remains the ray intersection."
+    },
+    {
+      "claim": "The normal controls suspension direction; the inverse-dot factor, damper, force cap and uncapped friction limit behave as stated.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:379; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:447; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:500; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:643",
+      "holds": true,
+      "note": "The cap limits applied suspension force, not every impulse affecting the body."
+    },
+    {
+      "claim": "Rolling direction follows the contact tangent, and the caller cannot directly replace the private raycast information.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:114; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:214; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:472; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:569",
+      "holds": true,
+      "note": "The controller exposes a read-only reference to raycast information."
+    },
+    {
+      "claim": "Public query-pipeline fields, shape casts, world-space collider witnesses and collider predicates support the proposed query scaffolding.",
+      "where": "rapier3d-0.36.1/src/pipeline/query_pipeline.rs:62; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:152; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:457; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:678",
+      "holds": true,
+      "note": "These APIs exist. They do not establish that synthetic plates preserve the original contact’s mechanics."
+    },
+    {
+      "claim": "The cylinder axis, shape-cast defaults and convex-cast fallback are as described.",
+      "where": "parry3d-0.31.1/src/shape/cylinder.rs:87; parry3d-0.31.1/src/query/shape_cast/shape_cast.rs:160; parry3d-0.31.1/src/query/shape_cast/shape_cast_support_map_support_map.rs:21",
+      "holds": true,
+      "note": "Cylinder::new takes half-height before radius. The cast uses GJK and may obtain geometry through a contact query near zero time of impact."
+    },
+    {
+      "claim": "The library exposes the broad-phase, mass properties, point velocity, point impulse and contact-hook operations cited by the alternatives.",
+      "where": "rapier3d-0.36.1/src/geometry/broad_phase_bvh/mod.rs:181; rapier3d-0.36.1/src/geometry/broad_phase_bvh/mod.rs:235; rapier3d-0.36.1/src/dynamics/rigid_body_components.rs:325; rapier3d-0.36.1/src/dynamics/rigid_body.rs:1512; rapier3d-0.36.1/src/dynamics/rigid_body.rs:1577; rapier3d-0.36.1/src/pipeline/physics_hooks.rs:236",
+      "holds": true,
+      "note": "The proposed alternatives are technically accessible through the pinned dependency."
+    },
+    {
+      "claim": "The world has one flat ground box, friction 1.0, one solver iteration, and a default step with no hooks.",
+      "where": "driving-simulator/crates/sim-core/src/world.rs:10; rapier3d-0.36.1/src/pipeline/physics_world.rs:130",
+      "holds": true,
+      "note": "Ground half-extent is 1,000 m, with its top at y=0."
+    },
+    {
+      "claim": "The tick applies input, updates the vehicle, moves traffic, steps physics and judges; physics and controller state are serialized.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:122; driving-simulator/crates/sim-core/src/lib.rs:343; driving-simulator/crates/sim-core/src/vehicle/mod.rs:78",
+      "holds": true,
+      "note": "Whole-state serialization includes the controller’s cached contact information."
+    },
+    {
+      "claim": "Coasting supplies no engine force, and rolling resistance remains a wheel brake.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:276; driving-simulator/crates/sim-core/src/vehicle/mod.rs:324",
+      "holds": true,
+      "note": "This supports the proposed coasting experiments."
+    },
+    {
+      "claim": "Production colliders currently assign neither user data nor collision groups.",
+      "where": "driving-simulator/crates/",
+      "holds": true,
+      "note": "Repository searches found no assignments using user_data, collision_groups, solver_groups or InteractionGroups."
+    },
+    {
+      "claim": "The sedan’s physical values and the derived standing loads, sag, ride height, overhangs and rolling deceleration are correct.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:29; driving-simulator/data/vehicles/sedan.toml:38; driving-simulator/data/vehicles/sedan.toml:78; driving-simulator/crates/sim-core/src/vehicle/mod.rs:448",
+      "holds": true,
+      "note": "Recalculated front/rear wheel loads as 4,267.35/2,844.9 N, sag as 0.142245/0.09483 m, hard-point height as 0.45 m and rolling deceleration as 0.11772 m/s². The data’s line numbers and layout have changed."
+    },
+    {
+      "claim": "The tabulated rigid-wheel reach, lean angles, energies and oblique normal components follow the stated formulas.",
+      "where": "project/reviews/T-2241/plan-1.md:85; driving-simulator/data/vehicles/sedan.toml:29",
+      "holds": true,
+      "note": "Independent arithmetic reproduces the rounded figures. The single-wheel energy expression assumes the stated linear spring model; these calculations do not validate the proposed controller integration."
+    },
+    {
+      "claim": "The research note contains the cited heights, wheel-stop dimensions, touching/mounting distinctions and unmeasured ray-wheel predictions.",
+      "where": "driving-simulator/research_notes/city-design/borders.md:128; driving-simulator/research_notes/city-design/borders.md:229; driving-simulator/research_notes/city-design/borders.md:249; driving-simulator/research_notes/city-design/borders.md:290",
+      "holds": true,
+      "note": "Verified what the repository note says, not its external legal or engineering sources. Its physical predictions remain calculations awaiting measurements."
+    },
+    {
+      "claim": "The existing vehicles spec considered, but did not measure, owning a copy of the controller.",
+      "where": "project/specs/SPEC-sim-vehicles.md:645",
+      "holds": true,
+      "note": "The cited alternative and its maintenance tradeoff are recorded."
+    },
+    {
+      "claim": "Rule 21 permits the proposed vehicle arithmetic, including sine and cosine through fmath.",
+      "where": "docs/driving-simulator/system-model.md:91; docs/driving-simulator/system-model.md:244; driving-simulator/crates/sim-core/src/fmath.rs:1",
+      "holds": false,
+      "note": "Rule 21 concerns traffic and forbids trigonometry there. Vehicle use of fmath follows rule 3 instead."
+    },
+    {
+      "claim": "Traffic uses lane-positioned kinematic boxes; parked vehicles are fixed boxes.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:276; driving-simulator/crates/sim-core/src/traffic.rs:439; driving-simulator/crates/sim-core/src/traffic.rs:1104",
+      "holds": true,
+      "note": "Keeping wheel queries out of traffic preserves this boundary."
+    },
+    {
+      "claim": "The player’s combination has at most ten wheels.",
+      "where": "project/specs/SPEC-sim-vehicles.md:166; project/specs/SPEC-sim-vehicles.md:215; project/specs/SPEC-sim-vehicles.md:780",
+      "holds": false,
+      "note": "Ten is the limit per unit. The design permits a towing unit and one trailer. Twin tyres remain one simulated wheel per axle end."
+    },
+    {
+      "claim": "The existing determinism, traffic, slalom and configuration helpers support the proposed harness manoeuvres.",
+      "where": "driving-simulator/crates/sim-core/tests/determinism.rs:12; driving-simulator/crates/sim-core/tests/traffic_replay.rs:30; driving-simulator/crates/sim-core/tests/common/mod.rs:60; driving-simulator/data/exercises/slalom.toml:14",
+      "holds": true,
+      "note": "The scripted inputs, restore split ticks, brake-assisted selector change and 14 m cone offset are present."
+    },
+    {
+      "claim": "The previous measurement artifacts provide the copy hashing, module injection, output format, release guard and 50-microsecond precedent.",
+      "where": "project/reviews/T-2151/measurements/run.sh:21; project/reviews/T-2151/measurements/run.sh:34; project/reviews/T-2151/measurements/hitch_spike.rs:788; project/reviews/T-2151/measurements/hitch_spike.rs:1113; project/reviews/T-2151/measurements/ABOUT-THIS-COPY.md:10",
+      "holds": true,
+      "note": "The proposed date/uname/uptime wrapper is an addition: the cited old runner records cargo output and exit status, not that complete wrapper."
+    },
+    {
+      "claim": "Direct postcard restoration is equivalent evidence for the public snapshot gate.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:301; project/reviews/T-2151/measurements/hitch_spike.rs:476",
+      "holds": false,
+      "note": "The earlier spike restores its own Rig state. Sim::from_snapshot_on additionally verifies headers, world identity and State::check; bypassing these cannot pass the same gate."
+    },
+    {
+      "claim": "The synthetic plate delivers the swept contact unchanged to the controller.",
+      "where": "project/reviews/T-2241/plan-1.md:454; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:377; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:453",
+      "holds": false,
+      "note": "It delivers the selected normal and ray distance, but substitutes a point on the suspension ray for the sweep witness. That changes the impulse’s moment arm."
+    },
+    {
+      "claim": "K0-4 can compare the post-update suspension length directly with the plate’s requested length.",
+      "where": "project/reviews/T-2241/plan-1.md:330; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:367",
+      "holds": false,
+      "note": "Rapier clamps the requested length. A 0.01 m request becomes the sedan’s 0.05 m minimum, exceeding the proposed tolerance despite correct library behaviour."
+    },
+    {
+      "claim": "W3’s face impulse cannot add energy.",
+      "where": "project/reviews/T-2241/plan-1.md:203; project/reviews/T-2241/plan-1.md:473; rapier3d-0.36.1/src/dynamics/rigid_body.rs:1512",
+      "holds": false,
+      "note": "At zero normal velocity and positive depth, the bias produces J>0 and kinetic-energy change J²w/2>0. The cap does not prevent this."
+    },
+    {
+      "claim": "The decision table can select W1 or W2 if measurements refute the research predictions.",
+      "where": "project/reviews/T-2241/plan-1.md:211; project/reviews/T-2241/plan-1.md:412",
+      "holds": false,
+      "note": "Passing a predicted-failure mark voids it for every option, making those selection branches unreachable."
+    },
+    {
+      "claim": "The stated strip-detection bound applies to the actual EPS-filtered algorithm.",
+      "where": "project/reviews/T-2241/plan-1.md:449; project/reviews/T-2241/plan-1.md:508",
+      "holds": false,
+      "note": "For the 25 mm × 50 mm strip, including EPS=5 mm reduces the ideal no-miss bound from approximately 64.37 to 58.91 km/h."
+    },
+    {
+      "claim": "The face flags cover every contact required for the proposed kerb-touch judgement.",
+      "where": "project/reviews/T-2241/plan-1.md:468; project/reviews/T-2241/plan-1.md:523; project/tasks/T-2243.md:60",
+      "holds": false,
+      "note": "A square approach to the 12 cm edge starts with u=0.625 and uses the sweep branch, not either face flag. W2n defines neither flag."
+    },
+    {
+      "claim": "The complete proposed contact/event design is stateless and needs no additional restore validation.",
+      "where": "project/reviews/T-2241/plan-1.md:502; project/reviews/T-2241/plan-1.md:535; driving-simulator/crates/sim-core/src/judge.rs:174; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:238",
+      "holds": false,
+      "note": "First-touch/leave events require history or a specified reconstruction. The controller also serializes temporary plate handles, while new collider-role semantics are not validated by today’s checks."
+    },
+    {
+      "claim": "Every district pavement, block and median is drawn 0.12 m high.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:237; driving-simulator/game/streets.gd:89; driving-simulator/game/streets.gd:119",
+      "holds": false,
+      "note": "Medians are painted carriageway rendered with asphalt. Pavements and blocks are 0.12 m; the separate kerb prisms are 0.13 m."
+    },
+    {
+      "claim": "Creating the draft spec creates a delivery task; existing criterion task IDs prevent duplicate task creation.",
+      "where": "project-tracker/packages/core/src/store.ts:1662; project-tracker/packages/core/src/specs.ts:124; project-tracker/packages/core/src/specs.ts:495",
+      "holds": true,
+      "note": "The proposed command and existing-task annotation mechanism are supported."
+    },
+    {
+      "claim": "A later sync adds or updates task quotes, duplicate criterion task IDs are rejected, and certification requires spec links.",
+      "where": "project-tracker/packages/core/src/specs.ts:316; project-tracker/packages/core/src/specs.ts:443; project-tracker/packages/core/src/specs.ts:450; project-tracker/packages/core/src/specs.ts:503; project-tracker/packages/core/src/check.ts:269",
+      "holds": true,
+      "note": "The three existing target tasks currently lack criterion quotes. Sync does not add their missing links.spec automatically."
+    },
+    {
+      "claim": "The draft would produce spec.page and spec.stale warnings.",
+      "where": "project-tracker/packages/core/src/check.ts:271; project-tracker/packages/core/src/check.ts:284; project/tasks/T-2185.md:10; docs/driving-simulator/sim-vehicles/README.md:13",
+      "holds": true,
+      "note": "The reasons are correct. New task/status changes may also stale generated documentation blocks; the asserted warning list is not exhaustive."
+    },
+    {
+      "claim": "The baseline contains 27 drives, district-kerb expects only left_carriageway, and preserving an unchanged world is an accepted implementation route.",
+      "where": "project/reviews/T-2151/baseline/README.md:3; driving-simulator/data/scenarios/district-kerb.toml:1; driving-simulator/data/scenarios/district-kerb.toml:14; project/tasks/T-2242.md:63",
+      "holds": true,
+      "note": "Which candidate changes which trajectory remains a measurement, not an established result."
+    },
+    {
+      "claim": "Snapshots and replays are tied to the build and network fingerprint.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37; driving-simulator/crates/road-network/src/pack.rs:37; driving-simulator/crates/sim-core/src/lib.rs:312; driving-simulator/crates/sim-core/tests/world.rs:93",
+      "holds": true,
+      "note": "Existing Area data has no raised flag or height, so preserving flat and raised variants requires an explicit fingerprinted representation."
+    },
+    {
+      "claim": "The planned ownership follows the current module boundaries, and wheel centres are already available to the view.",
+      "where": "docs/driving-simulator/modules.md:137; driving-simulator/crates/sim-core/src/vehicle/mod.rs:374; driving-simulator/crates/sim-core/src/lib.rs:414",
+      "holds": true,
+      "note": "Vehicle contact computation can remain below composition, consuming physics colliders rather than road-network types. The new contact/event contract still needs completion."
+    },
+    {
+      "claim": "The local single-player authorization model, deferred country choice and deferred sound work match existing records.",
+      "where": "driving-simulator/crates/sim-server/src/tcp.rs:1; project/specs/SPEC-sim-vehicles.md:784; project/decisions/D-0164.md:5; project/tasks/T-2116.md:3",
+      "holds": true,
+      "note": "No new account or personal-data surface is proposed. Saved-state and world-data validation remain relevant."
+    }
+  ],
+  "disagreements": [
+    "High — Correct the raised-ground fallback. Section 10 would turn every median into an obstacle, although AreaKind::Median explicitly means painted carriageway and the renderer draws it as asphalt (road-network/src/lib.rs:237; game/streets.gd:89). Specify raised areas by their actual data semantics; keep painted medians flat. Also reconcile the drawn 0.13 m kerb prisms with the proposed 0.12 m vertical edge instead of claiming they already match.",
+    "High — The plate adapter does not preserve the swept contact point. Rapier reconstructs its contact point on the ray and applies suspension and forward impulses there (controller:377, 453–454, 684–688). For an inclined edge normal, this differs from the cylinder witness and changes pitch/roll torque and damping velocity. The plan must either preserve the intended application point or explicitly define the surrogate as an approximation, revise the physical-equivalence claim and add an independent moment/rotation check.",
+    "High — Complete the fault-engine contract independently of the chosen solver branch. Section 8 derives touching only from held/yielding faces, but a square 12 cm strike uses u≥0.625 and never enters W3’s u<0.30 branch; W2n has no such branch at all. Emit geometric edge/face contact facts for every candidate, distinguish those from standing on the top, and test that a stopped square strike produces touching without mounting. This is required by [T-2243](http://127.0.0.1:4400/t/T-2243).",
+    "High — Resolve contact history, identity and restoration before declaring the design stateless. First-touch/leave events need previous-contact information, and Rapier serializes the temporary plates’ ground_object handles. Specify how real border identities survive the adapter and where transition history is stored or reconstructed, including reset and restore checks. A direct postcard fallback may provide diagnostic evidence but must not count as passing the public snapshot gate.",
+    "Medium — Fix K0-4’s oracle. It currently treats legitimate suspension clamping as a harness defect: Rapier clamps requested lengths, while section 7 places plates using the raw requested length. Compare the returned length with clamp(requested, minimum, maximum), check raw geometry separately, and include a deliberate bottomed-out contact. Otherwise valid behaviour can force an unresolvable harness-repair loop.",
+    "Medium — Remove or fix W3’s non-energy-adding guarantee. Its positional bias applies an impulse even at rest: with v=0 and depth>0, ΔK=J²w/2>0. State and bound the stabilization energy explicitly, with resting and separating overlap tests, or use a correction that preserves the claimed energy property. A grade-D constant and the impulse cap do not prove that property.",
+    "Medium — Separate expected outcomes from test validity. Under section 6.5, evidence that W1 or W2 unexpectedly succeeds invalidates the mark for every option, contradicting section 5’s instruction to select them if the research is refuted. Keep those predictions as diagnostics; invalidate a mark only when an independent oracle or genuine harness control is shown defective.",
+    "Medium — Correct the scope of the wheel-count and load assumptions. The vehicles spec limits each unit to ten wheels, not the whole combination, and allows one trailer. U=0.30 is the sedan front wheel’s ratio, not a general wheel/load ratio. Either explicitly scope the experiment and conclusions to that sedan or define and validate the per-wheel loaded rule and total-combination cost before promising support for every combination wheel.",
+    "Medium — Correct the claimed no-miss speed bound. EPS removes the low-lift ends of the geometric detection interval. For N3, the effective reach is sqrt(r²−(r−h+EPS)²), giving approximately 58.91 km/h rather than 64.37 km/h even in the ideal square, level case. State the assumptions and test phases around the effective threshold; likewise derive the shallow-face limit using the actual U/EPS predicates."
+  ],
+  "missing": [
+    "A reproducible source reference or retained source manifest/archive for the frozen scratch copy, plus an explicit reconciliation with the concurrently changed vehicle implementation. A hash alone cannot reconstruct an uncommitted historical tree.",
+    "Tests comparing identical raised geometry represented as one solid versus joined pieces, with reordered insertion and stable border identities. Repeating the same Row world does not prove invariance across decomposition.",
+    "Restore/reset tests for contact transitions and malformed border roles/identities, including no duplicate first-touch event after restoration and unchanged mounted-distance accounting.",
+    "An explicit fingerprinted representation and versioning step for flat versus raised worlds before [T-2242](http://127.0.1:4400/t/T-2242) uses the recommended baseline-preservation route.",
+    "A named coordinator step to link the spec from its capability page, update the existing tasks’ spec links and regenerate views before the design is treated as complete.",
+    "A cost model including candidate colliders, iterative narrow-phase work and total wheels. A BVH does not guarantee logarithmic query cost for overlapping or poorly separated geometry."
+  ],
+  "risks": [
+    "The plate workaround changes more than suspension length: contact points, collider identity and moving-ground response all require explicit validation.",
+    "Sedan-only marks can conceal failures with different wheel widths, axle loads, trailer loads and wheel counts. Keep conclusions bounded by what was measured.",
+    "Copy and live sources are diverging. Keep measurements immutable and revalidate the integration against the eventual implementation rather than transferring results by line number.",
+    "Timing with distant boxes mainly measures easy broad-phase rejection. Include representative nearby geometry before claiming city-scale cost.",
+    "Runtime outcomes remain unknown. Preserve failed runs and report unsupported or inconclusive candidates without converting them into harness defects."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "Reviewed plan 2 for [T-2229](http://127.0.0.1:4400/t/T-2229) against the routing, scheduling, network validation, module contracts, tests, recordings and saved experiments. The three round-1 blockers are addressed. Reproduced the route-model estimates and inspected the completed simulation logs; no simulation suites were rerun and no files were changed.",
+  "verified": [
+    {
+      "claim": "The district has entries 8 and 9 at 240 arrivals/hour each, and exits 10 and 11.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_map.rs:244; driving-simulator/data/traffic/default.toml:72; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:126",
+      "holds": true,
+      "note": "Entries have no predecessors, exclude zero-rate streams and are ordered by start coordinates. Exit detection excludes Access lanes."
+    },
+    {
+      "claim": "Current routing fixes the entry lane, weights individual paths by turn shares and chooses the nearest exit after six junctions.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:851; driving-simulator/crates/sim-core/src/traffic.rs:877; driving-simulator/data/traffic/default.toml:75",
+      "holds": true,
+      "note": "The shares are 0.2 left, 0.6 straight and 0.2 right. Plain lane continuations consume no junction draw."
+    },
+    {
+      "claim": "Lane 8's straight movement forces the protected left at junction 6, whose green lasts eight seconds in a 77-second cycle.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:18; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:109; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:128",
+      "holds": true,
+      "note": "Paths 46/47/48/49 and 32/33/34 match the account. The first-pass load is 240 × 0.6/0.8 = 180/hour."
+    },
+    {
+      "claim": "The observed bottleneck received 54 vehicles and passed 28 through path 32 in 19.7 minutes.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/probe-failures.txt:9",
+      "holds": true,
+      "note": "This establishes approximately 85/hour observed throughput for that run, rather than a universal capacity."
+    },
+    {
+      "claim": "The district's 62 paths contain no repeated turn from the same lane.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt",
+      "holds": true,
+      "note": "The listed lane/turn combinations support the plan's distinction between the district and its added multiple-path fixtures."
+    },
+    {
+      "claim": "The route model estimates 198/hour through path 32 today, 64/hour with route-selected entry lanes, and entry shares 0.32/0.68.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/routes.py:83",
+      "holds": true,
+      "note": "Reproduced these outputs. The model uses Python randomness and a different post-limit selection; these remain distribution estimates rather than exact predictions for the revised Rust implementation."
+    },
+    {
+      "claim": "The ignored long test runs five specified seeds for two simulated hours and enforces a 900-second leave limit.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:322; driving-simulator/crates/sim-core/src/traffic_tests.rs:441; driving-simulator/crates/sim-core/src/traffic_tests.rs:518",
+      "holds": true,
+      "note": "The deadline starts when a vehicle enters, excluding its outside waiting time. Each seed stops on its first failed check."
+    },
+    {
+      "claim": "Current routing fails all five seeds around 17–23 minutes; 80/hour passes with maxima of 387–429 seconds and 14–15 vehicles.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/long-run-final.txt; .git/claude-handover-2026-12-06/sim-extra/T-2104/investigation-arrivals-80.txt",
+      "holds": true,
+      "note": "The logs support the rounded ranges. The separate leave-check-disabled experiment reports up to 317 vehicles without another check failing."
+    },
+    {
+      "claim": "Current routing at 160/hour fails around 24–34 minutes; the routing prototype at 240/hour fails around 36–46 minutes.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-base-160.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/proto-long-run-1.txt",
+      "holds": true,
+      "note": "Both logs contain outcomes for all five seeds. The prototype diagnostics support congestion on the return routes."
+    },
+    {
+      "claim": "The completed instrumented logs support the 160, 180, 200 and 220/hour rows.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-160.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-180.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-200.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-220.txt",
+      "holds": true,
+      "note": "All five seeds are now present: 160 passes at 447–542 seconds, 180 at 489–630, 200 at 598–823, and 220 fails around 52–67 minutes. The missing-evidence blocker is resolved."
+    },
+    {
+      "claim": "The standoff-room experiment does not rescue the 240/hour prototype.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/traffic-standoff-room.diff; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-b-240.txt",
+      "holds": true,
+      "note": "Three seeds fail at the original ticks and identities; two fail later. This supports excluding that experiment from this fix, without proving the priority observations harmless."
+    },
+    {
+      "claim": "Validation does not require neighbouring candidate routes to share segmentation.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:332; driving-simulator/crates/road-network/src/lib.rs:518",
+      "holds": true,
+      "note": "Neighbour references must be reciprocal, and links must name their owners. Following each candidate's whole continuation before comparing endpoints addresses the round-1 defect."
+    },
+    {
+      "claim": "The cut transformation preserves initial lane identities and outgoing successor order.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:35; driving-simulator/crates/road-network/src/transform.rs:91",
+      "holds": true,
+      "note": "Original successors move to the last piece unchanged. The transformer expects neighbouring lanes to share cuts, so the asymmetric fixture must make its stated adjacency repair and validate the resulting network."
+    },
+    {
+      "claim": "Conflict validation checks listed conflicts rather than proving the conflict list complete.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:377",
+      "holds": true,
+      "note": "The synthetic extra-path fixtures are suitable for routing-only tests. Their connector geometry and ownership still need to satisfy the other validation checks."
+    },
+    {
+      "claim": "Waiting arrivals can retain their scheduling identity while belonging to another physical entry queue.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:787; driving-simulator/crates/sim-core/src/traffic.rs:851",
+      "holds": true,
+      "note": "Restore checks queue-lane agreement but does not decode an arrival's identity to require the originating stream to match that queue."
+    },
+    {
+      "claim": "Counters 8 and 9 are unused, and the map is rebuilt on restore without additional serialized fields.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:812; driving-simulator/crates/sim-core/src/traffic.rs:851; driving-simulator/crates/sim-core/src/lib.rs:332",
+      "holds": true,
+      "note": "The proposed derived tables need no format migration. Source changes alter the simulation build ID, so old-build recordings remain incompatible as required."
+    },
+    {
+      "claim": "StepReport.arrived has one reader, which collects its lanes into a set.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:1445",
+      "holds": true,
+      "note": "That reader also checks per-lane entry order and equality of complete arrival records across player configurations. Preserve those stronger assertions."
+    },
+    {
+      "claim": "Grade C permits tuning arrivals against a named target and test; 180/hour is a quarter fewer arrivals.",
+      "where": "driving-simulator/data/traffic/default.toml:11; driving-simulator/data/traffic/default.toml:70",
+      "holds": true,
+      "note": "The district's two scheduling streams total 360/hour instead of 480/hour. After reassignment, this is not 180/hour through each physical lane."
+    },
+    {
+      "claim": "Nothing reads the traffic data version except its label.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_data.rs:108; driving-simulator/crates/sim-core/src/traffic_data.rs:129",
+      "holds": false,
+      "note": "Validation also rejects version zero, and configuration is serialized. Version 3 is compatible with the existing checks; this wording error does not block the change."
+    },
+    {
+      "claim": "The seeded share test fails on current routing and passes on the prototype; the 40-seed survey's largest deviation is 0.023.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/test-shares.rs; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/test-shares-base.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/test-shares-proto.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/survey-shares.txt",
+      "holds": true,
+      "note": "The saved output supports the first-junction fractions and survey maximum. It does not print the claimed second-junction fractions or the asymmetric-cut test's red result; those remain to be demonstrated in the build."
+    },
+    {
+      "claim": "The prototype passed 44 ordinary traffic tests.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/proto-traffic-tests.txt:122",
+      "holds": true,
+      "note": "Seven tests were ignored. This is evidence for the earlier prototype, not execution evidence for plan 2's revised walk."
+    },
+    {
+      "claim": "Existing tests cover snapshot restoration, replay key frames, storage order and lane cutting.",
+      "where": "driving-simulator/crates/sim-core/tests/traffic_replay.rs:111; driving-simulator/crates/sim-core/tests/traffic_replay.rs:172; driving-simulator/crates/sim-core/tests/traffic_replay.rs:191; driving-simulator/crates/sim-core/src/traffic_tests.rs:532; driving-simulator/crates/sim-core/src/traffic_tests.rs:1506",
+      "holds": true,
+      "note": "The proposed mixed-origin waiting-queue round trip adds relevant coverage beyond these existing tests."
+    },
+    {
+      "claim": "The large-grid fixture currently uses one lane each way.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3756",
+      "holds": true,
+      "note": "The proposed two-lane variant broadens routing coverage. The separate large-network time-limit gap remains valid."
+    },
+    {
+      "claim": "There are 34 recorded drives, including 17 district drives and exactly two traffic drives.",
+      "where": "driving-simulator/data/scenarios; driving-simulator/crates/sim-server/examples/record_district.rs:658",
+      "holds": true,
+      "note": "A fresh capture resolves the historical baseline's incomplete coverage. Fifteen district files and seventeen other files should remain byte-identical."
+    },
+    {
+      "claim": "At 180/hour the prototype contact occurs at tick 4089 with only vehicle_contact, and the route remains clean on traffic seed 1.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/record-contact-route-180.txt; driving-simulator/crates/sim-server/examples/record_district.rs:658; driving-simulator/crates/sim-server/examples/record_district.rs:1072",
+      "holds": true,
+      "note": "The contact comment currently names tick 4087. The route recorder searches seeds 1 through 50."
+    },
+    {
+      "claim": "The named traffic documentation sections exist, and the district gap is already tagged to this task.",
+      "where": "docs/driving-simulator/sim-traffic/README.md:43; docs/driving-simulator/sim-traffic/README.md:121; docs/driving-simulator/sim-traffic/README.md:258; docs/driving-simulator/sim-traffic/checks.md:59",
+      "holds": true,
+      "note": "The planned updates cover current routing, counters, rates and measured scope while retaining the large-grid limitation."
+    },
+    {
+      "claim": "The frame harness requires 50 nearby vehicles for 80% of measured frames and uses the district's traffic data and seed.",
+      "where": "driving-simulator/game/tests/traffic_frames.gd:25; driving-simulator/game/tests/traffic_frames.gd:67; driving-simulator/game/tests/traffic_frames.toml:12; driving-simulator/crates/sim-core/tests/exercise.rs:93",
+      "holds": true,
+      "note": "Keeping the threshold and identifying the measured build resolves round 1's workload objection. Changing only the harness seed would also require addressing the seed-equality test."
+    },
+    {
+      "claim": "At the existing harness position, the 180/hour prototype reaches at most 49 nearby vehicles on seed 1 and 39–46 on seeds 2–9.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/probe-near-proto-180.txt:12; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/probe-seed-2.txt",
+      "holds": true,
+      "note": "Checked the separate logs for all eight additional seeds. None reaches 50."
+    },
+    {
+      "claim": "The shared recording awaits another task's approval, and lane changes remain unstarted.",
+      "where": "project/tasks/T-2183.md:6; project/tasks/T-2107.md:6; project/tasks/T-2100.md:88",
+      "holds": true,
+      "note": "The recording task remains in review, lane changes remain todo, and the frame measurement remains unchecked."
+    },
+    {
+      "claim": "The change introduces no new module or upward dependency.",
+      "where": "docs/driving-simulator/modules.md:54; docs/driving-simulator/modules.md:109",
+      "holds": true,
+      "note": "Traffic and traffic_map are already separate review modules. Adding map-derived tables preserves their existing dependency direction, but extends the map's documented contract."
+    },
+    {
+      "claim": "Candidate-table construction is generally linear in lanes, and route candidates are bounded by one road's lane count.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:360; driving-simulator/crates/road-network/src/lib.rs:518; .git/claude-handover-2026-12-06/sim-extra/T-2229/plan-2.md",
+      "holds": false,
+      "note": "These are district-shaped assumptions, not validation guarantees. Materializing a candidate list for every entry costs the sum of those list sizes, and same-turn paths may fan out beyond one road. State costs in terms of actual candidate and path counts."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Update the traffic_map contract at docs/driving-simulator/modules.md:109 and the capability page's 'What is worked out once' section for the new candidate and lane-to-entry tables.",
+    "Specify how the two fresh recording captures are compared. baseline.py:83 compares against its fixed historical drives.tsv, not another capture directory; preserve the historical baseline and compare path/fault fields while allowing build-dependent state hashes.",
+    "Strengthen route-end assertions beyond to_exit == 0: traffic_map.rs:269 propagates zero through plain continuations. Assert an actual terminal non-Access lane as well."
+  ],
+  "risks": [
+    "The completed logs exercise the earlier prototype. Run the revised implementation and shipped data through all five full seeds before publishing its maximum residence time or closing acceptance.",
+    "Bound each candidate's continuation walk, including cyclic hand-made networks. Preserve candidate ordering across cuts, and avoid repeated full-prefix copying or quadratic entry-list construction when shared tables suffice.",
+    "Reassigned queues must preserve tick/identity order, retain every arrival and admit at most one vehicle per physical entry per step. Keep the existing player-independence assertions alongside the planned conservation and restore checks.",
+    "Five fixed seeds establish the stated district experiment, not a universal 900-second guarantee; outside waiting time is excluded.",
+    "The changed default workload makes the current frame harness miss its target in every tested seed. Complete the stated coordination and identify any retained measurement's exact build; ensure the stale harness comments receive an explicit owner.",
+    "Concurrent edits can invalidate recordings and measurements. Respect the shared-file dependency and attach source hashes to final evidence."
+  ]
+}

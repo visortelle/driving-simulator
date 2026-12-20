@@ -1,0 +1,152 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed the plan for [T-2230](http://127.0.0.1:4400/t/T-2230) against the working-tree source, system model, module rules and verification tooling. The extraction boundary is sound, but the plan misses an existing test's access to ROUNDING_M, provides incomplete dependency enforcement, and needs corrections to module documentation and test commands. No files were changed; builds and simulation tests were not run.",
+  "verified": [
+    {
+      "claim": "traffic.rs has 2,720 total lines and 2,521 production lines.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs; tools/module-graph.py:346",
+      "holds": true,
+      "note": "Recomputed with the repository's count function: 2,521 production and 199 test lines."
+    },
+    {
+      "claim": "The existing split plan extracts configuration and map code while retaining the step and decisions.",
+      "where": "docs/driving-simulator/modules.md:38",
+      "holds": true,
+      "note": "The page explicitly identifies these two seams and estimates the remaining traffic code at about 1,900 lines. Neither proposed new source file exists."
+    },
+    {
+      "claim": "TrafficConfig and its six component types occupy lines 52–227 and expose the listed fields and methods.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:52",
+      "holds": true,
+      "note": "The declarations, visibility and method locations match. Their implementation has no dependency on the traffic step or map."
+    },
+    {
+      "claim": "TrafficSetup, draw and the identity helpers remain with the running traffic.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:229",
+      "holds": true,
+      "note": "The listed declarations occupy lines 229–256. TrafficSetup still derives Serialize and Deserialize, so traffic.rs must retain those imports."
+    },
+    {
+      "claim": "Footprint, Yield, GiveWay, TrafficMap and the room-check helpers form the proposed map block.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:258",
+      "holds": true,
+      "note": "The block ends at line 687. Its fields, methods and visibility match the plan."
+    },
+    {
+      "claim": "The map block's dependencies on the remaining traffic code are DT and may_stop_any_time.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:560; driving-simulator/crates/sim-core/src/traffic.rs:653",
+      "holds": true,
+      "note": "Moving the predicate down and deriving the map's DT from crate::DT removes those dependencies without changing arithmetic."
+    },
+    {
+      "claim": "may_stop_any_time is a pure Control match with two callers.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:653; driving-simulator/crates/sim-core/src/traffic.rs:2297",
+      "holds": true,
+      "note": "Its other caller is through; its body depends only on Control."
+    },
+    {
+      "claim": "The step needs access to six private TrafficMap fields and Footprint's middle and samples methods.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:837; driving-simulator/crates/sim-core/src/traffic.rs:1501; driving-simulator/crates/sim-core/src/traffic.rs:1760; driving-simulator/crates/sim-core/src/traffic.rs:1993; driving-simulator/crates/sim-core/src/traffic.rs:2091; driving-simulator/crates/sim-core/src/traffic.rs:2182; driving-simulator/crates/sim-core/src/traffic.rs:2460",
+      "holds": true,
+      "note": "The listed accesses exist and require visibility across the proposed sibling modules."
+    },
+    {
+      "claim": "traffic_tests.rs does not name ROUNDING_M.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3687",
+      "holds": false,
+      "note": "The seeded room-boundary regression uses ROUNDING_M directly through use super::*. Leaving it private in traffic_map breaks this test's compilation."
+    },
+    {
+      "claim": "The test-only Traffic implementation and external test module occupy the end of traffic.rs.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:2521; driving-simulator/crates/sim-core/src/traffic.rs:2718",
+      "holds": true,
+      "note": "The cfg(test) regions and traffic_tests.rs path match the plan."
+    },
+    {
+      "claim": "Re-exporting the moved public types through traffic preserves existing public paths.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:20; driving-simulator/crates/sim-core/src/lib.rs:44; driving-simulator/crates/sim-core/src/lib.rs:117",
+      "holds": true,
+      "note": "The root exports and TrafficMap uses can resolve through the proposed re-exports. The listed judge and integration-test consumers also match."
+    },
+    {
+      "claim": "The build script automatically includes the new Rust source files, changing the build id and final state hashes.",
+      "where": "driving-simulator/crates/sim-core/build.rs:41; driving-simulator/crates/sim-core/src/snapshot.rs:79; driving-simulator/crates/sim-core/src/lib.rs:563",
+      "holds": true,
+      "note": "Sources are collected recursively; snapshot headers contain SIM_BUILD_ID; state_hash hashes the complete snapshot."
+    },
+    {
+      "claim": "There are 31 scenarios, with four absent from the 27-drive baseline.",
+      "where": "driving-simulator/data/scenarios; project/reviews/T-2151/baseline/drives.tsv",
+      "holds": true,
+      "note": "Counted the files and compared names. The missing drives are exactly district-contact, district-route-traffic-clean, parallel-far and slalom-cone."
+    },
+    {
+      "claim": "The baseline comparison checks paths and faults while allowing state hashes to change.",
+      "where": "project/reviews/T-2151/baseline/baseline.py:42; project/reviews/T-2151/baseline/baseline.py:83",
+      "holds": true,
+      "note": "It compares selected path columns and fault fields. Missing baseline drives produce exit 1, so that exit must be accepted only with exactly the expected diagnostics."
+    },
+    {
+      "claim": "The previous traffic change recorded the same four baseline omissions after its 20:50 build.",
+      "where": "project/work/T-2191.md:23",
+      "holds": true,
+      "note": "The work log records this result and the byte comparison excluding the final line. This review checked the recorded evidence, not a fresh simulation run."
+    },
+    {
+      "claim": "There are 44 normally executed traffic tests.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs",
+      "holds": true,
+      "note": "Counted 51 test attributes and seven ignored tests."
+    },
+    {
+      "claim": "The stated Cargo commands can run from the repository root as written.",
+      "where": "driving-simulator/Cargo.toml; driving-simulator/README.md:54",
+      "holds": false,
+      "note": "There is no Cargo.toml at the repository root. Commands need --manifest-path driving-simulator/Cargo.toml or a working directory of driving-simulator."
+    },
+    {
+      "claim": "The listed documentation passages identify traffic.rs as owning the extracted functionality.",
+      "where": "docs/driving-simulator/system-model.md:215; docs/driving-simulator/sim-traffic/driving.md:22; docs/driving-simulator/sim-traffic/README.md:101; docs/driving-simulator/sim-traffic/README.md:269; driving-simulator/PROGRESS.md:151",
+      "holds": true,
+      "note": "The proposed documentation locations are relevant. The module page currently contains a handwritten measurement table."
+    },
+    {
+      "claim": "The documentation budget is 20,000 characters, excluding generated blocks and recognized reference paths.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39; project-tracker/packages/core/src/docshape.ts:844",
+      "holds": true,
+      "note": "The budget and counting method match. The edited page should be measured with pageSize itself."
+    },
+    {
+      "claim": "The traffic page and PROGRESS.md overlap a task still in review; the earlier optimization was approved at 22:08Z.",
+      "where": "project/tasks/T-2104.md; project/tasks/T-2191.md",
+      "holds": true,
+      "note": "The task links, review status and approval timestamp match. The separate coordinator's claimed timestamp-check implementation was not established from repository evidence."
+    },
+    {
+      "claim": "None of the changed files overlaps the concurrent input-controls task.",
+      "where": "project/reviews/T-2202/plan-1.md:91",
+      "holds": false,
+      "note": "That plan also edits sim-core/src/lib.rs, adding root re-exports. The edits are separable, but the file is shared."
+    }
+  ],
+  "disagreements": [
+    "The extraction leaves an existing regression test unable to compile: traffic_tests.rs:3687 reads ROUNDING_M, contrary to the plan's inventory. Keep one definition in the map module, make it pub(crate), and add a cfg(test) import in traffic.rs so the unchanged test still resolves it. Correct the visibility-change inventory too: step 2 already names nine changes, not eight.",
+    "The proposed path-string check does not enforce the claimed dependency direction. Valid imports such as `use crate::{traffic as step};` followed by `step::Traffic`, or `crate::TrafficSetup` through lib.rs:44, bypass it. Shared module rule 15 requires enforcement. Specify a check that handles grouped imports, aliases and relevant root re-exports, or rejects unsupported forms, and include negative fixtures for these cases as well as the direct upward import.",
+    "Creating two flat files without an exception does not meet shared module rules 1 and 13, which require directories; the recorded flat-file exception applies to the tracker, not this project (docs/awsmdb/modules-standing.md:156). Use module directories or explicitly document a scoped exception under rule 12. Also add contract sections covering ownership, exposed types, permitted dependencies, forbidden dependencies and replacement boundaries.",
+    "The measurement update bypasses the required source of truth. Shared rule 3 requires module tables to be generated from project/module-sizes.yaml (docs/awsmdb/modules.md:180), while this plan updates the handwritten table directly. Add the simulator's measurements to that YAML, place the corresponding generated block on its module page, and regenerate it with track build.",
+    "The verification commands lack the simulator workspace location. From the repository root, the listed Cargo commands fail because no root Cargo.toml exists. Specify --manifest-path driving-simulator/Cargo.toml for each applicable command, or explicitly run Cargo inside driving-simulator through the root Nix shell. The baseline script remains a repository-root command and launches driving-simulator/target/debug/sim-headless."
+  ],
+  "missing": [
+    "Record links.code, links.tests and documentation touches for the task; its current links and documentation pages are empty.",
+    "Add a short performance and security statement: this is an in-crate source move with unchanged algorithms, allocations, serialization and external access, and no new I/O or personal-data handling. No speed improvement is established.",
+    "Record the source identity of both baseline captures and coordinate shared lib.rs edits and builds with the concurrent input-controls work. File separation alone does not isolate a shared workspace binary.",
+    "Retain and compare final_tick when excluding the changed state_hash; do not discard the entire final line unnecessarily."
+  ],
+  "risks": [
+    "Concurrent edits can contaminate before/after evidence or replace the shared sim-headless binary. Record relevant source hashes and binary identity, and obtain a quiet build-and-capture interval.",
+    "The baseline comparator intentionally exits 1 for the four new drives. Check its exact diagnostics and independently compare all 31 before/after captures so unrelated failures cannot be accepted.",
+    "The changed build id deliberately makes old snapshots and replays incompatible. Preserve the existing refusal behavior; no snapshot-format migration is needed for this source-only extraction.",
+    "Compiler-discovered private accesses should receive only the necessary visibility. Do not duplicate constants, weaken regression tests or broaden the public API to make the move compile."
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "Reviewed round 3 for [T-2230](http://127.0.0.1:4400/t/T-2230) against the current source, system model, module rules and verification tooling. Both round 2 blockers are resolved in the plan. The extraction can proceed; the capture manifest has a nonblocking completeness gap noted below. No files were changed, and no builds or simulation tests were run.",
+  "verified": [
+    {
+      "claim": "traffic.rs contains 2,720 lines, including 2,521 production lines.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs; tools/module-graph.py:346",
+      "holds": true,
+      "note": "Recomputed with count: 2,521 production and 199 test lines."
+    },
+    {
+      "claim": "The documented split extracts configuration and map functionality while retaining the step and decisions.",
+      "where": "docs/driving-simulator/modules.md:38",
+      "holds": true,
+      "note": "The proposed seams match the existing split plan. Neither new source file exists yet."
+    },
+    {
+      "claim": "TrafficConfig and its component types occupy lines 52–227, expose the stated fields and methods, and reference no crate-local module.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:52",
+      "holds": true,
+      "note": "The declarations, serde derives, TOML parsing and validation match the inventory."
+    },
+    {
+      "claim": "TrafficSetup and the seeded draw and identity functions remain with the step.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:229",
+      "holds": true,
+      "note": "Their locations match. TrafficSetup requires retaining the serde imports."
+    },
+    {
+      "claim": "Footprint, Yield, GiveWay, TrafficMap and the room-check helpers form the map block at lines 258–687.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:258",
+      "holds": true,
+      "note": "The listed fields, methods, locations and visibility match. TrafficMap also consumes TrafficConfig, as the proposed dependency on traffic_data recognizes."
+    },
+    {
+      "claim": "The map block depends on DT and may_stop_any_time from the code retained with the step.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:560; driving-simulator/crates/sim-core/src/traffic.rs:653; driving-simulator/crates/sim-core/src/traffic.rs:2297",
+      "holds": true,
+      "note": "through is the predicate's other caller. The predicate only matches Control; moving it down and retaining crate::DT as f64 preserves the computation."
+    },
+    {
+      "claim": "The extraction requires the ten listed visibility changes.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:317; driving-simulator/crates/sim-core/src/traffic.rs:453; driving-simulator/crates/sim-core/src/traffic_tests.rs:3687",
+      "holds": true,
+      "note": "Six fields, two Footprint methods, may_stop_any_time and ROUNDING_M require sibling-module access. The proposed cfg(test) import preserves the existing constant reference."
+    },
+    {
+      "claim": "The tests' pairs and limit identifiers are locals rather than additional private map accesses.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3025; driving-simulator/crates/sim-core/src/traffic_tests.rs:3724",
+      "holds": true,
+      "note": "Both are local bindings. The listed map-field and Footprint-method accesses also exist."
+    },
+    {
+      "claim": "The test-only Traffic implementation and external test module remain at the end of traffic.rs.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:2521; driving-simulator/crates/sim-core/src/traffic.rs:2718",
+      "holds": true,
+      "note": "The cfg(test) regions and explicit traffic_tests.rs path match; that test file imports super::*."
+    },
+    {
+      "claim": "Re-exporting the moved public types through traffic preserves existing public paths.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:20; driving-simulator/crates/sim-core/src/lib.rs:44; driving-simulator/crates/sim-core/src/lib.rs:117",
+      "holds": true,
+      "note": "The root exports and TrafficMap uses resolve through the proposed re-exports. The listed judge and integration-test consumers match. Other similarly named types found outside traffic belong to road-network or district-gen."
+    },
+    {
+      "claim": "New Rust source files enter the build id automatically, affecting snapshot-derived state hashes.",
+      "where": "driving-simulator/crates/sim-core/build.rs:41; driving-simulator/crates/sim-core/build.rs:80; driving-simulator/crates/sim-core/src/snapshot.rs:79; driving-simulator/crates/sim-core/src/lib.rs:563",
+      "holds": true,
+      "note": "Sources are collected recursively, snapshots include SIM_BUILD_ID, and state_hash hashes the complete snapshot."
+    },
+    {
+      "claim": "Round 3 addresses the root-alias dependency-check bypass.",
+      "where": "project/reviews/T-2230/plan-3.md:139",
+      "holds": true,
+      "note": "The specification now inspects every use declaration, rejects root aliases and extern crate, and includes the previously missing negative fixtures. The implementation and its fail-closed behavior remain to be tested."
+    },
+    {
+      "claim": "The simulator mostly uses single-file modules, while vehicle already has a directory.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:6; driving-simulator/crates/sim-core/src/vehicle/mod.rs; docs/awsmdb/modules-standing.md:149",
+      "holds": true,
+      "note": "The revised exception correctly excludes directory modules. No simulator exception is currently recorded in the shared list."
+    },
+    {
+      "claim": "The graph tool targets the AwsmDB server, but its count function can measure simulator source.",
+      "where": "tools/module-graph.py:2; tools/module-graph.py:34; tools/module-graph.py:346",
+      "holds": true,
+      "note": "The default graph is server-specific; count accepts arbitrary source text and was used successfully during this review."
+    },
+    {
+      "claim": "Only traffic.rs, godot-bridge/src/lib.rs and judge.rs currently exceed 750 production lines among the measured source files.",
+      "where": "driving-simulator/crates; docs/driving-simulator/modules.md:26",
+      "holds": true,
+      "note": "Recomputed counts are 2,521, 1,185 and 804 respectively, excluding named test files and inline test code."
+    },
+    {
+      "claim": "The size-table renderer accepts the proposed simulator table without graph integration.",
+      "where": "project-tracker/packages/core/src/modules.ts:405; project-tracker/packages/core/src/docsync.ts:548",
+      "holds": true,
+      "note": "The schema accepts arbitrary column names and valid cells; matching blocks can be rendered on internal pages."
+    },
+    {
+      "claim": "Using file rather than module as the first column avoids interpreting these rows as module dispositions.",
+      "where": "project-tracker/packages/core/src/modules.ts:542",
+      "holds": true,
+      "note": "Disposition recognition requires both module and disposition columns. The proposed file/production/disposition table is rendered without entering that map."
+    },
+    {
+      "claim": "Shared contract generation does not currently accept the proposed simulator units and destination.",
+      "where": "project-tracker/packages/core/src/modules.ts:676; project-tracker/packages/core/src/modules.ts:716",
+      "holds": true,
+      "note": "The unit grammar excludes sim-core/traffic_map, and destination validation remains restricted. Deferring this integration is separate from generating measurements."
+    },
+    {
+      "claim": "Stale generated tables are reported by track check and fail the generated-view verification.",
+      "where": "project-tracker/packages/core/src/check.ts:314; project-tracker/scripts/verify.ts:284",
+      "holds": true,
+      "note": "The planned coordinated build and stale-block check address the generation requirement."
+    },
+    {
+      "claim": "The before capture, build output, binary hash, source manifest and comparison report are now available.",
+      "where": "project/work/T-2230.md:12; .git/claude-handover-2026-12-06/sim-extra/T-2230/before/",
+      "holds": true,
+      "note": "Found all named artifacts and 31 CSVs. The comparison report records equality with the earlier capture, including final hashes; that historical comparison was not independently rerun."
+    },
+    {
+      "claim": "The before manifest hashes every source file of sim-core and road-network.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2230/before/src-before.sha256",
+      "holds": false,
+      "note": "All 26 listed hashes match the current files, but recursive enumeration finds 28 sources. vehicle/mod.rs and vehicle/params.rs are missing. The three plan-time hashes also match."
+    },
+    {
+      "claim": "There are 31 scenarios, with exactly four absent from the 27-drive baseline.",
+      "where": "driving-simulator/data/scenarios; project/reviews/T-2151/baseline/drives.tsv; project/reviews/T-2151/baseline/baseline.py:83",
+      "holds": true,
+      "note": "Ran the read-only comparator against the saved capture. Its only diagnostics named district-contact, district-route-traffic-clean, parallel-far and slalom-cone."
+    },
+    {
+      "claim": "The independent capture comparator retains final_tick while allowing state_hash to differ.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2230/same-but-last.py",
+      "holds": true,
+      "note": "It compares preceding lines and all final-line tokens except state_hash, and requires final_tick to be present."
+    },
+    {
+      "claim": "There are 44 normally executed traffic tests.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs",
+      "holds": true,
+      "note": "Counted 51 test attributes and seven ignored tests."
+    },
+    {
+      "claim": "The Cargo commands identify the simulator workspace correctly.",
+      "where": "driving-simulator/Cargo.toml; project/reviews/T-2151/baseline/baseline.py:33",
+      "holds": true,
+      "note": "The manifest-path arguments resolve the repository-root location issue. The capture script launches the workspace's debug sim-headless binary."
+    },
+    {
+      "claim": "The listed documentation passages identify traffic.rs as owning the extracted functionality, and pageSize uses a 20,000-character budget.",
+      "where": "docs/driving-simulator/system-model.md:215; docs/driving-simulator/sim-traffic/driving.md:45; docs/driving-simulator/sim-traffic/README.md:101; driving-simulator/PROGRESS.md:151; project-tracker/packages/core/src/docshape.ts:39; project-tracker/packages/core/src/docshape.ts:844",
+      "holds": true,
+      "note": "The update locations are relevant. pageSize excludes generated blocks and recognized reference paths."
+    },
+    {
+      "claim": "The overlapping long-running traffic task is still in review.",
+      "where": "project/tasks/T-2104.md:6; project/tasks/T-2104.md:42",
+      "holds": false,
+      "note": "It is now done, with approval recorded at 23:10Z. The plan's wait-for-approval condition has therefore been satisfied."
+    },
+    {
+      "claim": "The input-controls plan also edits lib.rs, and the proposed two module declarations were coordinated.",
+      "where": "project/reviews/T-2202/plan-1.md:91; .git/claude-handover-2026-12-06/driving-simulator/week/STATE.md:685",
+      "holds": true,
+      "note": "The other plan changes root input re-exports. The coordination record states agreement at 23:09Z to the two traffic module declarations."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Complete capture provenance with recursive source enumeration: the saved manifest omits vehicle/mod.rs and vehicle/params.rs. Do not describe the historical manifest as complete; use a complete manifest for subsequent captures, and refresh the before capture if complete historical provenance cannot be established."
+  ],
+  "risks": [
+    "Concurrent edits or builds can contaminate captures. Coordinate a quiet interval, verify source and binary hashes before and after, and check that source differences contain only this extraction; pgrep snapshots alone do not ensure isolation.",
+    "The handwritten Rust scanner must implement the specified fail-closed behavior. Exercise the import, alias, lifetime, literal and nested-comment fixtures, and demonstrate that a real upward import fails.",
+    "Accept the baseline comparator's nonzero exit only for the four exact missing-drive diagnostics; require the separate comparison of all 31 captures.",
+    "The source move changes the build id and invalidates earlier recordings by design. Preserve existing incompatibility checks; no snapshot-format migration is needed.",
+    "Keep visibility changes limited to the required pub(crate) access, retain single definitions of constants and predicates, and leave existing regression tests intact."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the scoped change, acceptance criteria, scenario loading, contact speeds, termination and replay tests, protocol conversion, documentation, dependencies and runtime cost. The existing headless binary passed the contact scenario, ending at tick 4087; 11 relevant existing unit tests passed. No files were changed. Code was not rebuilt, and integration tests requiring fixture writes were inspected rather than executed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "spec-mismatch",
+      "title": "Contact speeds still do not reach the client",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:252",
+      "claim": "The conversion drops sim_core::Fault.speeds_kmh because sim_protocol::Fault has no corresponding field. PROTOCOL_VERSION also remains 8, unchanged from the baseline. Acceptance item 3, including the contact-speed round-trip test and rejection of the previous version, is unimplemented.",
+      "why": "Clients cannot display either contact speed, including the corrected pre-impact speed introduced by this change. Version-8 clients remain accepted.",
+      "how_to_verify": "Run district-contact.toml through Host::handle_bytes and decode the contact state's fault list. Assert that both speeds equal the simulation fault's speeds; the current wire type cannot represent them. After raising the protocol version, send a version-8 message and assert an explicit version refusal; currently version 8 is accepted.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The remaining-work list still marks the delivered contact checks as absent",
+      "where": "driving-simulator/PROGRESS.md:190",
+      "claim": "The 'What is left (not built yet)' list still includes a recorded contact drive, opening it in replay, and a whole-simulation ends_drive test, although this change adds all three.",
+      "why": "Readers following the task's documentation reference receive an incorrect account of what remains to implement.",
+      "how_to_verify": "Compare the Step 4 remaining-work list with district-contact.toml and the two new contact tests in sim-server/tests/scenarios.rs. The list should distinguish these delivered checks from the still-missing protocol work.",
+      "confidence": "high"
+    }
+  ]
+}

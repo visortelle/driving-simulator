@@ -1,0 +1,49 @@
+{
+  "summary": "Reviewed the scoped changes against the acceptance criteria, system rules, runtime clearance checks, documentation, and module requirements. Checked load and restore error propagation, data-derived limits, lane-cut invariance, and traversal costs; no authorization or PII handling changes were found. The existing binaries passed all five new setup tests and both prior F6 regressions. The workspace was not rebuilt.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "correctness",
+      "title": "Exact clearance after a crossing still permits a permanent wait",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:707",
+      "claim": "The loader examines downstream connectors only when end < room, accepting a mandatory stopping line exactly the required distance beyond a crossing. However, free_beyond stops scanning only when offset > d_out + need, so it treats that same line at equality as blocking. Valid traffic data can use a fixed gap range, making this boundary reachable deterministically.",
+      "why": "A world accepted by the new validation can still leave a driver waiting forever before its crossing, which is the failure this change is intended to prevent.",
+      "how_to_verify": "Use the crossing fixture with a stop-controlled junction, one vehicle kind of length 6 m, min_gap_m = [2, 2], and the crossing centred at x = -18.25, giving exactly 8 m beyond its far edge. Sim::new_on currently accepts it. Place a stationary vehicle before the crossing and evaluate its decision: free_beyond rejects the clearance. Add a regression requiring either load-time refusal or runtime progress at equality. This boundary case was identified by inspection, not executed.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The validator introduces a second search for stopping lines",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:678",
+      "claim": "line_within independently walks lane and connector successors to find stopping lines, duplicating the traversal owned by RoadMap::stop_lines_ahead. Driving Simulator system rule 14 explicitly forbids a second search for lines ahead.",
+      "why": "Line discovery now has separate implementations with different precision, horizon handling, and representations of lines. Future geometry or traversal fixes can reach the fault engine without reaching load-time validation.",
+      "how_to_verify": "Inspect line_within alongside road-network/src/locate.rs::stop_lines_ahead: both maintain their own stack and shortest-distance visitation list. Consolidate discovery in the road-network query, extending its contract if uncontrolled approaches require representation, and run seeded branching, loop, and lane-cut cases through its consumers.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The required documentation still describes the check as unbuilt",
+      "where": "driving-simulator/docs/architecture.md:546",
+      "claim": "The traffic documentation still says the setup refusal is not built, and PROGRESS.md:97 still lists it as an open known issue. No traffic capability page under docs/driving-simulator records the new behavior. Acceptance item 4 remains incomplete.",
+      "why": "Readers receive an incorrect account of which worlds load and cannot discover the data-derived limit or the deliberate exclusion of signal timing deadlocks.",
+      "how_to_verify": "Compare the passing setup tests with the traffic section and PROGRESS.md:97–100. The tests demonstrate refusal, while both documents say the remedy is unbuilt. Verify updated documentation states the implemented rule and preserves any remaining signal-related limitation.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "The traffic module crosses the size trigger without a disposition",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs",
+      "claim": "Using tools/module-graph.py's count function, this change increases traffic.rs from 2,366 to 2,503 production lines, excluding 199 test lines. No split plan or written exception for this module is recorded in modules-standing.md or its linked dispositions.",
+      "why": "The change crosses the explicit 2,500-line review trigger without the required decision about retaining or splitting the module.",
+      "how_to_verify": "Run tools/module-graph.py's count function on traffic.rs at the supplied base revision and in the working tree; the production counts are 2,366 and 2,503. Check the module dispositions for a linked split plan or exception.",
+      "confidence": "high"
+    }
+  ]
+}

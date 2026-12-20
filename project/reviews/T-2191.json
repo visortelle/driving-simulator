@@ -1,0 +1,51 @@
+{
+  "task": "T-2191",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T21:20Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 1, base ad949475 (HEAD plus the working tree minus T-2191's lines): traffic.rs, the new test, and the traffic pages driving.md, checks.md and step-cost.md. The reviewer checked the shared decision's equivalence, the standoff handling, the pages and the recorded measurement, and ran the release test binary's traffic tests (44 passed, 7 ignored). One medium finding: traffic.rs passes the 2,500-line module trigger with no split plan or written exception.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Traffic crosses the module-size trigger without a documented disposition",
+          "where": "driving-simulator/crates/sim-core/src/traffic.rs:1860",
+          "claim": "This change increases the traffic module from 2,488 to 2,521 production lines. No split plan or written exception is recorded in modules-standing.md or its linked pages, as shared module rule 3 requires above 2,500 lines.",
+          "why": "The module now exceeds the agreed review-size limit without documenting how its growing review and maintenance cost will be addressed or accepted.",
+          "how_to_verify": "Apply tools/module-graph.py's count(code_only(source)) to traffic.rs at ad94947573d02b40ee9b5393e037fd8587d204b8 and in the working tree. Observed production counts are 2,488 and 2,521, excluding test code. Check modules-standing.md and its linked dispositions: expected a traffic split plan or cohesion exception; none is present.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "The reviewer's own count, rerun: count(code_only(source)) of tools/module-graph.py gives traffic.rs 2,488 production lines at the base and 2,521 in the working tree; neither docs/awsmdb/modules-standing.md nor any driving-simulator page held a disposition. Confirmed. Every other driving-simulator source file is under 1,500 (the largest godot-bridge's lib.rs, 1,185).",
+          "fix": "New page docs/driving-simulator/modules.md (made with track docs new): the measurement of 2026-12-07 and the traffic's split plan. The traffic's data (TrafficConfig and its parts, about 180 lines) and its map (TrafficMap, GiveWay, the room after junctions and crossings, Footprint, about 430) leave as modules below it; the step and the decisions stay, about 1,900. The system model's 'Where the rules' detail is' links the page. The split itself is not filed: listed for the owner."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T21:23Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 2, base 2d21c899: traffic.rs, the new test, the three traffic pages, the new modules page and the system model's link to it. Clean: the reviewer found round 1's finding resolved by the documented split plan (traffic.rs stays at 2,521 production lines), checked the equivalence, the standoff handling, the pages and the measurement evidence, and ran the traffic tests (44 passed, 7 ignored). No finding.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T22:49Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the full scoped diff against 830e32f4, cached-decision equivalence, standoff handling, documentation, measurement outputs and baseline evidence. No new dependencies, public APIs or authorization/PII exposure were introduced. The earlier size finding remains resolved by the documented split plan and its valid task link. Ran the recorded after-build release binary: 44 traffic tests passed, 7 ignored. No findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

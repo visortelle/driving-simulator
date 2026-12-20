@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed all scoped changes against the acceptance criteria, system rules and changed documentation. Checked identity tracking, interpolation, lamps, camera visibility, replay handling, resource sharing and test isolation. No new authorization or PII surface was found. Tests were not rerun because they write files; the recorded headless pass was reviewed. Required visual evidence and the 50-vehicle Mac measurement remain missing.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "Required traffic screenshots have not been captured and inspected",
+      "where": "driving-simulator/game/tests/traffic_pictures.gd:38",
+      "claim": "Acceptance item 2 requires inspected pictures showing traffic across the views. The work log confirms that this harness has only exercised its headless refusal, and no traffic screenshots are present.",
+      "why": "Node assertions cannot establish that vehicles and lamps are visibly rendered correctly, particularly in the top and driver views.",
+      "how_to_verify": "Run traffic_pictures.tscn with a window through run.sh. Require TRAFFIC PICTURES OK, inspect the three view images and indicator close-ups, and record their paths and inspection results. Currently only the headless refusal is recorded.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "The required Mac measurement with 50 nearby vehicles is absent",
+      "where": "driving-simulator/game/tests/traffic_frames.gd:53",
+      "claim": "Acceptance item 5 requires a Mac frame-time measurement with 50 nearby vehicles published on the game's page. No measurement exists, and the work log reports at most 29 nearby vehicles in the stationary setup used by this harness.",
+      "why": "The renderer's cost at the required population remains unknown. Providing a harness that may time out below 50 vehicles does not satisfy the measurement criterion.",
+      "how_to_verify": "Run the windowed harness on the Mac using a reproducible drive that sustains at least 50 nearby vehicles. Require qualifying samples for each view and publish the timings, machine, date and command. Currently the documentation explicitly says this is unmeasured.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Concurrent traffic checks overwrite each other's replay fixtures",
+      "where": "driving-simulator/game/tests/traffic.gd:39",
+      "claim": "Every test instance writes and reads the same traffic_free.replay and traffic_district.replay paths. SimBridge.save_replay uses std::fs::write, which truncates the destination, so these fixtures are not isolated per run.",
+      "why": "Concurrent checks can read a partially written replay or another run's recording, causing intermittent load failures or invalidating the claim that the replay belongs to the drive being checked.",
+      "how_to_verify": "Run two instances with separate logs and synchronize one instance's replay load with the other's save. Both should consume their own complete recording; currently they target identical files and can interfere. Give each run a unique replay directory and repeat.",
+      "confidence": "high"
+    }
+  ]
+}

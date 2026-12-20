@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed all six changed documentation files against the base revision, implementation, test assertions and acceptance criteria. Round 1 findings F1, F3, F4 and F5 are corrected; F2 and F6 remain. All 19 scenes are listed. Registry checks returned no errors but flagged stale Open work; scoped Markdown lint passed. Godot scenes and full Vale lint were not run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Unfinished gaps still lack closing tasks",
+      "where": "docs/driving-simulator/sim-game/checks.md:138",
+      "claim": "Round 1 F2 remains unresolved. The manual instrument-cluster drive explicitly has no task. Export packaging and the credits notice likewise remain under README's Limits without closing tasks. Acceptance item 4 requires these unfinished items to be tracked or closed.",
+      "why": "The migration preserves unfinished work in prose without making its completion part of the registry.",
+      "how_to_verify": "Compare PROGRESS.md:44 and the base architecture's 'What is left open' with the current Known gaps and registry. Expect closing tasks or completion evidence for all three items; neither is present.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "Short route transitions do not span the whole stretch",
+      "where": "docs/driving-simulator/sim-game/drive.md:123",
+      "claim": "The page says a lane-change overlay uses all of a shorter stretch. route::overlay instead clamps both offsets independently: min(30, length) and min(10, length). For a stretch shorter than 10 m, both endpoints have the same longitudinal position, producing a sideways segment at its start.",
+      "why": "Road-network authors receive an incorrect description of the geometry drawn for short lane-change stretches.",
+      "how_to_verify": "Call the real route::overlay with two adjacent 5 m lanes, centred from (0,0) to (0,-5) and (3.25,0) to (3.25,-5), and a route changing between them. The documented behavior implies a diagonal across the stretch; the implementation returns [(0,0), (3.25,0), (3.25,-5)].",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "The generated Open work block remains stale",
+      "where": "docs/driving-simulator/sim-game/README.md:248",
+      "claim": "Round 1 F6 remains unresolved: the generated block is behind the registry, violating the acceptance requirement that the page receive no tracker finding.",
+      "why": "Readers see outdated task statuses and counts.",
+      "how_to_verify": "Run project-tracker/track check --no-git --json. It still reports docs.openwork for this README: 'the Open work list is behind the registry (track build)'.",
+      "confidence": "high"
+    }
+  ]
+}

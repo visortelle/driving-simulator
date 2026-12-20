@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the complete scoped changes, including both truncated files, against the spec, documentation, module boundaries, authorization and performance requirements. Ran 44 focused Rust tests and the recording measurement using existing binaries; all passed. Inspected the Godot check and saved pictures. This covers the declared driven-vehicle subset; the full every-unit acceptance remains open.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The documented gap threshold excludes a value the parser accepts",
+      "where": "docs/driving-simulator/sim-vehicles/description.md:201",
+      "claim": "The page says gaps of one millimetre or more are refused, but check_cover accepts an exact 1 mm gap.",
+      "why": "Vehicle authors receive an incorrect description of the validation boundary.",
+      "how_to_verify": "Split the sedan's body draw part into two parts with the original y/z extents, ending the left part at x=-0.0005 and starting the right at x=0.0005. Preserve its other tables and call VehicleParams::from_toml. The documentation predicts rejection; the real sim-headless parser accepted it and completed a one-tick drive. A 2 mm gap was rejected.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The simulation overview retains the previous recording duration",
+      "where": "docs/driving-simulator/sim-core/README.md:88",
+      "claim": "The overview still states 4 hours 44 minutes of quiet-district recording. With the added drawing data, the measured duration is 280.8 minutes, approximately 4 hours 41 minutes, as recording.md now correctly states.",
+      "why": "The overview overstates how much history remains available before the oldest intervals are discarded.",
+      "how_to_verify": "Run sim-server's ignored what_a_recording_costs test in release mode. The existing measurement binary reported the first discarded interval at tick 1,011,000 and a duration of 280.8 minutes, rather than the overview's 284 minutes.",
+      "confidence": "high"
+    }
+  ]
+}

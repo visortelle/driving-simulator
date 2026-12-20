@@ -1,0 +1,241 @@
+warning: Git tree '<repository>' is dirty
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling serde v1.0.229
+   Compiling thiserror v2.0.21
+   Compiling bytemuck v1.25.2
+   Compiling byteorder v1.5.0
+   Compiling heapless v0.8.0
+   Compiling rawpointer v0.2.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling foldhash v0.2.0
+   Compiling hash32 v0.3.1
+   Compiling wide v1.7.1
+   Compiling typenum v1.20.1
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling equivalent v1.0.3
+   Compiling log v0.4.35
+   Compiling winnow v1.0.5
+   Compiling smallvec v1.16.5
+   Compiling ena v0.14.4
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling downcast-rs v2.0.2
+   Compiling slab v0.4.12
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling either v1.19.0
+   Compiling static_assertions v1.1.0
+   Compiling sim-core v0.1.0 (<copy>/crates/sim-core)
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling hashbrown v0.17.1
+   Compiling bitflags v2.13.2
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling profiling v1.0.18
+   Compiling indexmap v2.14.2
+   Compiling cobs v0.3.0
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling rstar v0.13.1
+   Compiling ordered-float v5.5.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling num-complex v0.4.6
+   Compiling arrayvec v0.7.8
+   Compiling postcard v1.1.3
+   Compiling serde_arrays v0.2.0
+   Compiling road-network v0.1.0 (<copy>/crates/road-network)
+   Compiling simba v0.10.2
+   Compiling district-gen v0.1.0 (<copy>/crates/district-gen)
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1
+   Compiling rapier3d v0.36.1
+warning: method `steered` is never used
+  --> crates/sim-core/src/vehicle/hitch_spike.rs:76:8
+   |
+75 | impl Unit {
+   | --------- method in this implementation
+76 |     fn steered(&self) -> bool {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sim-core` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 32.43s
+     Running unittests src/lib.rs (<copy>/target/release/deps/sim_core-4bd637cb8e19bb5c)
+
+running 1 test
+
+The hitch measurement of T-2151 (README.md); build: release
+  the sedan built here against the game's car, largest relative difference of a wheel's numbers: 8.523229e-8
+
+heavy: tractor unit (7500 kg) with semi-trailer (32500 kg); on the hitch 10847 kg; axle loads in kg: towing [7009.0, 11338.0], trailer [7218.0, 7218.0, 7218.0]
+  H1 heavy   hitch gap, largest                                             0.0610 mm     (mark <= 5) ok
+  H1 heavy   speed of either body after the first second                   35.5949 mm/s   (mark <= 5) FAIL
+  H1 heavy   hitch angle after the first second                             0.0000 deg    (mark <= 0.05) ok
+  H1 heavy   height of body 0 against where it was placed                   0.6168 mm     (mark <= 10) ok
+  H1 heavy   height of body 1 against where it was placed                   0.1253 mm     (mark <= 10) ok
+  H1 heavy   pitch of the towing vehicle at the end                         0.0145 deg    (recorded)
+  H1 heavy   pitch of the trailer at the end                               -0.0023 deg    (recorded)
+  H1 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H2 heavy   seconds to reach the speed                                    39.2167 s      (recorded)
+  H2 heavy   braking distance                                              41.2076 m      (recorded)
+  H2 heavy   mean deceleration                                              6.0340 m/s2   (recorded)
+  H2 heavy   hitch gap, largest                                             0.1221 mm     (mark <= 20) ok
+  H2 heavy   hitch angle, largest                                           0.0000 deg    (mark <= 0.5) ok
+  H2 heavy   either body off the straight line                              0.0000 m      (mark <= 0.05) ok
+  H2 heavy   speed from 2 s after slowing below 0.3 m/s, to the end         0.0554 m/s    (mark <= 0.01) FAIL
+  H2 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H2b heavy  seconds to reach the speed                                    39.2167 s      (recorded)
+  H2b heavy  braking distance                                              42.4551 m      (recorded)
+  H2b heavy  mean deceleration                                              5.9014 m/s2   (recorded)
+  H2b heavy  hitch gap, largest                                             0.1221 mm     (mark <= 20) ok
+  H2b heavy  hitch angle when braking begins (the run counts from 0.3)      4.3602 deg    (mark >= 0.3) ok
+  H2b heavy  hitch angle when braking begins (the run counts to 3)          4.3602 deg    (mark <= 3) FAIL
+  H2b heavy  largest hitch angle while braking, over the angle it began with     0.9654 ratio  (mark <= 1.25) ok
+  H2b heavy  hitch angle at rest                                            0.0546 deg    (recorded)
+  H2b heavy  speed from 2 s after slowing below 0.3 m/s, to the end         0.0554 m/s    (mark <= 0.01) FAIL
+  H2b heavy  ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H3 heavy   hitch gap, largest                                             0.1879 mm     (mark <= 20) ok
+  H3 heavy   change of the hitch angle over the last 10 s                   0.0090 deg    (mark <= 0.1) ok
+  H3 heavy   hitch angle at the end                                        47.3468 deg    (recorded)
+  H3 heavy   hitch angle plain geometry gives                              45.7469 deg    (recorded)
+  H3 heavy   difference between the two                                     1.5999 deg    (mark <= 1.5) FAIL
+  H3 heavy   speed held                                                     9.6280 km/h   (recorded)
+  H3 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H4 heavy   hitch gap, largest                                             0.1221 mm     (mark <= 20) ok
+  H4 heavy   turning speed of either body, largest                          0.1234 rad/s  (mark <= 2) ok
+  H4 heavy   rate of the hitch angle against geometry, root mean square     0.5303 deg/s  (mark <= 1) ok
+  H4 heavy   the same over the geometric rate's root mean square            0.0976 ratio  (mark <= 0.15) ok
+  H4 heavy   geometric rate, root mean square                               5.4358 deg/s  (recorded)
+  H4 heavy   seconds driven                                                11.3333 s      (recorded)
+  H4 heavy   hitch angle at the end                                       -60.0683 deg    (recorded)
+  H4 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H5 heavy   hitch gap, largest                                             0.1222 mm     (mark <= 20) ok
+  H5 heavy   hitch angle, largest                                           4.6645 deg    (recorded)
+  H5 heavy   sideways move of the towing vehicle                            8.1050 m      (recorded)
+  H5 heavy   hitch angle 5 s after the swing                                0.0026 deg    (mark <= 0.5) ok
+  H5 heavy   the same less the angle a second earlier (falling: not above 0)    -0.0080 deg    (mark <= 0) ok
+  H5 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H6 heavy   hitch gap, largest                                             0.1258 mm     (mark <= 30) ok
+  H6 heavy   every number finite (1: yes)                                   1.0000        (mark >= 1) ok
+  H6 heavy   hitch angle when braking begins                                5.7006 deg    (recorded)
+  H6 heavy   hitch angle, largest while braking                             5.8852 deg    (recorded)
+  H6 heavy   hitch angle at rest                                            4.4705 deg    (recorded)
+  H6 heavy   seconds from braking to below 0.3 m/s                          2.4833 s      (recorded)
+  H6 heavy   roll of the trailer, largest                                   0.9874 deg    (recorded)
+  H6 heavy   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H7 heavy   two runs end with the same bytes (1: yes)                      1.0000        (mark >= 1) ok
+  H7 heavy   a run saved and restored at its middle too (1: yes)            1.0000        (mark >= 1) ok
+  H7 heavy   bytes of the state                                          4669.0000 bytes  (recorded)
+  H8 heavy   microseconds a tick, the towing vehicle alone                  1.4283 us     (recorded)
+  H8 heavy   microseconds a tick, with its trailer                          2.5339 us     (mark <= 50) ok
+  H8 heavy   what the trailer adds, over the towing vehicle alone           0.7740 ratio  (mark <= 1) ok
+  H8 heavy   bytes of the state, the towing vehicle alone                2095.0000 bytes  (recorded)
+  H8 heavy   bytes of the state, with its trailer                        4275.0000 bytes  (recorded)
+  H9 heavy   hitch gap after coupling again, largest                        0.1221 mm     (recorded)
+  H9 heavy   hitch gap 2 s after coupling again                             0.0000 mm     (recorded)
+  H9 heavy   speed of either body, largest                                 45.2268 mm/s   (recorded)
+  H9 heavy   the same bytes with a save and restore while uncoupled (1: yes)     1.0000        (mark >= 1) ok
+
+light: sedan (1450 kg) with caravan (1300 kg); on the hitch 67 kg; axle loads in kg: towing [844.0, 673.0], trailer [1233.0]
+  H1 light   hitch gap, largest                                             0.0610 mm     (mark <= 5) ok
+  H1 light   speed of either body after the first second                    7.6665 mm/s   (mark <= 5) FAIL
+  H1 light   hitch angle after the first second                             0.0000 deg    (mark <= 0.05) ok
+  H1 light   height of body 0 against where it was placed                   0.0856 mm     (mark <= 10) ok
+  H1 light   height of body 1 against where it was placed                   0.1182 mm     (mark <= 10) ok
+  H1 light   pitch of the towing vehicle at the end                        -0.0277 deg    (recorded)
+  H1 light   pitch of the trailer at the end                                0.0207 deg    (recorded)
+  H1 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H2 light   seconds to reach the speed                                    22.1167 s      (recorded)
+  H2 light   braking distance                                              47.4175 m      (recorded)
+  H2 light   mean deceleration                                              8.0919 m/s2   (recorded)
+  H2 light   hitch gap, largest                                             0.1221 mm     (mark <= 20) ok
+  H2 light   hitch angle, largest                                           0.0000 deg    (mark <= 0.5) ok
+  H2 light   either body off the straight line                              0.0000 m      (mark <= 0.05) ok
+  H2 light   speed from 2 s after slowing below 0.3 m/s, to the end         0.0077 m/s    (mark <= 0.01) ok
+  H2 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H2b light  seconds to reach the speed                                    22.1167 s      (recorded)
+  H2b light  braking distance                                              47.2929 m      (recorded)
+  H2b light  mean deceleration                                              8.0992 m/s2   (recorded)
+  H2b light  hitch gap, largest                                             0.1225 mm     (mark <= 20) ok
+  H2b light  hitch angle when braking begins (the run counts from 0.3)      2.0702 deg    (mark >= 0.3) ok
+  H2b light  hitch angle when braking begins (the run counts to 3)          2.0702 deg    (mark <= 3) ok
+  H2b light  largest hitch angle while braking, over the angle it began with     0.8920 ratio  (mark <= 1.25) ok
+  H2b light  hitch angle at rest                                           -0.0000 deg    (recorded)
+  H2b light  speed from 2 s after slowing below 0.3 m/s, to the end         0.0077 m/s    (mark <= 0.01) ok
+  H2b light  ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H3 light   hitch gap, largest                                             0.2517 mm     (mark <= 20) ok
+  H3 light   change of the hitch angle over the last 10 s                   0.0129 deg    (mark <= 0.1) ok
+  H3 light   hitch angle at the end                                        37.2985 deg    (recorded)
+  H3 light   hitch angle plain geometry gives                              39.4252 deg    (recorded)
+  H3 light   difference between the two                                     2.1267 deg    (mark <= 1.5) FAIL
+  H3 light   speed held                                                     9.8805 km/h   (recorded)
+  H3 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H4 light   hitch gap, largest                                             0.1235 mm     (mark <= 20) ok
+  H4 light   turning speed of either body, largest                          0.2534 rad/s  (mark <= 2) ok
+  H4 light   rate of the hitch angle against geometry, root mean square     0.1762 deg/s  (mark <= 1) ok
+  H4 light   the same over the geometric rate's root mean square            0.0174 ratio  (mark <= 0.15) ok
+  H4 light   geometric rate, root mean square                              10.1260 deg/s  (recorded)
+  H4 light   seconds driven                                                 5.7333 s      (recorded)
+  H4 light   hitch angle at the end                                       -60.1309 deg    (recorded)
+  H4 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H5 light   hitch gap, largest                                             0.1834 mm     (mark <= 20) ok
+  H5 light   hitch angle, largest                                           3.1710 deg    (recorded)
+  H5 light   sideways move of the towing vehicle                           15.1877 m      (recorded)
+  H5 light   hitch angle 5 s after the swing                                0.0000 deg    (mark <= 0.5) ok
+  H5 light   the same less the angle a second earlier (falling: not above 0)     0.0000 deg    (mark <= 0) ok
+  H5 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H6 light   hitch gap, largest                                             0.1236 mm     (mark <= 30) ok
+  H6 light   every number finite (1: yes)                                   1.0000        (mark >= 1) ok
+  H6 light   hitch angle when braking begins                                2.6088 deg    (recorded)
+  H6 light   hitch angle, largest while braking                             2.8499 deg    (recorded)
+  H6 light   hitch angle at rest                                            2.8499 deg    (recorded)
+  H6 light   seconds from braking to below 0.3 m/s                          1.7167 s      (recorded)
+  H6 light   roll of the trailer, largest                                   0.1199 deg    (recorded)
+  H6 light   ticks with a wheel's ray on something other than the ground: 0; with a spring capped: 0
+  H7 light   two runs end with the same bytes (1: yes)                      1.0000        (mark >= 1) ok
+  H7 light   a run saved and restored at its middle too (1: yes)            1.0000        (mark >= 1) ok
+  H7 light   bytes of the state                                          3443.0000 bytes  (recorded)
+  H8 light   microseconds a tick, the towing vehicle alone                  1.2780 us     (recorded)
+  H8 light   microseconds a tick, with its trailer                          1.9555 us     (mark <= 50) ok
+  H8 light   what the trailer adds, over the towing vehicle alone           0.5302 ratio  (mark <= 1) ok
+  H8 light   bytes of the state, the towing vehicle alone                1903.0000 bytes  (recorded)
+  H8 light   bytes of the state, with its trailer                        3291.0000 bytes  (recorded)
+  H9 light   hitch gap after coupling again, largest                        0.0610 mm     (recorded)
+  H9 light   hitch gap 2 s after coupling again                             0.0000 mm     (recorded)
+  H9 light   speed of either body, largest                                 10.0710 mm/s   (recorded)
+  H9 light   the same bytes with a save and restore while uncoupled (1: yes)     1.0000        (mark >= 1) ok
+
+bodies on more than four wheels:
+  W1 6 1     sideways speed at the rear axles, first ten ticks: +0.369 +0.239 +0.109 +0.029 +0.055 +0.031 +0.029 +0.018 +0.011 +0.002
+  W1 6 1     largest speed the other way, over the push                     0.0677 ratio  (recorded)
+  W1 6 1     seconds until below 1 % of the push for good                   0.8333 s      (recorded)
+  W1 6 4/n   sideways speed at the rear axles, first ten ticks: +0.369 +0.239 +0.109 +0.056 +0.047 +0.039 +0.030 +0.022 +0.014 +0.006
+  W1 6 4/n   largest speed the other way, over the push                     0.0665 ratio  (mark <= 0.05) FAIL
+  W1 6 4/n   seconds until below 1 % of the push for good                   0.8333 s      (mark <= 0.5) FAIL
+  W1 8 1     sideways speed at the rear axles, first ten ticks: +0.369 +0.239 +0.108 +0.017 +0.072 +0.011 +0.047 -0.001 +0.026 -0.013
+  W1 8 1     largest speed the other way, over the push                     0.0782 ratio  (recorded)
+  W1 8 1     seconds until below 1 % of the push for good                   0.8333 s      (recorded)
+  W1 8 4/n   sideways speed at the rear axles, first ten ticks: +0.369 +0.239 +0.108 +0.063 +0.050 +0.041 +0.032 +0.023 +0.015 +0.007
+  W1 8 4/n   largest speed the other way, over the push                     0.0664 ratio  (mark <= 0.05) FAIL
+  W1 8 4/n   seconds until below 1 % of the push for good                   0.8500 s      (mark <= 0.5) FAIL
+
+MARKS: 55 passed, 11 failed
+test vehicle::hitch_spike::hitch_spike ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 136 filtered out; finished in 0.57s
+
+exit=0

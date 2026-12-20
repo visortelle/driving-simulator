@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed all 14 data files, the provenance test, the scoped diff and all four documentation changes. Checked provenance against recorded source excerpts and spot-checked online sources. The existing compiled provenance test passed both tests; all 14 files retain identical non-comment lines. No production API, dependency, authorization or PII changes were introduced.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "Mixed grades are not consistently stated beside their values",
+      "where": "docs/driving-simulator/system-model.md:136",
+      "claim": "Rule 8 now says every value in a mixed-grade file has its grade beside it, but data/worlds/district.toml assigns C and D only through its header. Fields such as lane_width_m, pavement_m and speed_kmh have no adjacent grade.",
+      "why": "The documented convention differs from the example contributors will copy, leaving individual values dependent on a distant header for their classification.",
+      "how_to_verify": "Audit the numeric fields in data/worlds/district.toml against rule 8. Expected: adjacent grades for the mixed C/D values. Observed: grades appear only in the opening comment; the provenance test still passes because it checks header fields only.",
+      "confidence": "high"
+    }
+  ]
+}

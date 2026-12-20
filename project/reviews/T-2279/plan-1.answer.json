@@ -1,0 +1,174 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "The proposed getter and formatting preserve the simulation's ownership of the recorded speeds and fit the existing module boundaries. The replay and take-over test needs a material correction before build because it can inspect a hidden explanation from an earlier state. All 38 recorded scenarios and 18 existing targeted tests passed using the available prebuilt binaries. I changed nothing and did not build the proposed code or run Godot.",
+  "verified": [
+    {
+      "claim": "The contact explanation is still missing, and its prerequisite is complete.",
+      "where": "project/tasks/T-2279.md:13-16,59-69, project/tasks/T-2098.md:6, driving-simulator/game/fault_list.gd:52-74",
+      "holds": true,
+      "note": "The existing explanation contains only the fault's why text. The task explicitly excludes protocol changes and waiting for the map redesign."
+    },
+    {
+      "claim": "The protocol already carries an optional pair of f32 speeds in km/h.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:472-485, driving-simulator/crates/sim-protocol/src/codec.rs:8-19",
+      "holds": true,
+      "note": "The field was added in protocol version 9. The current version is 13. No message change is necessary."
+    },
+    {
+      "claim": "The player's incoming speed comes first, followed by the other vehicle's speed, with zero for parked traffic.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:410-423, driving-simulator/crates/sim-core/src/traffic.rs:171-177,446-451,476-501",
+      "holds": true,
+      "note": "The player speed uses the ground velocity captured before the physics step. The other speed uses the traffic vehicle's velocity or zero for a parked vehicle."
+    },
+    {
+      "claim": "The simulation assigns the pair only to vehicle contacts and the server passes it through unchanged.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:575-580,603-625, driving-simulator/crates/sim-server/src/convert.rs:311-322",
+      "holds": true,
+      "note": "Ordinary faults carry None. A training-ground parked obstacle is a separate fault kind."
+    },
+    {
+      "claim": "The existing server test compares the client's optional speed pair bit for bit with the simulation.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:253-311",
+      "holds": true,
+      "note": "The comparison is at lines 288-300. Both the shipped preset and the continuing-drive variant are covered, including absence of speeds on unrelated faults."
+    },
+    {
+      "claim": "The bridge lacks a speed getter and self.fault(index) reads the shown timeline state safely.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:590-627,1101-1104,1158-1164",
+      "holds": true,
+      "note": "The proposed lookup follows the existing getters. Negative and out-of-range indices resolve to None."
+    },
+    {
+      "claim": "PackedFloat32Array is already available through the pinned Godot bindings.",
+      "where": "driving-simulator/Cargo.toml:32-33, driving-simulator/crates/godot-bridge/src/lib.rs:467-475",
+      "holds": true,
+      "note": "The workspace pins gdext 0.5.5. The bridge already constructs this array type using copied().collect(), which is an available fallback for the proposed constructor."
+    },
+    {
+      "claim": "The proposed bridge and game responsibilities respect the simulator's architectural boundaries.",
+      "where": "docs/driving-simulator/system-model.md:80-87,218-222, docs/driving-simulator/modules.md:111-179,181-196",
+      "holds": true,
+      "note": "The getter exposes recorded state and leaves conversion and wording to the game. The four documented Rust contracts belong to sim-core. No new dependency, module, protocol field or migration is required."
+    },
+    {
+      "claim": "The bridge's measured size is 1,218 production lines, below the guide.",
+      "where": "docs/driving-simulator/modules.md:55-61, driving-simulator/crates/godot-bridge/src/lib.rs",
+      "holds": true,
+      "note": "The figure is the dated December 10 measurement. The current file has 1,260 physical lines and remains below the guide after the proposed addition."
+    },
+    {
+      "claim": "The new text can reuse the existing named placeholders, unit labels, conversion and rounding.",
+      "where": "driving-simulator/data/text/texts.csv:13,52,70,85-86,100-108,172-173, driving-simulator/game/texts.gd:24-52,65-83, driving-simulator/game/settings.gd:25-27,151-153",
+      "holds": true,
+      "note": "The proposed speed_text extraction preserves the existing whole-number conversion. The emergency-stop goal contains two occurrences of the speed within a longer sentence."
+    },
+    {
+      "claim": "The existing Rust text tests provide the proposed placeholder-checking pattern.",
+      "where": "driving-simulator/crates/sim-core/tests/texts.rs:75-123,598-626,877-888",
+      "holds": true,
+      "note": "The existing pattern compares a set of placeholder names. It does not establish which label owns each placeholder or detect repeated occurrences."
+    },
+    {
+      "claim": "Explanations are formatted when the list is filled, with no additional work on ordinary frames.",
+      "where": "driving-simulator/game/fault_list.gd:34-42,52-74,89-91, driving-simulator/game/main.gd:363-366,490-506,1037-1070",
+      "holds": true,
+      "note": "Opening the list and changing epoch while it is visible refill it. Unit changes alone leave its cached explanations untouched. The extra work scales linearly with the number of faults per fill."
+    },
+    {
+      "claim": "The proposed exercise copy and traffic seed reproduce the contact scenario's setup.",
+      "where": "driving-simulator/data/scenarios/district-contact.toml:6-15, driving-simulator/data/scenarios/starts/training-ground-125-outer.toml:6-9, driving-simulator/game/main.gd:30-36,224-249, driving-simulator/crates/godot-bridge/src/lib.rs:1195-1219",
+      "holds": true,
+      "note": "The start, sedan, rules, profile and drive seed match. The exercise-relative path resolves to the same traffic data with seed 7."
+    },
+    {
+      "claim": "The exercise equality and traffic-file checks can follow existing test helpers.",
+      "where": "driving-simulator/crates/sim-core/tests/exercise.rs:84-115, driving-simulator/game/tests/district_route_quiet.toml:1-12, driving-simulator/crates/sim-server/src/scenario.rs:210-227",
+      "holds": true,
+      "note": "Exercise equality and resolved traffic identity need separate assertions as proposed."
+    },
+    {
+      "claim": "same_setup compares the entire car, exercise, rules and world exactly.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:339-398, driving-simulator/crates/sim-server/src/convert.rs:325-370",
+      "holds": false,
+      "note": "The car comparison uses its drawn VehicleInfo with the name cleared. Engine and grip values may differ. Exercise, rules and world equality are checked. The proposed fixture remains suitable."
+    },
+    {
+      "claim": "The district pack, lockstep Host and GetReplay example can be built from existing patterns.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:31-51,277-300, driving-simulator/crates/sim-server/examples/replay_after_a_fault.rs:28-55",
+      "holds": true,
+      "note": "The planned example can independently compare the client and simulation before writing the replay and its expected speed bits."
+    },
+    {
+      "claim": "Loading a replay runs its entire input sequence once for verification.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:220-232, driving-simulator/crates/sim-core/src/replay.rs:24-25,161-186,291-330",
+      "holds": false,
+      "note": "The bridge comment summarizes the cost. The implementation verifies inputs through the last stored key frame. Seeking reconstructs the remaining ticks as needed. The proposed timeout still needs measurement."
+    },
+    {
+      "claim": "The existing check provides a real non-contact fault, run-folder validation and replay test pattern.",
+      "where": "driving-simulator/game/tests/row_gone.gd:19-54,70-95,119-145,162-201",
+      "holds": true,
+      "note": "It also explicitly waits for the seek and opens the list again before inspecting it, steps missing from the proposed replay comparison."
+    },
+    {
+      "claim": "The proposed replay and take-over sequence establishes that the explanation belongs to the new state.",
+      "where": "project/reviews/T-2279/plan-1.md:123-138, driving-simulator/game/main.gd:363-366,509-520,573-583, driving-simulator/game/fault_list.gd:77-91, driving-simulator/crates/sim-server/src/host.rs:400-414",
+      "holds": false,
+      "note": "Choosing a row hides the list while retaining its previous text. A seek clears events, including Finished. Automatic refilling requires a visible list."
+    },
+    {
+      "claim": "The picture helper verifies saved PNGs and writes a manifest.",
+      "where": "driving-simulator/game/main.gd:1422-1477",
+      "holds": true,
+      "note": "It verifies readability, dimensions and camera identity. The manifest contains current vehicle and instrument speeds, with no recorded contact pair or explanation visibility."
+    },
+    {
+      "claim": "The change introduces no network access and the speeds can be seen only by the person who drove.",
+      "where": "driving-simulator/crates/sim-server/src/lib.rs:127-139, driving-simulator/crates/godot-bridge/src/lib.rs:205-233,1230",
+      "holds": false,
+      "note": "Communication is local and in-process. Anyone able to open a compatible local recording can see its speeds. There is no driver identity check."
+    },
+    {
+      "claim": "Checks write only under local/checks/.",
+      "where": "driving-simulator/run.sh:11-30, driving-simulator/README.md:202-208",
+      "holds": false,
+      "note": "The proposed check's artifacts can be confined there. The launcher also builds the bridge, generates local/worlds, uses local/godot-home and may import new script UID files."
+    },
+    {
+      "claim": "The planned edits leave the simulation build ID unchanged and there are 38 recorded drives.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15-24,37-65, driving-simulator/data/scenarios/",
+      "holds": true,
+      "note": "This holds with the same compiler version and unchanged hashed sources and manifests. All 38 existing scenarios passed the read-only baseline run. Post-change byte equality remains to be demonstrated."
+    },
+    {
+      "claim": "The cited overlapping work is still in the stated phase.",
+      "where": "project/tasks/T-2088.md:6, project/tasks/T-2107.md:6, project/tasks/T-2265.md:6, project/tasks/T-2276.md:6, project/tasks/T-2277.md:6, project/reviews/T-2280/plan-1.md:14-23",
+      "holds": false,
+      "note": "T-2088 has reached review. The other cited review work remains present, T-2107 is in progress, and T-2280 plans overlapping bridge and documentation edits. Recheck the checkout before the comparison runs."
+    },
+    {
+      "claim": "The two documentation gaps exist and the quoted hashes and page measurements describe the current checkout.",
+      "where": "project/reviews/T-2279/plan-1.md:215-238, docs/driving-simulator/sim-game/README.md:142,231, docs/driving-simulator/sim-game/drive.md:174-192, docs/driving-simulator/sim-game/checks.md:62-67,96-112, docs/driving-simulator/sim-traffic/README.md:278, project-tracker/packages/core/src/docshape.ts:39,844-849",
+      "holds": false,
+      "note": "Both gaps remain. At the final check, 21 of 24 hash prefixes matched. The three sim-game pages changed. Tracker sizes are now 13,070 for drive, 16,626 for checks, 19,622 for the game README and 19,888 for the traffic README. The game README now counts 24 checks, 21 without a screen."
+    }
+  ],
+  "disagreements": [
+    "Revise §5.5c and §5.5e–g so the test proves the visible explanation belongs to the requested recording and tick. play_from queues a request, choosing a row closes the list, and close leaves the previous explanation in memory. A seek produces no Finished event to reopen it. The proposed comparison can therefore read stale text or take over before reaching the contact. After each seek, wait with a bounded timeout for its new epoch and exact target tick. Reopen or refill the list, assert visibility and matching list epoch, then compare the row, speed bits and explanation. After take-over, require a new live epoch at that same tick and repeat those assertions. Refill after each unit switch before capturing pictures. Follow driving-simulator/game/tests/row_gone.gd:119-145,162-173 and driving-simulator/crates/godot-bridge/src/lib.rs:235-241,277-284."
+  ],
+  "missing": [
+    "Assert each English label against its independently computed expected value in both units. Constructing the expected explanation from the production template would also accept a template with the two placeholders exchanged.",
+    "Include the existing settings regression in the verification commands. driving-simulator/game/tests/settings.gd:1145-1152 already checks the shared formatter in both a goal and a fault explanation.",
+    "Update the outstanding contact-speed statement in driving-simulator/PROGRESS.md:188-192 and add the new replay example to the checks page's code references alongside the existing example at docs/driving-simulator/sim-game/checks.md:22-26.",
+    "Record the coordinating session's actual pictures and comparison results before ticking acceptance item 3 of [T-2279](http://127.0.0.1:4400/t/T-2279). The draft handoff currently lists that evidence as skipped.",
+    "Register the implementation and test paths on the task, including the new Godot scene and its script UID. Document the getter's ordering, empty result and invalid-index behavior on the drive page."
+  ],
+  "risks": [
+    "The district contact's other vehicle is nearly stationary, as driving-simulator/crates/sim-server/tests/scenarios.rs:354-369 establishes. Both unit displays round that speed to zero. A focused check with two distinct nonzero speeds would catch a conversion error affecting only the second value.",
+    "The observed contact occurred at tick 4089 and the recording ended at 4335. Read both from the generated evidence and replay state, keeping those two moments distinct.",
+    "The Godot frame limit can exit successfully before the test finishes. Require the current run's CONTACT DETAILS OK line as well as a successful exit, and measure the frame allowance on the actual run.",
+    "The existing panel has a fixed position and minimum sizes. Check the rendered explanation and hint at both planned resolutions after layout settles. A verified PNG alone cannot establish readability.",
+    "Concurrent simulator and documentation edits can invalidate the before-and-after comparison or overwrite another task's findings. Refresh the relevant hashes, check the compiler version and edit the latest pages by their content."
+  ]
+}

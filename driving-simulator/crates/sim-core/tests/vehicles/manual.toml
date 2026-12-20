@@ -1,0 +1,165 @@
+# A vehicle for the tests, with a manual gearbox: the recorded drives data/scenarios/manual-*.toml drive it too. It stands
+# in a test folder, never in data/vehicles, so the game's menu does not list it. Read by sim-core's tests/drivetrain.rs,
+# src/vehicle/params_tests.rs, src/vehicle/force_tests.rs and src/lib.rs, and through those drives by sim-server's
+# tests/scenarios.rs and tests/drivetrain_drives.rs.
+#
+# The mechanical values apart from the drivetrain are data/vehicles/sedan.toml's as of 2026-12-10, with the
+# sources and the grades given there: so the two drive alike but for their drivetrains. The drivetrain's numbers are
+# invented for the tests and copy no vehicle.
+#
+# Source: data/vehicles/sedan.toml for the rest; none for the drivetrain. Licence: values written for this project.
+# Date: 2026-12-10. Grade: D, a choice of the tests, for every value of the drivetrain; the sedan's grades for the rest.
+# Source: drawing, lamps and eye from data/vehicles/sedan.toml. Licence: written for this project.
+# Date: 2026-12-11. Grade: D.
+# Source: mirrors from SPEC-sim-vehicles, invented for this project. Licence: values written for this project.
+# Date: 2026-12-13. Grade: D.
+# Source: starter invented for these tests. Licence: values written for this project.
+# Date: 2026-12-14. Grade: D.
+
+name = "Manual test vehicle"
+class = "car"
+
+[body]
+mass_kg = 1450.0
+length_m = 4.70
+width_m = 1.80
+height_m = 1.45
+ground_clearance_m = 0.15
+centre_of_mass_height_m = 0.55
+front_axle_load_share = 0.60
+
+[[axle]]
+group = "front"
+behind_first_m = 0.0
+track_m = 1.56
+steer = 1.0
+driven = true
+tyres = "single"
+liftable = false
+radius_m = 0.32
+width_m = 0.21
+stiffness_n_per_m = 30000.0
+damping_compression_ns_per_m = 2500.0
+damping_rebound_ns_per_m = 4000.0
+travel_m = 0.08
+brake_share = 0.70
+handbrake = false
+
+[[axle]]
+group = "rear"
+behind_first_m = 2.70
+track_m = 1.56
+steer = 0.0
+driven = false
+tyres = "single"
+liftable = false
+radius_m = 0.32
+width_m = 0.21
+stiffness_n_per_m = 30000.0
+damping_compression_ns_per_m = 2500.0
+damping_rebound_ns_per_m = 4000.0
+travel_m = 0.08
+brake_share = 0.30
+handbrake = true
+
+[[shape]]
+from_m = [-0.90, 0.15, -2.35]
+to_m = [0.90, 1.45, 2.35]
+
+[tyres]
+friction = 1.0
+rolling_resistance = 0.012
+
+[drivetrain]
+scheme = "manual"
+
+[drivetrain.engine]
+idle_rpm = 800.0
+stall_rpm = 400.0
+max_rpm = 6000.0                      # above it the full torque is cut
+inertia_kgm2 = 0.20
+governor_nm_per_rad_s = 5.0           # what the idle governor adds for each rad/s below idle
+governor_max_nm = 60.0
+full_torque_nm = [[800.0, 120.0], [2000.0, 170.0], [4000.0, 180.0], [6000.0, 140.0]]    # [revolutions a minute, N·m]
+holding_torque_nm = [[0.0, 15.0], [800.0, 20.0], [3000.0, 40.0], [6000.0, 70.0]]
+
+[drivetrain.clutch]
+max_torque_nm = 300.0
+bite_range = [0.35, 0.65]             # of the pedal's travel: the largest torque up to 0.35, none from 0.65
+
+[drivetrain.gearbox]
+ratios = [3.6, 2.1, 1.4, 1.0, 0.78]   # the first gear first
+reverse_ratio = 3.4
+final_drive = 4.4
+efficiency = 0.92
+window_rpm = 150.0                    # a slot is taken without the clutch when the speeds fit within this
+
+[drivetrain.starter]
+lock = "clutch"
+time_s = 1.0
+speed_rpm = 250.0
+wait_s = 3.0
+wait_factor = 3.0
+
+[brakes]
+max_force_n = 14000.0
+handbrake_force_n = 3000.0
+
+[steering]
+max_angle_deg = 35.0
+turns_lock_to_lock = 2.8
+half_angle_speed_kmh = 40.0
+rate_deg_per_s = 90.0
+
+[aero]
+drag_area_m2 = 0.62
+
+[controls]
+indicator_flashes_per_minute = 90.0
+indicator_cancel_arm_deg = 5.0
+indicator_cancel_release_deg = 2.0
+
+# The drawing, in the unit's frame as the shape above: the car as the game drew it before T-2209, each number worked
+# out from the formulas game/car_model.gd then had for every car, to the millimetre.
+# D: the driver's eye, where the game's camera stood, 0.37 m left of the middle line and 0.62 m above the centre of mass.
+[cab]
+eye_m = [-0.37, 1.17, 0.28]
+
+[[cab.mirror]]
+look = "left_mirror"
+centre_m = [-1.01, 1.06, -0.49]
+normal = [0.301, 0.018, 0.953]
+width_m = 0.18
+height_m = 0.11
+
+[[cab.mirror]]
+look = "centre_mirror"
+centre_m = [0.00, 1.32, -0.55]
+normal = [-0.186, -0.130, 0.974]
+width_m = 0.24
+height_m = 0.07
+
+[[cab.mirror]]
+look = "right_mirror"
+centre_m = [1.01, 1.06, -0.49]
+normal = [-0.472, -0.005, 0.882]
+width_m = 0.18
+height_m = 0.11
+
+# D: the lamps at seven tenths of the way from the body part's floor to its top, on the front and rear faces.
+[lamps]
+front_m = 0.746
+rear_m = 0.746
+
+# D: the body from 0.85 of a wheel's radius above the shape's floor, so the wheels show below it as through wheel
+# arches, up to 0.45 of the way to the roof.
+[[draw]]
+role = "body"
+from_m = [-0.90, 0.422, -2.35]
+to_m = [0.90, 0.885, 2.35]
+
+# D: the cabin above it, 0.9 of the width and 0.525 of the length, 0.188 m behind the middle.
+[[draw]]
+role = "glass"
+from_m = [-0.81, 0.885, -1.046]
+to_m = [0.81, 1.45, 1.422]

@@ -1,0 +1,12 @@
+# road-network: the road network the simulation reads (lanes, junction paths, signals, signs), its pack file and
+# the lane matching. No Godot, no knowledge of how a network was made.
+[package]
+name = "road-network"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+postcard.workspace = true
+serde.workspace = true

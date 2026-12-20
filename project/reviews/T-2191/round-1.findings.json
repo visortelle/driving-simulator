@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the full scoped diff, cached-decision equivalence, standoff handling, documentation, recorded measurement evidence, and module boundaries. No new authorization, PII, or public API exposure was introduced. The existing release binary passed 44 traffic tests, including the new equivalence test; 7 were ignored. Benchmarks and baseline comparisons were reviewed through the work log, not independently rerun.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Traffic crosses the module-size trigger without a documented disposition",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1860",
+      "claim": "This change increases the traffic module from 2,488 to 2,521 production lines. No split plan or written exception is recorded in modules-standing.md or its linked pages, as shared module rule 3 requires above 2,500 lines.",
+      "why": "The module now exceeds the agreed review-size limit without documenting how its growing review and maintenance cost will be addressed or accepted.",
+      "how_to_verify": "Apply tools/module-graph.py's count(code_only(source)) to traffic.rs at ad94947573d02b40ee9b5393e037fd8587d204b8 and in the working tree. Observed production counts are 2,488 and 2,521, excluding test code. Check modules-standing.md and its linked dispositions: expected a traffic split plan or cohesion exception; none is present.",
+      "confidence": "high"
+    }
+  ]
+}

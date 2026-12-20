@@ -1,0 +1,122 @@
+# Area ownership — who answers for each area word on a task, and where that area's work lands.
+# Validated by `track check`; shown by `track areas`; `track areas codeowners` generates CODEOWNERS
+# from it once D-0094 (the GitHub-plan question behind branch protection) is decided.
+#
+# id         the word tasks carry in `area:` — every area in use is declared here, so a task with an
+#            area missing from this file raises area.unknown
+# kind       capability (it has a page: a product capability inside its domain's folder, a
+#            tooling capability directly under docs/tooling), process (a word for work that has
+#            no page: spec, backend, tooling, e2e) or retired (history: its tasks carry its
+#            successor, buck2's and janusgraph's excepted) — D-0127
+# domain     a product capability's domain, one of the nine of D-0127: data, access, safety,
+#            discovery, community, plans, events, operations, interfaces; a tooling capability, a
+#            process word and a retired word have none
+# project    the project slug in projects.yaml; null for a process or retired word without a successor
+# owner      who answers for it: a git / GitHub handle, without the `@`
+# reviewers  who else reviews its changes; empty while one person builds
+# paths      repo-relative directories and files its work lands in. Descriptive, not a partition:
+#            areas are features and the directories are modules, so several areas land in
+#            awsmdb/server/src/graph/service. A task whose links.code lies outside its own area's paths
+#            raises area.paths, which names this owner and these reviewers; an empty list says the
+#            area has no code yet, and nothing of its tasks is judged until it has.
+#
+# The lists were read from the links.code of today's tasks (2026-10-17) and collapsed to the
+# directories that hold them, so the file says where the work has gone, not where it should go.
+areas:
+  - id: sim-core
+    title: 'The simulation: the fixed step, snapshots and replays, the messages and the server'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/crates/sim-core
+      - driving-simulator/crates/sim-protocol
+      - driving-simulator/crates/sim-server
+  - id: sim-game
+    title: 'The game: the Godot client, its views and the bridge to the simulation'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/game
+      - driving-simulator/crates/godot-bridge
+  - id: sim-market
+    title: Players, the public demo, the stores and accounts
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths: []
+  - id: sim-packs
+    title: Countries and cities as packs of data
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/data
+  - id: sim-platforms
+    title: 'Platforms and the folder: building, running, measuring, licences and records'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/run.sh
+      - driving-simulator/README.md
+      - driving-simulator/THIRD_PARTY.md
+      - driving-simulator/Cargo.toml
+      - driving-simulator/Cargo.lock
+      - driving-simulator/PROGRESS.md
+      - driving-simulator/development-plan.md
+      - driving-simulator/docs
+      - driving-simulator/reviews
+  - id: sim-rules
+    title: 'Driving rules: exercises, the fault engine, presets and country profiles'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/crates/sim-core/src/judge.rs
+      - driving-simulator/crates/sim-core/src/rules.rs
+      - driving-simulator/crates/sim-core/src/profile.rs
+      - driving-simulator/crates/sim-core/src/street.rs
+      - driving-simulator/crates/sim-core/src/exercise.rs
+      - driving-simulator/data/rules
+      - driving-simulator/data/exercises
+      - driving-simulator/data/text
+      - driving-simulator/data/scenarios
+  - id: sim-traffic
+    title: 'Other road users: drivers and people on foot'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/crates/sim-core/src/traffic.rs
+      - driving-simulator/crates/sim-core/src/traffic_tests.rs
+      - driving-simulator/data/traffic
+  - id: sim-vehicles
+    title: 'The car: its physics, controls and switches'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/crates/sim-core/src/vehicle
+      - driving-simulator/crates/sim-core/src/drivetrain
+      - driving-simulator/crates/sim-core/src/controls.rs
+      - driving-simulator/data/vehicles
+  - id: sim-world
+    title: 'The world: the road network, the district generator and routes'
+    kind: capability
+    project: driving-simulator
+    owner: visortelle
+    reviewers: []
+    paths:
+      - driving-simulator/crates/road-network
+      - driving-simulator/crates/district-gen
+      - driving-simulator/data/worlds

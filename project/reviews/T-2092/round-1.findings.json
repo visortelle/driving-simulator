@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the scoped documentation changes against the vehicle, controls, input, physics, protocol and restore code, existing tests, sedan data, progress record and handoff. Markdownlint passed; the page is within its size budget. Registry checking found an unfinished Open work block. Runtime tests and Vale were not rerun. No production code, authorization boundary or runtime cost changes.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "Generate the Open work list before handoff",
+      "where": "docs/driving-simulator/sim-vehicles/README.md:225",
+      "claim": "The Open work block is empty despite open tasks in this capability. This fails the acceptance requirement that track check report no finding on the page.",
+      "why": "Readers cannot see the capability's pending work, and the documentation remains behind the registry.",
+      "how_to_verify": "Run project-tracker/track check --no-git --json. Expected: no finding for this page. Observed: docs.openwork, 'the Open work list is behind the registry (track build)'.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "Link or generate the sedan parameter reference",
+      "where": "docs/driving-simulator/sim-vehicles/README.md:139",
+      "claim": "The handwritten table duplicates the values and grades already maintained in sedan.toml, contrary to documentation principle 6: generate what a source already states rather than copying it by hand.",
+      "why": "Vehicle tuning now requires maintaining two copies of the same reference data, allowing the capability page to drift from the shipped model.",
+      "how_to_verify": "Compare the table with driving-simulator/data/vehicles/sedan.toml and inspect its generation markers. Expected: a source link or generated reference. Observed: an ungenerated table repeating the source values and grades.",
+      "confidence": "high"
+    }
+  ]
+}

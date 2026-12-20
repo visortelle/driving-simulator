@@ -1,0 +1,161 @@
+# Vehicle "sedan", version 0: a generic mid-size front-drive family saloon (no real model is copied).
+# Read by sim-core (VehicleParams). Units are in the key names. An axle's springs and dampers are given per wheel; the
+# forces, like every other value, are for the whole car.
+#
+# Provenance (development-plan.md, "Every number has a source"). Grades: B = typical published value for the
+# class, rounded, from the source cited; C = estimate or tuned in this slice to meet the brief's targets (0-100 km/h
+# in 8-12 s, 100-0 km/h in 35-45 m), checked by crates/sim-core/tests/vehicle.rs; D = a design choice: the drawing,
+# the car as the game drew every car before a file gave its drawing. Each value's grade is beside it, a B with its
+# source's tag, or at the head of its table; a value once graded B that the sources read do not support is C, with the
+# reason.
+# Source: [saloons] the infoboxes of four front-drive mid-size saloons on Wikipedia, the Toyota Camry (XV70),
+# Volkswagen Passat (B8), Opel Insignia (second generation) and Peugeot 508 (second generation): length 4.75 to
+# 4.91 m, width 1.83 to 1.86 m, height 1.40 to 1.46 m, wheelbase 2.79 to 2.83 m, kerb weight 1,367 to 1,761 kg,
+# each front-wheel drive in its base form; [tyre] Directive 92/23/EEC, Annex II, 2.14, 2.15 and 2.17.1.3
+# (legislation.gov.uk): the section height is the aspect ratio times the section width, the outer diameter the
+# rim's plus twice the height, rim 16 is 406 mm; [TRL] R F Lambourn and A Wesley, Comparison of motorcycle and car
+# tyre/road friction, TRL PPR496 (2010), page 13: the car tyre's peak on dry hot rolled asphalt 0.93 to 1.12; [Crr]
+# Wikipedia, Rolling resistance, its table: ordinary car tyres on concrete 0.010 to 0.015 (after Gillespie,
+# Fundamentals of Vehicle Dynamics, p. 117); [R48] UN Regulation No. 48, paragraph 6.5.9, in its Revision 12 as
+# Appendix A of Australian Design Rule 13/00 (legislation.gov.au, F2005L03991). Licence: values written for this
+# project; a B value is a figure restated from its source, no text copied. The sources' terms: Wikipedia, CC BY-SA
+# 4.0; legislation.gov.uk, the Open Government Licence v3.0; TRL, "Copyright Transport Research Laboratory March
+# 2010"; the Australian register's page states none. Date: 2026-11-15 for every value but those under [controls],
+# 2026-11-16 (PROGRESS.md, step 2 of the first slice and step 1 of slice 2); the values then graded B checked
+# against the sources 2026-12-07; the file written in the description's new form 2026-12-09, every value above kept
+# with its grade and the values the form adds graded beside them; the drawing, the file's last tables, 2026-12-11.
+# Source: mirrors from SPEC-sim-vehicles, invented for this project. Licence: values written for this project.
+# Date: 2026-12-13. Grade: D.
+# Source: starter lock from SPEC-sim-vehicles, duration estimated for the game. Licence: written for this project.
+# Date: 2026-12-14. Grades: D for the lock and C for the duration.
+
+name = "Family sedan"
+class = "car"                     # what the rules will judge it as: a passenger car
+
+[body]
+mass_kg = 1450.0                  # B [saloons]: kerb weight of mid-size saloons; the saloons read, 1,367 to 1,761 kg
+length_m = 4.70                   # C: class length, 4.6 to 4.9 m; shorter than the saloons read, 4.75 to 4.91 m
+width_m = 1.80                    # C: class width without mirrors; narrower than the saloons read, 1.83 to 1.86 m
+height_m = 1.45                   # B [saloons]: class height, ground to roof
+ground_clearance_m = 0.15         # C: class ground clearance; Wikipedia's Ground clearance: a road car 0.16 to 0.17 m
+centre_of_mass_height_m = 0.55    # C: passenger cars, roughly 0.5 to 0.6 m; no source read for the class
+front_axle_load_share = 0.60      # C: front-drive saloons carry about 60 % on the front axle; no source read
+
+[[axle]]
+group = "front"
+behind_first_m = 0.0              # the first axle: 0 by definition
+track_m = 1.56                    # C: class track width; no source read gives it
+steer = 1.0                       # C: the front wheels take all of the steering angle; no source read
+driven = true                     # B [saloons]: each is front-wheel drive in its base form
+tyres = "single"
+liftable = false
+radius_m = 0.32                   # B [tyre]: 205/55 R16 tyre, 0.316 m
+width_m = 0.21                    # B [tyre]: 205 mm tyre; drawing only
+stiffness_n_per_m = 30000.0       # C: wheel rate for a ride frequency near 1.3 to 1.6 Hz
+damping_compression_ns_per_m = 2500.0  # C: about 0.3 of critical damping per corner
+damping_rebound_ns_per_m = 4000.0      # C: about 0.5 of critical damping per corner
+travel_m = 0.08                   # C: bump travel above the static position
+brake_share = 0.70                # C: front brake bias of front-drive cars, 0.65 to 0.75; no source read
+handbrake = false                 # C: rear wheels only
+
+[[axle]]
+group = "rear"
+behind_first_m = 2.70             # C: class wheelbase; shorter than the saloons read, 2.79 to 2.83 m
+track_m = 1.56                    # C: class track width; no source read gives it
+steer = 0.0                       # C: the rear wheels do not steer; no source read
+driven = false                    # B [saloons]: each is front-wheel drive in its base form
+tyres = "single"
+liftable = false
+radius_m = 0.32                   # B [tyre]: 205/55 R16 tyre, 0.316 m
+width_m = 0.21                    # B [tyre]: 205 mm tyre; drawing only
+stiffness_n_per_m = 30000.0       # C: wheel rate for a ride frequency near 1.3 to 1.6 Hz
+damping_compression_ns_per_m = 2500.0  # C: about 0.3 of critical damping per corner
+damping_rebound_ns_per_m = 4000.0      # C: about 0.5 of critical damping per corner
+travel_m = 0.08                   # C: bump travel above the static position
+brake_share = 0.30                # C: what the front bias leaves
+handbrake = true                  # C: rear wheels only
+
+# What collides: the body, as its numbers above give it, from the car's middle line, from the ground and from midway
+# between the axles.
+[[shape]]
+from_m = [-0.90, 0.15, -2.35]     # C: half the width, the ground clearance, half the length
+to_m = [0.90, 1.45, 2.35]         # C: half the width; B [saloons]: the height; C: half the length
+
+[tyres]
+friction = 1.0                    # B [TRL]: dry asphalt, peak friction coefficient about 0.9 to 1.1
+rolling_resistance = 0.012        # B [Crr]: car tyres on asphalt, 0.010 to 0.015 (the source's row: on concrete)
+
+[drivetrain]
+scheme = "automatic_v0"           # a force and a power at the wheels, no gears
+max_force_n = 5000.0              # C: tractive force at the wheels in the lowest gear, tuned
+max_power_kw = 85.0               # C: power at the wheels (about 100 kW at the engine), tuned
+reverse_max_speed_kmh = 20.0      # C: speed held by the reverse gear
+
+[drivetrain.starter]
+lock = "park_or_neutral"
+time_s = 0.8
+
+[brakes]
+max_force_n = 14000.0             # C: tuned for about 1 g on a dry road with ABS
+handbrake_force_n = 3000.0        # C: rear wheels only
+
+[steering]
+max_angle_deg = 35.0              # C: road-wheel lock, giving a turning circle near 11 m; no source read for the angle
+turns_lock_to_lock = 2.8          # C: twice the lock at about 14.4 to 1; no source read for it; nothing reads it yet
+half_angle_speed_kmh = 40.0       # C: speed at which the largest angle is halved (keyboard-friendly limit)
+rate_deg_per_s = 90.0             # C: how fast the road wheels turn
+
+[aero]
+# The drag coefficient is inside the 0.25 to 0.3 that Wikipedia's Automobile drag coefficient gives the average
+# modern car, but no source read gives the frontal area.
+drag_area_m2 = 0.62               # C: drag coefficient 0.28 times frontal area 2.2 square metres
+
+[controls]
+indicator_flashes_per_minute = 90.0   # B [R48]: UN Regulation No. 48 asks for 90 plus or minus 30 flashes a minute
+indicator_cancel_arm_deg = 5.0        # C: road-wheel angle toward the indicated side that arms the self-cancel
+indicator_cancel_release_deg = 2.0    # C: road-wheel angle below which an armed indicator cancels
+
+# The drawing, in the unit's frame as the shape above: the car as the game drew it before T-2209, each number worked
+# out from the formulas game/car_model.gd then had for every car, to the millimetre.
+# D: the driver's eye, where the game's camera stood, 0.37 m left of the middle line and 0.62 m above the centre of mass.
+[cab]
+eye_m = [-0.37, 1.17, 0.28]
+
+[[cab.mirror]]
+look = "left_mirror"
+centre_m = [-1.01, 1.06, -0.49]
+normal = [0.301, 0.018, 0.953]
+width_m = 0.18
+height_m = 0.11
+
+[[cab.mirror]]
+look = "centre_mirror"
+centre_m = [0.00, 1.32, -0.55]
+normal = [-0.186, -0.130, 0.974]
+width_m = 0.24
+height_m = 0.07
+
+[[cab.mirror]]
+look = "right_mirror"
+centre_m = [1.01, 1.06, -0.49]
+normal = [-0.472, -0.005, 0.882]
+width_m = 0.18
+height_m = 0.11
+
+# D: the lamps at seven tenths of the way from the body part's floor to its top, on the front and rear faces.
+[lamps]
+front_m = 0.746
+rear_m = 0.746
+
+# D: the body from 0.85 of a wheel's radius above the shape's floor, so the wheels show below it as through wheel
+# arches, up to 0.45 of the way to the roof.
+[[draw]]
+role = "body"
+from_m = [-0.90, 0.422, -2.35]
+to_m = [0.90, 0.885, 2.35]
+
+# D: the cabin above it, 0.9 of the width and 0.525 of the length, 0.188 m behind the middle.
+[[draw]]
+role = "glass"
+from_m = [-0.81, 0.885, -1.046]
+to_m = [0.81, 1.45, 1.422]

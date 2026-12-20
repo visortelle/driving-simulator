@@ -1,0 +1,121 @@
+{
+  "task": "T-2084",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-06T13:58Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped diff, changed documentation, filed tasks and decisions, owner statements, and recorded test results. Read-only checks confirmed 0 registry errors, 291 existing warnings, correct project routing, and 263 pages passing Markdown lint. Four planning/documentation issues remain.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Preserve the company-wide gate rule for tracker changes",
+          "where": "project/tasks/T-2119.md:63",
+          "claim": "This acceptance item requires tracker-only changes to skip the simulator group. The existing gate contract explicitly makes project-tracker a company-wide folder whose changes run every group.",
+          "why": "Implementing this criterion would require weakening the established gate policy and contradicting its existing regression test.",
+          "how_to_verify": "Load the real registries and call changed_groups.place('project-tracker/packages/core/src/store.ts', company, record). It returns 'every', as required by test_each_company_folder_runs_every_group_though_tooling_owns_it. The new criterion instead requires skipping the simulator group. Limit the exclusion to other product code.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "Distinguish the game's intended features from its current behavior",
+          "where": "docs/driving-simulator/README.md:18",
+          "claim": "The current-state overview says players drive among other drivers and pedestrians under a real country's rules. Traffic is not yet rendered, pedestrians are unbuilt, and the game loads the generic-right placeholder profile rather than any country's rules.",
+          "why": "This page is now the project's system source, so builders and reviewers receive an inaccurate account of what exists.",
+          "how_to_verify": "Compare this paragraph with driving-simulator/README.md, game/main.gd's PROFILE_FILE, and data/rules/countries/generic-right.toml. The latter explicitly identifies its rules as placeholders. Expect the overview to mark these features as planned and state the current limitations; it presently describes them as existing.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "Exclude obsolete execution restrictions from the inherited rules",
+          "where": "docs/driving-simulator/README.md:83",
+          "claim": "The page makes every brief's rules binding on future tasks. Slice 4's Rules section forbids tracker commands, edits outside the simulator folder, and edits to development-plan.md. The newly filed work requires all three.",
+          "why": "The project's system instructions contradict its required workflow and acceptance criteria, forcing subsequent builders to resolve avoidable instruction conflicts.",
+          "how_to_verify": "Read the inherited rule statement alongside driving-simulator/docs/briefs/slice-4.md:110 and the acceptance items in project/tasks/T-2087.md and project/tasks/T-2090.md. Expect only enduring design invariants to carry forward; currently the old session restrictions carry forward too.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "File the remaining owner questions as decision briefs",
+          "where": "project/tasks/T-2084.md:89",
+          "claim": "The checked acceptance item requires each open question to have a full decision brief listing affected tasks. Only country, first world, and device measurement have open briefs. The city and demo stages explicitly leave further owner choices—music, damage, pricing, accounts, languages, and shops—in task prose alone.",
+          "why": "Those questions are absent from the owner's decision queue and lack the options, recommendation, and affected-task links promised by this change.",
+          "how_to_verify": "Compare the 'What it waits on' sections of project/tasks/T-2116.md and project/tasks/T-2117.md with the simulator decisions loaded by TrackStore. Expect briefs covering those named choices; the only open simulator records cover country, world, and measurement.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "tools/githooks_test.py::test_each_company_folder_runs_every_group_though_tooling_owns_it (passes, 132 tests OK); and on the real registries changed-groups.py place('project-tracker/packages/core/src/store.ts') returns 'every', while awsmdb/, outsort/ and driving-simulator/ paths each return their own group",
+          "fix": "T-2119's second acceptance item now keeps the exclusion to another product's code and says that a company-wide folder, the registry or a file at the root runs the simulator's group with every other, as the gate's rule is today"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "read in docs/driving-simulator/README.md (In short) against driving-simulator/README.md:18, game/main.gd:27 and data/rules/countries/generic-right.toml:1-4: the page stated other drivers, people on foot and a country's real rules as existing",
+          "fix": "In short states the aim as an aim, and a second paragraph says what exists today: one car, alone, a training ground with six exercises and a small invented district, placeholder rules of no country, other drivers in the simulation and its tests only, no people on foot"
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "read in docs/driving-simulator/README.md (the last paragraph) against driving-simulator/docs/briefs/slice-4.md:110-116 and slice-1.md:112-117: the sentence made a brief's limits on its own builder (no tracker commands, nothing outside the folder, no edit of the plan) binding on every task",
+          "fix": "the paragraph names the design rules that carry on (one clock and the same judgement on every device and in every replay, country differences as data, a source for every number, the licences, no real map data or copied artwork, no claim about passing an exam) and says that what a brief told its own builder ended with that session and binds no task"
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "read in project/tasks/T-2116.md and project/tasks/T-2117.md (What it waits on) against the three open briefs D-0164, D-0165 and D-0166: the later stages' choices (taxi and delivery, car names and shapes, music, damage, claims, add-ons, the name, the price, accounts, languages, shops) had no brief while this task's ninth acceptance item promised one for each open question",
+          "fix": "the ninth item now says which questions are briefs today (those that work of the first milestone, or the splitting of the next stages, waits on now) and that a choice only a later stage needs stays named in that stage's task; T-2116 and T-2117 each say their choices become decision briefs when the stage is split, and why none is asked now"
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-06T14:44Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped diffs, filed plan and decisions, owner statements, and all four earlier fixes. Read-only checks confirmed zero registry errors, correct project and gate routing, and compliant page sizes. Inspected recorded test results. One planning dependency gap remains.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Wait for the other documentation migrations before removing the architecture document",
+          "where": "project/tasks/T-2096.md:13",
+          "claim": "This task depends only on the system-page task, but acceptance item 6 requires architecture.md to contain no remaining design. Migrating its other sections belongs to five sibling tasks that are not prerequisites.",
+          "why": "A worker can claim this leaf before those migrations finish, making completion require additional work or premature removal of unmigrated documentation. Add the migration dependencies or assign final cleanup to a separate dependent task.",
+          "how_to_verify": "Load TrackStore and mark only T-2090 done in memory, leaving T-2091 through T-2095 todo. Call readiness(store, buildTree([...store.tasks.values()]), 'T-2096') and whatNext(store, {milestone: 'sim-slice', limit: 100}). With whole-document cleanup assigned here, expect it to remain blocked. Observed ready:true and inclusion in the ready queue while the other architecture sections remain unmigrated.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "the check the finding describes, run on the real registry in memory (TrackStore.load, T-2090 set done in memory only, readiness of T-2096): before the fix ready = true with no reasons and depends_on [T-2090]; after it ready = false, reasons 'depends on T-2091 [todo]' to 'depends on T-2095 [todo]'",
+          "fix": "T-2096 now depends on T-2090 and on the five other page tasks, T-2091 to T-2095, so the task whose sixth item leaves the architecture page without design of its own cannot start before every other section has moved; the reason is in its work log"
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-06T15:07Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped diffs, filed plan and decisions, owner statements, and all prior fixes. Read-only checks confirmed zero registry errors, correct project and gate routing, context isolation, valid area paths, and compliant page sizes. The cleanup dependency fix passes readiness and queue checks. Inspected recorded test and lint results. No new findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

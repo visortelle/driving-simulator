@@ -1,0 +1,32 @@
+# Driving Simulator: what never belongs in git. Kept inside the project's folder so the repository's shared
+# .gitignore stays untouched. The commit files and the checks before a push take every file git does not ignore,
+# so an engine cache or a build output left out of this list would be swept into another project's commit.
+
+# Rust build output (every crate, every nesting level)
+target/
+
+# Godot's cache, generated on first open of the project; safe to delete
+.godot/
+# Godot export output and export credentials
+/game/export/
+/game/build/
+export_credentials.cfg
+*.pck
+
+# Native libraries built from the Rust crates (rebuilt by cargo; never committed)
+*.dylib
+*.so
+*.dll
+*.pdb
+*.framework/
+
+# macOS and editor leftovers
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Downloaded tools and large local data never live in this folder: see README.md (tools go under
+# ~/.local/share/driving-simulator/tools/, generated city packs under plain file storage).
+/tools/bin/
+/local/

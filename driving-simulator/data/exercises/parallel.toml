@@ -1,0 +1,33 @@
+# Exercise "parallel": park in reverse between two parked cars along a kerb on the right. The space is 7.5 m long
+# (1.6 car lengths) and the car must finish inside it, parallel and within 0.4 m of the kerb. Read by sim-core
+# (Exercise); the format is described in crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south;
+# heading 0 faces north.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of
+# this project's design (an invented place or exercise), not a claim about the world.
+
+key = "parallel"
+speed_limit_kmh = 10.0
+start = { x_m = 56.2, z_m = 52.0, heading_deg = 0.0 }
+# No other drivers on the training ground.
+traffic = "none"
+
+# Two parked cars, 1.8 by 4.5 m, 0.2 m from the kerb: the front one (north) and the rear one (south).
+parked_cars = [
+    { x0 = 58.0, z0 = 26.0, x1 = 59.8, z1 = 30.5 },
+    { x0 = 58.0, z0 = 38.0, x1 = 59.8, z1 = 42.5 },
+]
+
+# The road's centre line, for orientation.
+markings = [
+    { x0 = 52.925, z0 = 10.0, x1 = 53.075, z1 = 70.0 },
+]
+
+# The space between the cars, from their outer side to the kerb; parallel to the kerb (facing north, within 10
+# degrees).
+[goal.park]
+bay = { x0 = 57.6, z0 = 30.5, x1 = 60.0, z1 = 38.0 }
+kerb = { rect = { x0 = 60.0, z0 = 10.0, x1 = 60.3, z1 = 70.0 }, max_distance_m = 0.4 }
+facing = { heading_deg = 0.0, tolerance_deg = 10.0 }

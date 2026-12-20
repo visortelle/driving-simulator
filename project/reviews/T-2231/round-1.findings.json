@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed all files and full scoped diffs omitted from the supplied bundle, plus acceptance criteria, documentation, input routing, persistence, replay isolation and module boundaries. The existing Rust texts-test executable passed all six tests. Inspected saved Godot results; did not rerun checks that write files. Found one layout defect.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Long remapped bindings overlap their action titles",
+      "where": "driving-simulator/game/menu.gd:234",
+      "claim": "Binding values are drawn in a right-aligned child over the button's title, without reserving space or wrapping either text. Valid combinations such as assigning “Look over right shoulder” to “Kp Multiply” and “Right stick press” exceed the available width and overlap. The layout tests check defaults and short function-key assignments, missing this case.",
+      "why": "Players can make valid changes that leave the action name and its current bindings difficult to read on the Controls page.",
+      "how_to_verify": "Starting from defaults, use the controls check's capture helpers to assign KEY_KP_MULTIPLY and JOY_BUTTON_RIGHT_STICK to look_right_shoulder, then call its existing _page_fits check. Expect separated, readable title and value; the current layout produces overlapping text and fails the gap assertion. KEY_MEDIAPREVIOUS produces an even wider overlap.",
+      "confidence": "high"
+    }
+  ]
+}

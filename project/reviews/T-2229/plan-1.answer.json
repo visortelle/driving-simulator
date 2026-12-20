@@ -1,0 +1,169 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed the plan for [T-2229](http://127.0.1:4400/t/T-2229) against the routing code, network validation, system rules, tests, documentation and saved prototype evidence. The overload diagnosis is supported, but the mixed-continuation fallback can make routing depend on lane segmentation, and the saved evidence does not establish the chosen 180/hour configuration. No files were changed; the route-model script was reproduced, but simulation tests were not rerun.",
+  "verified": [
+    {
+      "claim": "Entries are lanes without predecessors, with rates determined by road kind; the district has entries 8 and 9 and exits 10 and 11.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_map.rs:239; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:126",
+      "holds": true,
+      "note": "The code also excludes zero-rate entries and Access lanes as exits. Entries are ordered geometrically."
+    },
+    {
+      "claim": "Current arrivals are 240/hour per main-road entry, turning shares are 0.2/0.6/0.2, and routing heads toward an exit after six junctions.",
+      "where": "driving-simulator/data/traffic/default.toml:70; driving-simulator/crates/sim-core/src/traffic.rs:877",
+      "holds": true,
+      "note": "Current routing weights individual paths, and schedule fixes the route's initial lane to its scheduling entry."
+    },
+    {
+      "claim": "Lane 8's straight movement forces the protected left at junction 6; that green lasts eight seconds in a 77-second cycle.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:18; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt:85",
+      "holds": true,
+      "note": "Paths 46/47/48/49 and 32/33/34 match the plan. The implied first-pass load is 240 × 0.6/0.8 = 180/hour."
+    },
+    {
+      "claim": "The observed bottleneck received 54 vehicles and passed 28 through path 32 in 19.7 minutes.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/probe-failures.txt:9",
+      "holds": true,
+      "note": "This supports approximately 85/hour observed throughput, not a general capacity guarantee."
+    },
+    {
+      "claim": "The 200,000-route model produces 198/hour through path 32 today, 64/hour with route-selected entry lanes, and entry shares 0.32/0.68.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/routes.py:83",
+      "holds": true,
+      "note": "Reproduced these outputs. The model uses Python's seeded random generator, not traffic::draw, and its post-limit selection differs from the Rust prototype. These are distribution estimates, not exact simulation results."
+    },
+    {
+      "claim": "The ignored long test runs five specified seeds for two simulated hours and checks the 900-second leave limit.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:322; driving-simulator/crates/sim-core/src/traffic_tests.rs:441; driving-simulator/crates/sim-core/src/traffic_tests.rs:513",
+      "holds": true,
+      "note": "The deadline starts at actual entry, excluding time waiting outside. Each seed stops on its first failed check."
+    },
+    {
+      "claim": "Current routing fails all five seeds around 17–23 minutes; reducing arrivals to 80/hour passes, with maxima around 387–429 seconds.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2104/long-run-final.txt; .git/claude-handover-2026-12-06/sim-extra/T-2104/investigation-arrivals-80.txt",
+      "holds": true,
+      "note": "The logs support the rounded ranges and 14–15 vehicles maximum at 80/hour. The separate leave-check-disabled run reports up to 317 vehicles without another check failing."
+    },
+    {
+      "claim": "Current routing at 160/hour fails all five seeds around 24–34 minutes; the routing prototype at 240/hour fails around 36–46 minutes.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-base-160.txt; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/proto-long-run-1.txt",
+      "holds": true,
+      "note": "The prototype diagnostics include vehicles queued on lanes 3 and 40, consistent with the shifted congestion."
+    },
+    {
+      "claim": "The routing prototype passes all five seeds at 200/hour and 160/hour.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-200.txt:5; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-160.txt:5",
+      "holds": true,
+      "note": "Both uninstrumented logs contain five completed seeds and a passing test result."
+    },
+    {
+      "claim": "Saved evidence establishes the complete measurement table, particularly the five-seed 180/hour pass and 489–630-second range.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-180.txt:1; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-160.txt:1; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-200.txt:5; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-i-220.txt:5",
+      "holds": false,
+      "note": "The 180 and instrumented 160 logs contain only startup. Instrumented 200 contains two seeds, and 220 contains four. This does not show that the claimed experiments failed; their complete results are absent."
+    },
+    {
+      "claim": "Excluding drivers blocked solely by downstream room from standoff selection does not rescue the 240/hour prototype.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/traffic-standoff-room.diff; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/long-proto-b-240.txt",
+      "holds": true,
+      "note": "All five seeds fail; three fail at the original ticks and identities, and two later, as stated."
+    },
+    {
+      "claim": "The prototype passed 44 ordinary traffic tests and panics on mixed lane continuations.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/proto-traffic-tests.txt:122; .git/claude-handover-2026-12-06/sim-extra/T-2229/prototype/traffic-rule.diff",
+      "holds": true,
+      "note": "Seven tests were ignored. The planned first-candidate fallback replaces that panic and therefore has no evidence from this passing run."
+    },
+    {
+      "claim": "The network exposes same-direction neighbouring lanes, and the new scheduler can retain identity while queueing at the route's actual entry.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:49; driving-simulator/crates/sim-core/src/traffic.rs:79; driving-simulator/crates/sim-core/src/traffic.rs:787",
+      "holds": true,
+      "note": "The state check requires a waiting arrival's lane to match its queue's lane; it does not require the identity's scheduling-entry bits to match that queue."
+    },
+    {
+      "claim": "Counter 9 is unused, and the proposed changes need no additional serialized state fields.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:99; driving-simulator/crates/sim-core/src/traffic.rs:120; driving-simulator/crates/sim-core/src/traffic.rs:812; driving-simulator/crates/sim-core/build.rs:37",
+      "holds": true,
+      "note": "Existing fields can represent reassigned queues. Changing traffic.rs changes the build id, so old-build snapshots remain incompatible without a format-version change."
+    },
+    {
+      "claim": "StepReport.arrived has one reader, the arrival-independence test.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:1445",
+      "holds": true,
+      "note": "The test does more than collect lanes into a set: it checks each lane's entry order and equality of full arrival records across player configurations."
+    },
+    {
+      "claim": "Grade C permits tuning arrivals to a named target and test, and 180/hour means a quarter fewer scheduled district arrivals.",
+      "where": "driving-simulator/data/traffic/default.toml:11; driving-simulator/data/traffic/default.toml:70",
+      "holds": true,
+      "note": "Two scheduling streams would total 360/hour instead of 480/hour. Actual physical-lane rates would differ after reassignment."
+    },
+    {
+      "claim": "Nothing reads the traffic data version except its label.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_data.rs:108; driving-simulator/crates/sim-core/src/traffic_data.rs:129",
+      "holds": false,
+      "note": "Validation also rejects version zero, and the configuration is serialized. No literal dependency on 'default traffic v2' was found in the simulator code, data or capability pages; version 3 is compatible with the checks."
+    },
+    {
+      "claim": "The proposed share test distinguishes current lane-conditioned routing from route-selected entry lanes.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:912; driving-simulator/crates/sim-core/src/traffic_tests.rs:90; .git/claude-handover-2026-12-06/sim-extra/T-2104/probe-topology.txt",
+      "holds": true,
+      "note": "The stated current first- and second-junction probabilities follow from the topology. With approximately 2,400 conditional samples, the stated statistical tolerance is reasonable. A district-only test does not exercise the mixed-continuation fallback."
+    },
+    {
+      "claim": "There are two traffic recordings and 32 recordings without traffic; the recorder searches traffic seeds from 1 and has a specially timed contact drive using seed 7.",
+      "where": "driving-simulator/data/scenarios; driving-simulator/crates/sim-server/examples/record_district.rs:52; driving-simulator/crates/sim-server/examples/record_district.rs:658; driving-simulator/crates/sim-server/examples/record_district.rs:1072",
+      "holds": true,
+      "note": "The search is bounded to seeds 1–50. The contact recorder's comments and settings match the plan."
+    },
+    {
+      "claim": "The existing historical baseline can demonstrate all 32 no-traffic recordings unchanged.",
+      "where": "project/reviews/T-2151/baseline/README.md; project/reviews/T-2151/baseline/added-T-2202/README.md; project/work/T-2183.md:35",
+      "holds": false,
+      "note": "The original baseline covers 27 recordings and the supplement adds four, two with traffic. The three newer lane-change recordings need a pre-change comparison capture."
+    },
+    {
+      "claim": "The named traffic documentation sections and district congestion gap exist.",
+      "where": "docs/driving-simulator/sim-traffic/README.md:43; docs/driving-simulator/sim-traffic/README.md:121; docs/driving-simulator/sim-traffic/README.md:258; docs/driving-simulator/sim-traffic/checks.md:59",
+      "holds": true,
+      "note": "The gap is already tagged T-2229. The described routing and counter documentation requires updating."
+    },
+    {
+      "claim": "The change stays inside the traffic implementation and consumes the existing lower-level map/data interfaces.",
+      "where": "docs/driving-simulator/modules.md:54; docs/driving-simulator/modules.md:94; docs/driving-simulator/modules.md:109",
+      "holds": true,
+      "note": "No new upward dependency or module boundary is proposed. Keyed randomness remains compatible with system rule 19, and no new authorization or external-I/O surface is introduced."
+    },
+    {
+      "claim": "The frame harness requires at least 50 nearby road users for 80% of each view's measured frames.",
+      "where": "driving-simulator/game/tests/traffic_frames.gd:1; driving-simulator/game/tests/traffic_frames.gd:25; project/tasks/T-2100.md:88",
+      "holds": true,
+      "note": "Saved probes support the current maximum of 60, prototype maximum of 52 at 240/hour, and maximum of 49 at 180/hour. The supplied evidence does not contain the claimed 220/200 probe results or independently establish the reported coordination message."
+    },
+    {
+      "claim": "The shared traffic recording belongs to the pending lane-change task, and the large-grid test uses one lane each way.",
+      "where": "project/tasks/T-2183.md:6; project/tasks/T-2183.md:35; driving-simulator/crates/sim-core/src/traffic_tests.rs:3756",
+      "holds": true,
+      "note": "Waiting for that task's approval is justified. Single-lane routing retains its choices where each turn has one path; changing the shared default arrival rate can still affect other consumers."
+    }
+  ],
+  "disagreements": [
+    "High — The mixed-continuation fallback discards every candidate except the first merely because some candidates have another Lane link while others have reached a connector (plan-1.md:95). Lane links are representation-level continuations, with zero additional junction distance (traffic_map.rs:269). Candidate targets collected after a turn are not guaranteed to remain adjacent or have equal segmentation by road-network validation (lib.rs:518). Subdividing one such continuation can therefore remove otherwise available routes and change entry selection, violating system rule 13 (system-model.md:179). The plan should preserve alternatives across plain continuations independently of their segmentation, specify what happens when routes genuinely diverge, and include a seeded test over accepted networks that exercises this branch. Existing district tests never reaching it is insufficient.",
+    "Medium — The choice of 180/hour and its claimed 270-second margin rests on results absent from the submitted evidence: long-proto-i-180.txt contains only startup. The other instrumented logs are also incomplete. The plan should either attach complete, attributable runs supporting the table or explicitly treat 180/hour as provisional until all five full runs pass. Do not prescribe the unverified 630-second figure for shipped provenance or documentation.",
+    "Medium — Changing the frame harness's threshold is not an equivalent fallback for its required 50-vehicle measurement (plan-1.md:168; project/tasks/T-2100.md:88). A lower threshold would measure a different workload. The plan should retain 50 and coordinate a suitable place, seed or dedicated workload; any measurement retained from before this change must clearly identify the build it measured."
+  ],
+  "missing": [
+    "Add routing tests beyond the district: mixed continuations, multiple same-turn paths, merges, and equivalent networks with different segmentation. Assert connected routes ending at genuine exits and print failing seeds.",
+    "Explicitly run snapshot/replay restoration tests with arrivals from both scheduling streams waiting in the same destination queue. The changed queue semantics deserve coverage in addition to the 44 traffic unit tests.",
+    "Capture all current recordings before editing, compare the 32 no-traffic recordings afterward, and explicitly account for the two intentionally re-recorded traffic drives. The historical baseline alone lacks three recordings.",
+    "Update the data file's [turns] comment, which currently defines shares among paths from one lane, and date the changed arrival value. Keep historical experiment details in the work log rather than adding them to the capability page.",
+    "State the general cost model: candidate-path expansion and stored reverse-walk history, entry scans during scheduling/dispatch, and sorting due arrivals. The two-lane district observation is not a general bound."
+  ],
+  "risks": [
+    "Five fixed seeds demonstrate the task's acceptance case, not a universal 900-second guarantee. Describe the measured scope and retain the separate large-network limitation.",
+    "Reassigned queues must preserve chronological order, retain every arrival, remain independent of blocking traffic, and admit at most one vehicle per physical entry per step.",
+    "The Monte Carlo estimates and prototype are not identical algorithms. Base final capacity and margin claims on the exact implementation and data that will be handed off.",
+    "Concurrent simulator work can change recordings, build ids and evidence. Respect the shared-file dependency and record the precise tested source state."
+  ]
+}

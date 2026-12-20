@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the full scoped changes, resolved all omitted sections, and checked validation, physics, snapshots, protocol, drawing, module boundaries and all four previous fixes. Existing binaries passed 56 targeted tests. No fresh build, Godot run or full baseline replay was performed. One low documentation mismatch remains.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "Update the documented message size for protocol 11",
+      "where": "docs/driving-simulator/sim-traffic/messages.md:84",
+      "claim": "The zero-nearby-vehicles row still states 248 bytes per message and 14,880 bytes per second. Encoding wheels as a Vec adds a length byte, making these 249 and 14,940.",
+      "why": "The current wire-size reference no longer matches the measurement it cites.",
+      "how_to_verify": "Run sim-server's traffic_messages test the_size_of_a_state_message_with_0_50_and_200_vehicles_near with --nocapture. The existing binary printed 249 bytes and 14,940 bytes per second for zero nearby vehicles, versus the documented 248 and 14,880.",
+      "confidence": "high"
+    }
+  ]
+}

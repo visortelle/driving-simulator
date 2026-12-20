@@ -1,0 +1,200 @@
+{
+  "task": "T-2151",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T19:29Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff against HEAD, including all three truncated files, the task acceptance criteria, system contracts, current vehicle code, baseline tooling, measurement programs and recorded results. Checked authorization, module boundaries and delivery tasks. No files changed. Tests were not rerun: the baseline command was blocked by the sandbox, and escalation returned “approval request failed”.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "correctness",
+          "title": "The hitch-force estimate includes collisions that already exist",
+          "where": "project/specs/SPEC-sim-vehicles.md:397",
+          "claim": "The selected design infers the hitch impulse from the trailer’s momentum change minus gravity, deferring collision handling because “today’s world holds only the ground”. However, Sim::new_on adds exercise obstacles, and traffic adds parked and moving vehicle colliders. Any vertical contact impulse during the physics step is therefore incorrectly accumulated as hitch impulse.",
+          "why": "A trailer collision can create a false hitch preload that is applied to both bodies on subsequent ticks. Handling this cannot wait for a future world implementation.",
+          "how_to_verify": "In an isolated hitch measurement copy, make the caravan chassis contact a fixed obstacle with an upward contact impulse. Compare the carried-impulse update with the joint’s own vertical impulse. Expected: only the joint contribution is accumulated. The specified momentum calculation additionally accumulates the obstacle’s vertical contact impulse.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "correctness",
+          "title": "Netting rolling resistance changes the sedan’s baseline",
+          "where": "project/specs/SPEC-sim-vehicles.md:230",
+          "claim": "The design subtracts rolling resistance from drive force but claims the sedan never has simultaneous drive and braking. Today vehicle/mod.rs assigns rolling resistance to every wheel even under throttle; Rapier ignores it on driven wheels while engine_force is nonzero. The proposed subtraction changes that behavior.",
+          "why": "Implementing this rule violates the required unchanged paths for existing recorded drives, even with no brake-pedal input.",
+          "how_to_verify": "Use the sedan parameters in D at full throttle below its power-limited speed, with no brake input. Today each front wheel receives 2500 N. The proposed rule subtracts 0.012 × 1450 × 9.81 / 4 = 42.6735 N, leaving 2457.3265 N. Apply the rule in an isolated copy and compare the free-speeding recording with its baseline.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "high",
+          "category": "correctness",
+          "title": "The coupling validator rejects the measured caravan",
+          "where": "project/specs/SPEC-sim-vehicles.md:193",
+          "claim": "Rejecting every hitch or coupling outside the body’s length excludes the design’s own ball-hitch combination. In hitch_spike.rs, the caravan body extends from z=-2.40 to 2.80 m, while its coupling is at z=-3.70 m. The sedan’s tow ball also extends beyond its body.",
+          "why": "The required caravan and projecting drawbar couplings cannot pass the proposed validation without changing their geometry or incorrectly enlarging the body outline.",
+          "how_to_verify": "Express the measured sedan and caravan as vehicle files and validate them. Expected: both are accepted with their projecting coupling hardware. The stated containment rule rejects the caravan coupling 1.30 m ahead of its body and the sedan tow ball beyond its rear.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "high",
+          "category": "correctness",
+          "title": "Signed drive force cannot use the stated brake subtraction",
+          "where": "project/specs/SPEC-sim-vehicles.md:224",
+          "claim": "Drive force is signed, but step 4 compares it directly with a positive brake magnitude. A negative reverse-driving force always takes the “otherwise” branch and becomes braking instead of reverse propulsion. No direction-aware composition rule is supplied.",
+          "why": "A literal implementation prevents reversing whenever rolling resistance is present. Comparing magnitudes alone also fails when engine braking and service braking should add.",
+          "how_to_verify": "Test wheel-force composition with reverse drive=-1000 N and rolling resistance=40 N at rest. Expected: reverse propulsion of approximately -960 N. The specified comparison produces zero drive and a 1040 N brake. Also test forward engine braking plus the service brake; their stopping forces must add.",
+          "confidence": "high"
+        },
+        {
+          "id": "F5",
+          "severity": "high",
+          "category": "correctness",
+          "title": "The engine-speed equations omit required unit conversions",
+          "where": "project/specs/SPEC-sim-vehicles.md:247",
+          "claim": "The per-tick engine-speed increment is specified as torque/inertia without multiplying by the 1/60-second step. The locked-clutch equation also multiplies body forward speed by the gear ratio without converting linear speed to wheel angular speed using wheel radius.",
+          "why": "These equations produce incorrect rev changes, synchronization and stall thresholds. Deterministic replay tests would reproduce those errors without detecting them.",
+          "how_to_verify": "For net torque=10 N·m and inertia=1 kg·m², one tick must increase angular speed by 1/6 rad/s; the written increment gives 10 rad/s. With body speed=10 m/s, wheel radius=0.5 m and total ratio=10, locked engine speed must be 200 rad/s; multiplying speed by ratio alone gives 100.",
+          "confidence": "high"
+        },
+        {
+          "id": "F6",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "The required cost per axle is missing",
+          "where": "project/specs/SPEC-sim-vehicles.md:628",
+          "claim": "The Performance note reports whole-vehicle and whole-trailer costs but supplies no cost per additional axle, as acceptance item 10 requires. H8 changes the trailer body, joint and axle count together, so its figures do not isolate axle cost.",
+          "why": "The design lacks the requested cost model for its variable-axle vehicles and cannot support budgeting additional axles from the reported measurements.",
+          "how_to_verify": "Extend H8 with otherwise comparable units containing two through five axles, recording tick time and serialized-size deltas with the command, hardware and date. Expected: an explicit per-axle cost or bounded growth model. The current evidence contains only whole-rig comparisons.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "project/reviews/T-2151/measurements/hitch_spike.rs::h10 (H10, declared in the measurements README.md before the run; hitch-12.out, hitch-13.out): a coupled trailer resting on a fixed box. Run 11's form, the force brought up to date from the trailer's change of momentum, gives first the box's force with the hitch's (heavy pair: 136,066 N where the hitch carries 114,383 N and the box 21,696 N) and the joint takes it back every step: the joint's own up-and-down impulse over the box's is 1.0003 (heavy) and 1.0000 (light) against a mark of 0.05, failed. Premise read in driving-simulator/crates/sim-core/src/exercise.rs:251-275 and traffic.rs:880-889 and 1621-1637: the world holds obstacles and other cars.",
+          "fix": "SPEC-sim-vehicles, Trailers: the force given first is brought up to date by the joint's own impulse of the step along its up-and-down row (rapier 0.36.1 ImpulseJoint::impulses, its second number, written once a step; how the library fills it is in the measurements README.md with file and line). Measured as run 12 (HITCH_CARRIED=joint): the same 64 of 71 marks pass and the same 7 fail as run 11, and H10's ratio is 0.0001 (heavy) and 0.0000 (light), passed; run 13 repeats run 11 line by line apart from H8's times. Stated limits rewritten (one solver step a tick; the solver's orthogonal rows miss 3 to 6 % of the force along the road; a contact under a standing unit creeps in any form, a vehicle alone too); run 11's form added to the alternatives rejected; the criterion T-2211 carries H10."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "read in driving-simulator/crates/sim-core/src/vehicle/mod.rs:313-321 and rapier3d 0.36.1 ray_cast_vehicle_controller.rs:614-615: under full throttle below the power limit each front wheel of the sedan gets an engine force of 5000 / 2 = 2500 N and its brake, which holds rolling resistance 0.012 x 1450 x 9.81 / 4 = 42.6735 N, is ignored by the library; the design's step 4 as reviewed took rolling resistance off the drive (2457.3265 N), which moves every recorded drive under throttle.",
+          "fix": "SPEC-sim-vehicles, Forces at the wheels: one rule as a table of cases with signs. Rolling resistance stays a brake that the library ignores while the wheel drives and is never taken off the drive; automatic_v0 keeps today's share among all its driven wheels (step 2, mod.rs:301-304). The sedan reaches five rows (drive forwards and backwards, coasting, the service brake without drive, the parking lock), each today's engine force and brake expressions in today's order (mod.rs:313-321). The physics table's row says so; the criterion T-2204 carries a test of each row, the sedan's rows to the bit, and the baseline compare."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "read in project/reviews/T-2151/measurements/hitch_spike.rs: caravan() has its body from z -2.40 to 2.80 and its coupling at z -3.70, 1.30 m ahead of the body; sedan() has its body's rear at 0.27 + 2.35 = 2.62 and its ball at 1.62 + 1.05 = 2.67, 0.05 m behind it. The check as reviewed, 'a hitch or a coupling outside the body's length', refuses both measured rigs.",
+          "fix": "SPEC-sim-vehicles, Checks: a hitch that is not behind the vehicle's first axle or a coupling that is not ahead of the trailer's axles is refused (the measured sedan's ball is 3.75 m behind its first axle, the caravan's coupling 3.90 m ahead of its axle: both accepted). Shapes and outline: a ball or a drawbar outside the body is part of no outline; the judges and the other drivers see each unit's body rectangle, as Rules by class says. The criterion T-2203 carries a test that the sedan with its ball and the caravan with its coupling, as measured, are accepted."
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "read in SPEC-sim-vehicles, Forces at the wheels, as reviewed: step 1 made the drive force signed and step 4 compared it with a brake that is never negative, so a reverse drive of -1000 N against 40 N of brake took the otherwise branch (no drive and a brake of 1040 N), and the engine holding back and the service brake did not add.",
+          "fix": "Step 1: the drivetrain gives the drive force F along the forward axis and its view the gear's direction d (1, -1, or 0 with F = 0); F x d > 0 drives, F x d < 0 holds back. The table nets a drive and a service or hand brake with their directions (f - d x s: -1000 N against a service brake of 40 N gives -960 N), and gives the engine holding back as a brake added to the service brake. The reviewer's example takes rolling resistance as the brake; by F2's fix rolling resistance is never taken off the drive, so a reverse drive with rolling resistance alone keeps -1000 N, as the sedan's does today. The criterion T-2204 carries the tests."
+        },
+        {
+          "id": "F5",
+          "verdict": "confirmed-fixed",
+          "test": "read in SPEC-sim-vehicles, The drivetrain, as reviewed, and worked: a net 10 N m on 1 kg m2 must raise the engine's speed by 10 / 1 x 1/60 = 1/6 rad/s in a tick, where the written increment gives 10; at 10 m/s on wheels of 0.5 m through a total ratio of 10 a held engine must turn at 10 / 0.5 x 10 = 200 rad/s, where speed times ratio gives 100.",
+          "fix": "The engine's speed changes by (torque - clutch torque) / inertia x dt in a tick; a held clutch sets omega = v / r x i and F = torque x i x eta / r, and a slipping clutch's torque goes into the same expression. A Units paragraph gives every quantity of the section its unit (N m; rad/s, the file's engine speeds in rpm; kg m2; m/s; m; N; s; dt = 1/60 s; i negative in a reverse gear) with the two worked examples. The criterion T-2204 carries tests of both."
+        },
+        {
+          "id": "F6",
+          "verdict": "confirmed-fixed",
+          "test": "project/reviews/T-2151/measurements/hitch_spike.rs::h11 (H11, declared in the measurements README.md before the run; hitch-12.out, hitch-13.out): one unit of 24,000 kg on two to five axles, otherwise alike, timed as H8 five times round. Read beforehand in the measurements README.md: H8's pair changes the body, the joint and the axles at once, so no figure for one axle existed.",
+          "fix": "SPEC-sim-vehicles, Performance notes: one more axle adds 0.15 microseconds a tick by least squares (0.136 to 0.161 between two counts of axles) and 396 bytes to the state, exactly; two axles cost 1.29 to 1.31 microseconds, five 1.75 to 1.76 (a third more), against a mark of 50; a key frame grows by 396 bytes an axle, 48 kB over ten minutes; the program, build, machine and date are named."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T19:48Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff against HEAD, including all three truncated files, acceptance criteria, documentation, generated delivery tasks, and round-1 fixes with their recorded measurements. Read-only checks confirmed the two issues below. Simulation reruns were blocked by the sandbox; escalation returned “approval request failed.” No files changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "correctness",
+          "title": "Brake netting fails when motion opposes the selected gear",
+          "where": "project/specs/SPEC-sim-vehicles.md:253",
+          "claim": "The force table subtracts service braking from drive using the selected gear's direction, without considering actual motion. When a vehicle rolls backward with a forward gear engaged and the clutch slipping, both engine force and service braking oppose that motion and must add. The specified subtraction instead cancels them.",
+          "why": "During a direction change, pressing the brake can reduce stopping force. The round-1 correction handles reverse travel in reverse gear but leaves this opposite-motion case incorrect.",
+          "how_to_verify": "Test a wheel moving backward at 1 m/s with d=+1, f=+1000 N, s=1000 N and r=l=0. The table produces zero engine force and zero braking impulse. With sufficient mass to remain moving throughout the tick, the expected stopping impulse is +33.33 N·s at 1/60 s. Repeat with all motion and gear directions reversed.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Criterion synchronization drops the caravan regression requirement",
+          "where": "project/specs/SPEC-sim-vehicles.md:635",
+          "claim": "The continuation beginning with “0.1 s)” is rejected by parseCriteria's numbered-line filter. Consequently, project/tasks/T-2203.md omits the settling-time bound, named-value refusals, and the measured sedan/caravan acceptance test added for round-1 F3.",
+          "why": "The generated implementation task loses part of its acceptance contract, including the regression test intended to preserve the coupling-validator fix.",
+          "how_to_verify": "Parse the current spec and compare the complete unit-description criterion with its generated task quotation. Expected: the quotation includes “0.1 s)” and the sedan/caravan acceptance test. Observed: it jumps from “below 1 % of it within” to “measured, are accepted”. Reflowing the decimal-leading continuation and synchronizing should preserve the complete criterion.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "A read recorded as its test, on the spec as round 2 saw it (the table of Forces at the wheels): with the reviewer's values (the vehicle rolling backwards at 1 m/s, d = 1, f = 1,000 N, s = 1,000 N, r = l = 0) the row 'the service brake with drive, the brake as large or larger' gave no engine force and a brake of (s - |f| + r + l) x dt = 0, where both forces act against the motion and should stop the wheel with 2,000 N x dt = 33.3 N s. The same reading showed a second case of the same cause: a stalled engine in gear, whose force opposes the motion, was named a drive by the sign rule when the vehicle rolls against its gear, and was given as a push.",
+          "fix": "SPEC-sim-vehicles, Forces at the wheels: the drivetrain gives a drive force or a holding force, each never negative, and says which from the way the torque passes through the clutch, never from a sign; the table has five rows by condition, one of them 'a drive and a brake, the vehicle rolling against its gear', where the two add as a brake; the paragraph after it carries the reviewer's example with its 33.3 N s; The drivetrain says when the force at the wheels is the one or the other, and Stalling that a stalled engine's holding-back torque is the holding force whichever way the vehicle would roll; the sedan reaches the first row and the last with today's expressions in today's order. The criterion T-2204 carries a test of each row forwards and mirrored, the reviewer's example and a stalled engine among them (track specs sync reworded the task)."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "A read recorded as its test: project-tracker/packages/core/src/specs.ts:154 does not fold a continuation line that begins with digits and a dot, and the criterion of T-2203 had the continuation line '0.1 s); refusals named by value; ...', so the task's quotation lost that line.",
+          "fix": "The criterion is reflowed ('within a tenth of a second'), so that no continuation line of the criteria begins with a number and a dot (checked by script over the whole section); track specs sync reworded T-2203; a script compared all fourteen criteria with their tasks: each task holds its criterion's whole text."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T20:05Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff, including all truncated sections, acceptance criteria, documentation, module boundaries and previous fixes. All 14 generated criteria match the spec. The existing simulator binary matched all 27 baseline path and fault hashes. Measurement programs and recorded results were checked without rebuilding. No files changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Car-equivalent observation placeholders conflict with the new cabs",
+          "where": "project/specs/SPEC-sim-vehicles.md:518",
+          "claim": "The requirement that every other class's placeholder values equal the car's conflicts with rejecting observation requirements for unavailable mirrors. The current car preset requires a centre mirror for reversing, while the proposed van and truck explicitly lack one. The truck example changes only moving_off, leaving this reversing requirement unresolved.",
+          "why": "Following both rules prevents setting up the required van and truck drives until their observation placeholders differ from the car's. The spec should distinguish shared numerical limits from observations appropriate to each cab.",
+          "how_to_verify": "Read observation.reversing from driving-simulator/data/rules/presets/default.toml and apply it to a cab with left and right mirrors but no centre mirror. A read-only check confirmed a mandatory group containing only centre_mirror. Expected: usable placeholder observations for the new cab; following the specified validation instead refuses drive setup.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "A read recorded as its test: driving-simulator/data/rules/presets/default.toml:38 asks for reversing a group that holds the centre mirror alone; the spec as round 3 saw it said that every value of another class is a placeholder equal to the car's, that the van and the truck have no centre mirror, and that a preset asking a class for a look its vehicle does not have is refused when the drive is set up. The three together refuse every drive of a van or a truck. A second fact of the same cause, from the registry: the looks by class were part of the criterion of T-2214, which depends on T-2211 and so on T-2210, where the van and the truck are first driven.",
+          "fix": "SPEC-sim-vehicles, Rules by class: the limits of another class stay placeholders equal to the car's; the looks of the van, the truck and the tractor unit are their own whole tables, the car's with the two side mirrors in the centre mirror's place (the example shows the table), each marked as a placeholder; a class's table names all four manoeuvres. Looks a vehicle has: the cab lists its mirrors by the looks' names, a look over a shoulder needs none, and a drive is refused when it is set up only if a group holds no look its vehicle has, with what the refusal names; a stated limit on a car's centre mirror with a caravan behind it. A new criterion, The looks a class must take, carries this with its tests and is built before the four vehicles: track specs sync filed it as T-2222 (size s, depends on T-2203) and reworded T-2214, which keeps the limits by class; T-2210 depends on T-2222 as well. A script compared all fifteen criteria with their tasks."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-07T20:55Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff against HEAD, including all omitted sections, acceptance criteria, documentation, module boundaries and earlier fixes. All 15 generated criteria match the spec. The existing simulator binary reproduces all 27 baseline path and fault hashes. Checked the observation-table fix and recorded hitch and axle-cost results. Measurement programs were inspected without rebuilding. No files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

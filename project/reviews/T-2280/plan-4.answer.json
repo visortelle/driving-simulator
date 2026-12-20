@@ -1,0 +1,256 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "Round 4 resolves all three material objections from round 3. The cache lifetime, combined getter, full-drive comparison and measurement plan satisfy [T-2280](http://127.0.0.1:4400/t/T-2280) and preserve the simulation boundary. All 73 repository hash prefixes matched. All 38 recorded drives and 87 existing Rust tests passed using prebuilt binaries. I changed nothing and performed no build, Godot run or new timing measurement.",
+  "verified": [
+    {
+      "claim": "Round 4 incorporates the previous review's material corrections and retains the earlier implementation plan.",
+      "where": "project/reviews/T-2280/plan-4.md:3–43, project/reviews/T-2280/plan-3.answer.json, project/reviews/T-2280/plan-3.md, project/reviews/T-2280/plan-2.md:179–201",
+      "holds": true,
+      "note": "The authoritative opening addresses the three disagreements, five missing items and five risks. The previous plan follows intact, including the game and launcher appendix."
+    },
+    {
+      "claim": "All supplied in-repository SHA-256 prefixes describe the current checkout.",
+      "where": "project/reviews/T-2280/plan-4.md:875–946",
+      "holds": true,
+      "note": "All 73 matched independently. The two external Cargo registry files, collection times, authorship and reading history cannot be established from repository contents."
+    },
+    {
+      "claim": "The task remains necessary and requires measuring the original implementation before changing the bridge.",
+      "where": "project/tasks/T-2280.md:3–31,55–67",
+      "holds": true,
+      "note": "The task is todo, with empty implementation links and pending technical documentation. Its original source references have moved. Run 1 precedes the proposed bridge edits."
+    },
+    {
+      "claim": "The contact-details changes are present and the named neighbouring tasks have the stated review status and overlapping paths.",
+      "where": "project/tasks/T-2279.md:6,23–44, project/tasks/T-2262.md:6,21–32, project/tasks/T-2264.md:6,21–35, project/tasks/T-2265.md:6,22–38, project/tasks/T-2276.md:6,21–37, project/tasks/T-2277.md:6,21–39, project/tasks/T-2307.md:6,23–42, project/tasks/T-2322.md:6,21–24, project/tasks/T-2296.md:6,33, project/tasks/T-2325.md:6,30, project/tasks/T-2088.md:6,47–49, project/tasks/T-2269.md:6,23,34–36, project/tasks/T-2321.md:6,25–35",
+      "holds": true,
+      "note": "The contact getter is present at driving-simulator/crates/godot-bridge/src/lib.rs:629–638, with its text helpers, fault-list changes and documentation. Concurrent editing remains a run-time coordination concern."
+    },
+    {
+      "claim": "The route-ribbon task requests this work first and currently uses a separate overlay calculation.",
+      "where": "project/tasks/T-2281.md:13–15,58–64, driving-simulator/game/streets.gd:142–174, driving-simulator/crates/godot-bridge/src/streets.rs:110–114, driving-simulator/crates/sim-core/src/route.rs:257–279",
+      "holds": true,
+      "note": "The registry relation is relates_to. The map uses route_points and overlay independently of the instruction calculation."
+    },
+    {
+      "claim": "Every processing frame with an active simulation asks for an instruction, including paused frames, and asks for distance when the key is nonempty.",
+      "where": "driving-simulator/game/main.gd:325–333,388,1079–1087",
+      "holds": true,
+      "note": "The proposed formatting preserves the empty-key visibility rule, negative-distance wording and rounded metre display."
+    },
+    {
+      "claim": "Both existing getters use the same helper and an ordinary on-route frame constructs two display plans.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:888–899,1077–1099, driving-simulator/crates/godot-bridge/src/streets.rs:116–141",
+      "holds": true,
+      "note": "Missing setup, state or progress returns early. Off-route answers return route.off before construction. Recursive search finds exactly one current bridge constructor, at streets.rs:128."
+    },
+    {
+      "claim": "The bridge can retain the route plan alongside its road and welcome until replacement or stop.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:51–70,90–117,1027–1046,1176–1180,1218–1256",
+      "holds": true,
+      "note": "Every start stops the previous simulation first. Successful starts install the welcome and road together. Server loss clears the client while retaining the setup. The proposed lifetime covers failed replacement too."
+    },
+    {
+      "claim": "Accepted replay, restore, seek, take-over and reset operations preserve the active road and route.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:173–185,201–217,231–263,277–295,308–330,339–415",
+      "holds": true,
+      "note": "The server compares exercise, rules and world configuration, including traffic and network identity. Successful replacements advance the epoch. Some vehicle parameters may differ, which does not affect the route cache."
+    },
+    {
+      "claim": "The existing protocol supplies the combined getter's inputs without changing simulation progress, instruction meaning or persisted formats.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:280–281,367–390,451–457, driving-simulator/crates/sim-server/src/convert.rs:138–145,208–211,274–278, driving-simulator/crates/sim-core/src/route.rs:202–225, driving-simulator/crates/godot-bridge/src/lib.rs:450–455",
+      "holds": true,
+      "note": "The welcome supplies the route name and the state supplies position, step and membership. The bridge already returns dictionaries. No protocol, replay, settings or network migration is required."
+    },
+    {
+      "claim": "The existing drawing block is the appropriate place for one combined query per selected state.",
+      "where": "driving-simulator/game/main.gd:278–283,328–358, driving-simulator/crates/godot-bridge/src/lib.rs:179–196,1111–1162, driving-simulator/crates/sim-protocol/src/timeline.rs:34–76",
+      "holds": true,
+      "note": "Polling can merge updates. The epoch and tick comparisons also detect a state consumed during a synchronous save. Visibility and a fresh observer baseline distinguish an exercise start from its first drawing."
+    },
+    {
+      "claim": "The initial application of the game settings hides the route label through the proposed relabel branch.",
+      "where": "project/reviews/T-2280/plan-4.md:1008–1011, driving-simulator/game/main.gd:180–197,203–212,1050–1058",
+      "holds": false,
+      "note": "Main normally selects the language before calling _apply_game_page, so relabel is false at initialization. The explicit start_exercise reset supplies the required initial hiding. This is a wording correction."
+    },
+    {
+      "claim": "The language comparison can use an in-memory settings store and copied text file, wait for a completed pass and restore all three text consumers.",
+      "where": "driving-simulator/game/main.gd:179–197,1037–1070, driving-simulator/game/settings.gd:83–107,393–394, driving-simulator/game/texts.gd:23–56, driving-simulator/game/tests/settings.gd:1012–1032,1061–1069, driving-simulator/data/text/texts.csv:18–32",
+      "holds": true,
+      "note": "The settings signal updates main and both menu text objects. Missing translations fall back to English. Route texts have no speed-unit placeholders."
+    },
+    {
+      "claim": "The proposed cache removes route construction while retaining the existing projection and instruction calculation.",
+      "where": "driving-simulator/crates/sim-core/src/route.rs:76–104,180–255, driving-simulator/crates/road-network/src/locate.rs:235–243,454–494",
+      "holds": true,
+      "note": "Construction finds the named route and populates two vectors. Each answer still scans the selected lane, walks toward a junction, checks lateral neighbours and may traverse the final stretch twice."
+    },
+    {
+      "claim": "The revised description of lane-length fallback and the sweep's sampling arithmetic are correct.",
+      "where": "project/reviews/T-2280/plan-4.md:31,202–211,467–471, driving-simulator/crates/road-network/src/locate.rs:196–212,235–243,454–494, driving-simulator/crates/godot-bridge/src/streets.rs:125–140",
+      "holds": true,
+      "note": "Failed projections include positions before a lane, beyond it and exactly at a joined half-open end. For n steps the sweep has 60n+4 samples, 30n answered, 30n+2 off-route and two no-lane answers. beyond_lane overlaps answered."
+    },
+    {
+      "claim": "Valid route states cannot normally reach no_progress, no_plan or no_lane.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:221–235,344–346, driving-simulator/crates/sim-core/src/judge.rs:197–210,246–251,290–317,329–344,773–797, driving-simulator/crates/sim-core/src/route.rs:110–130",
+      "holds": true,
+      "note": "Initialization and restore validation enforce compatible progress and a valid step. Advance retains a valid step when the car leaves the route. The sweep deliberately supplies invalid steps."
+    },
+    {
+      "claim": "The steady simulation rate is 60 Hz and the judge constructs plans independently of the display.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:64,221–232, driving-simulator/crates/sim-core/src/judge.rs:331–343,362–364,598,773–797, driving-simulator/crates/sim-server/src/host.rs:18–26,407–415,425–461",
+      "holds": true,
+      "note": "Accepted timeline changes may produce additional states, including during pause. World validation, restoration and unfinished route judging have their own construction costs outside this task."
+    },
+    {
+      "claim": "The estimated 3,420 bytes at 285 steps represent element payload, with additional retained memory possible.",
+      "where": "driving-simulator/crates/sim-core/src/route.rs:19–26,76–104, driving-simulator/crates/road-network/src/lib.rs:25–28",
+      "holds": true,
+      "note": "Both identifiers are u32. The arithmetic follows from the assumed eight-byte Option layout. Vector capacity, descriptors and end_s add storage. The plan correctly labels these figures as estimates."
+    },
+    {
+      "claim": "The bridge is a cdylib and the proposed feature and example require no additional Cargo dependency.",
+      "where": "driving-simulator/crates/godot-bridge/Cargo.toml:10–17, driving-simulator/crates/sim-server/Cargo.toml:9–18, driving-simulator/Cargo.toml:5–14,21–33, driving-simulator/Cargo.lock:169–176,188–195,241–250",
+      "holds": true,
+      "note": "The bridge cannot be imported as an ordinary Rust library. district-gen is already a server development dependency. The empty non-default feature needs no new dependency. The bindings are pinned to 0.5.5. Registration remains a build-time check."
+    },
+    {
+      "claim": "The proposed changes leave the simulation build-ID inputs unchanged.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15–78, driving-simulator/crates/sim-core/src/snapshot.rs:21–30,82–94, driving-simulator/target/debug/build/sim-core-418ea4aa50170f5c/output:47–48",
+      "holds": true,
+      "note": "I independently reproduced build ID 9d24c245f2814664 using the recorded compiler version and confirmed its presence in existing artifacts. The bridge manifest, server example and integration test are outside the hash. Preserving Cargo.lock and the compiler matters."
+    },
+    {
+      "claim": "The example can record matching replays with a lockstep Host and read tick-zero membership before sending input.",
+      "where": "driving-simulator/crates/sim-server/examples/replay_after_a_fault.rs:14–55, driving-simulator/crates/sim-server/src/scenario.rs:119–174,210–220, driving-simulator/crates/sim-server/src/host.rs:84–90,126–159,225–245, driving-simulator/crates/sim-core/src/replay.rs:279–330",
+      "holds": true,
+      "note": "Hello returns Welcome alone. The first lockstep input advances to tick one. The new direct membership read closes the tick-zero gap. Replay verification requires the matching road."
+    },
+    {
+      "claim": "The two recorded scenarios and quiet exercise provide the stated setups and lengths.",
+      "where": "driving-simulator/data/scenarios/district-route-clean.toml:6–16, driving-simulator/data/scenarios/district-route-traffic-clean.toml:6–16, driving-simulator/data/exercises/district_route.toml:1–5,13–20, driving-simulator/game/tests/district_route_quiet.toml:6–12, driving-simulator/crates/sim-core/tests/exercise.rs:84–95",
+      "holds": true,
+      "note": "The recordings contain 16,130 and 17,080 ticks. Both use the sedan and district. Their traffic configurations differ. The existing quiet-copy equality test passed. A clean finish alone establishes no continuous membership result."
+    },
+    {
+      "claim": "The district check supplies the proposed off-route driving precedent and the quiet drive reaches the switch coordinate at tick 565.",
+      "where": "driving-simulator/game/tests/district.gd:23–27,125–156,187–199, driving-simulator/data/scenarios/district-route-clean.toml",
+      "holds": true,
+      "note": "The existing check uses x=4.875 and a 30 km/h target. The prebuilt quiet drive first passed z below −230 at tick 565. The proposed off-route recording still needs to demonstrate departure."
+    },
+    {
+      "claim": "The extended fixture follows the existing cut-then-densify approach and substantially increases route-link count.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:9–89,189–275,340–363,389–400, driving-simulator/crates/sim-server/tests/scenarios.rs:453–506, driving-simulator/local/worlds/district.network",
+      "holds": true,
+      "note": "My independent in-memory calculation reproduced 47 lanes and 13 tour steps on the district, and 1,330 lanes, 62 connectors and 285 tour steps after the proposed cuts. That gives 784 and 17,104 sweep samples respectively. The physical journey remains the same."
+    },
+    {
+      "claim": "The revised 600-cut comparison can preserve complete typed fault and attempt values and detect changes within a previously differing interval.",
+      "where": "project/reviews/T-2280/plan-4.md:7–12, driving-simulator/crates/sim-core/src/judge.rs:24–38,188–194,611–633, driving-simulator/crates/sim-core/src/lib.rs:503–516",
+      "holds": true,
+      "note": "Fault derives PartialEq and includes tier, points and contact speeds. AttemptView derives equality. Splitting whenever either answer changes preserves each differing pair. The final unlisted and gone checks precede any expected panic."
+    },
+    {
+      "claim": "The revised handling of numerical discrepancies and structural failures conforms to the interim road-network decision.",
+      "where": "project/decisions/D-0184.md:30, project/tasks/T-2306.md:70–73, project/tasks/T-2308.md:65–68, project/tasks/T-2316.md:58–64, docs/driving-simulator/system-model.md:190–198",
+      "holds": true,
+      "note": "The authoritative revision requires linked numerical gaps, unconditional structural checks and restoration of exact equality when the fix or replacement design lands. The proposed pin list starts empty."
+    },
+    {
+      "claim": "Both startup orders account for an initially empty timeline and for a received state that main has yet to draw.",
+      "where": "project/reviews/T-2280/plan-4.md:35–36,350–383, driving-simulator/crates/godot-bridge/src/lib.rs:303–307,1027–1046,1144–1162,1248–1256, driving-simulator/crates/sim-server/src/host.rs:126–141,166–172,225–246,400–433",
+      "holds": true,
+      "note": "The direct-start reset occurs before the save barrier. An empty timeline permits immediate replay loading. A pending state requires its drawing pass. Both paths require the visible next-epoch tick-zero answer."
+    },
+    {
+      "claim": "The four refusal cases, seek during save, take-over and reset expectations follow the server's timeline semantics.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:173–185,231–263,277–295,308–330,373–415,492–508, driving-simulator/crates/sim-core/src/replay.rs:119–126,159–186, driving-simulator/crates/sim-core/src/lib.rs:372–380, driving-simulator/game/tests/camera_epoch.gd:88–121,149–169",
+      "holds": true,
+      "note": "A paused reset acknowledges the current tick in a new epoch. The new attempt starts at the next live tick. Round 4 restores explicit label assertions alongside work counts for the affected transitions."
+    },
+    {
+      "claim": "A finish pauses playback through the fault list and closing the list permits playback to continue.",
+      "where": "driving-simulator/game/main.gd:419–425,488–520, driving-simulator/game/fault_list.gd:51–78, driving-simulator/crates/sim-server/src/host.rs:425–433",
+      "holds": true,
+      "note": "The prebuilt quiet and traffic drives finished at ticks 16,039 and 16,989 respectively. Each recording has 91 ticks remaining."
+    },
+    {
+      "claim": "The observer covers the intended work counts and the revised C7 sequence removes the previous scheduling dependency.",
+      "where": "project/reviews/T-2280/plan-4.md:14–16,325–348,424–492, driving-simulator/game/main.gd:278–283,325–358,388,1079–1087, driving-simulator/crates/sim-server/src/lib.rs:142–184",
+      "holds": true,
+      "note": "The seven exclusive query branches exclude the overlapping fallback count. The check brackets its own calls. A complete unchanged pass after settling each non-route case forces the old implementation's extra query. The listed totals are 23 count failures and 12 measure failures, subject to execution."
+    },
+    {
+      "claim": "The ordinary trace and timing design covers both getter paths, rendered labels, skipped playback ticks and explicit seeks.",
+      "where": "project/reviews/T-2280/plan-4.md:389–420,499–528, driving-simulator/game/main.gd:1079–1087, driving-simulator/crates/godot-bridge/src/lib.rs:888–899",
+      "holds": true,
+      "note": "Run 1 supplies an independent baseline. Filling missing ticks through paused seeks and comparing raw distance bits and labels covers the required display equivalence. Timings measure retrieval and formatting per call. No speedup has yet been established."
+    },
+    {
+      "claim": "The revised evidence rules distinguish each invocation's artifacts from inputs that must remain identical across stages.",
+      "where": "project/reviews/T-2280/plan-4.md:18–28,306–323,738–762, driving-simulator/run.sh:20–44, driving-simulator/game/driving_simulator.gdextension:8–13",
+      "holds": true,
+      "note": "The launcher rebuilds the shared library and district pack. The revised rules permit different library bytes across stages, require matching unrelated sources and frozen inputs, and obtain the simulation ID from the actual run. Endpoint checks have appropriately limited claims."
+    },
+    {
+      "claim": "The staged API expectations and revised release evidence distinguish instrumented and ordinary builds.",
+      "where": "project/reviews/T-2280/plan-4.md:28,317–323,499–528, driving-simulator/game/driving_simulator.gdextension:8–13, driving-simulator/crates/godot-bridge/src/lib.rs:888–899",
+      "holds": true,
+      "note": "The staged ClassDB expectations are explicit. Round 4 requires separate positive controls for both getter names and permits a narrower conclusion when registration cannot be established. Exact literal matching remains an implementation risk."
+    },
+    {
+      "claim": "The revised bridge contract accurately describes the bridge's authority, input conversion, controls and file-dependent reads.",
+      "where": "project/reviews/T-2280/plan-4.md:30,530–616, driving-simulator/crates/godot-bridge/src/lib.rs:119–162,629–638,959–1023,1192–1240, docs/driving-simulator/system-model.md:80–87",
+      "holds": true,
+      "note": "The correction includes is_running, control conversion and press buffering. The bridge retains drawing work and leaves simulation outcomes with the server. No upward dependency is introduced."
+    },
+    {
+      "claim": "The game uses a local in-process server, and recordings contain metadata alongside inputs and snapshots.",
+      "where": "driving-simulator/crates/sim-server/src/lib.rs:127–139, driving-simulator/crates/godot-bridge/src/lib.rs:1192–1240, driving-simulator/crates/sim-core/src/replay.rs:34–50,232–257, driving-simulator/game/local_home.gd:10–22, driving-simulator/.gitignore:29–32",
+      "holds": true,
+      "note": "The change adds no account or network boundary. Local filesystem permissions govern recordings and evidence. The existing launcher and test conventions support isolated run folders."
+    },
+    {
+      "claim": "There are 38 recorded scenarios, and the proposed eight regression checks exercise the stated areas.",
+      "where": "driving-simulator/data/scenarios/, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:8–13,33–45,87–104,134–176, docs/driving-simulator/sim-game/checks.md:43–75,83–104,118–129, driving-simulator/game/tests/contact_details.gd:44–83",
+      "holds": true,
+      "note": "All 38 existing recordings passed with the prebuilt binary. Its output omits displayed instructions, so the proposed Godot trace remains necessary. The current-run OK marker guards against a frame-limit exit with status zero."
+    },
+    {
+      "claim": "The simulator module page has four handwritten contracts and the feature-enablement exception belongs on both module pages.",
+      "where": "project/projects.yaml:66–73, docs/awsmdb/modules.md:149–168,206–210,225–228, docs/awsmdb/modules-standing.md:184–188, docs/driving-simulator/modules.md:39–45,55–61,111–200, tools/health/modules.py:265,346–356",
+      "holds": true,
+      "note": "The proposed fifth contract, heading anchor, shared bullet and separate explanation of rule 9 fit the documented structure. The dated table reports 1,218 bridge lines. The current lib.rs has 1,270 physical lines, with the projected growth below the guide."
+    },
+    {
+      "claim": "The stated current page sizes, 20,000-character budget and count of 25 checks including 22 headless are accurate.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39,812–849, docs/awsmdb/modules-standing.md, docs/driving-simulator/modules.md, docs/driving-simulator/sim-game/drive.md, docs/driving-simulator/sim-game/checks.md, docs/driving-simulator/sim-game/README.md:144, docs/driving-simulator/system-model.md, docs/tooling/tracker/docs-lint.md:50–67",
+      "holds": true,
+      "note": "I reproduced the six sizes of 12,248, 11,823, 13,514, 18,085, 19,607 and 19,930 characters respectively. I counted 25 test scenes. Post-edit sizes and lint results remain to be established."
+    },
+    {
+      "claim": "The proposed shared exception bullet's longest sentence contains 28 words.",
+      "where": "project/reviews/T-2280/plan-4.md:777–787, project-tracker/vale/styles/Prose/Sentences.yml:1–7",
+      "holds": false,
+      "note": "The sentence describing directory and layer exceptions contains 31 tokens under the repository's stated counting pattern, including rule numbers. It remains within the 35-word limit and introduces no build blocker."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Make the post-build artifact capture concrete. The existing GODOT override at driving-simulator/run.sh:5–10,29–44 can point to an evidence wrapper that records the library immediately before the actual check invocation. Include size alongside the hash and modification time in both LIBRARY readings.",
+    "Include driving-simulator/crates/sim-server/tests/scenarios.rs in the before/ inventory. The general instruction covers every edited file, but the explicit list at project/reviews/T-2280/plan-4.md:741 omits this existing test file.",
+    "Specify how the example obtains SHA-256 without adding a Cargo dependency. A checked invocation of an available hashing utility can preserve the unchanged-lockfile requirement.",
+    "Correct the retained appendix's initialization wording. The successful exercise start performs the initial label reset. The relabel branch handles subsequent language changes."
+  ],
+  "risks": [
+    "Exact registration-string searches can miss real methods. In the existing debug library, route_instruction and route_distance_m occur adjacent to other text. Keep both instrumented positive controls and retain Cargo's release feature evidence. Limit any inconclusive binary search to the literal observation it supports.",
+    "The observer sees the preceding processing pass. Prime it before the first completed pass and observe the final completed pass before ending or changing a case. Otherwise a boundary frame can escape the assertions or be charged to another case.",
+    "The five-attempt empty-start requirement remains sensitive to scheduling. Preserve the distinction between an unexercised startup order and a cache failure.",
+    "A concurrent build can replace the shared library between identity readings. Coordinate measured runs, retain the original baseline independently and invalidate comparisons when unrelated inputs change.",
+    "The extended fixture increases subdivision while preserving the physical trip. Its full-drive equality and off-route intervals remain untested. Keep the same-network display comparison independent of any discrepancy handled under [D-0184](http://127.0.0.1:4400/decisions#D-0184).",
+    "The combined dictionary introduces allocation and conversion work. Publish the ordinary-build measurements even if the district shows no improvement, with frame, selected-state and replay-tick counts reported separately."
+  ]
+}

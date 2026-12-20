@@ -1,0 +1,99 @@
+{
+  "task": "T-2105",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T03:15Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, acceptance criteria, traffic implementation, measurement brief, documentation and work log. Checked timing boundaries, workload counts, isolation and module dependencies; no new authorization or PII surface is introduced. The existing release executable passed all three measurements with counts within the declared tolerance; no fresh build was performed. The required documentation remains incomplete.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "Required measurement page and phone-budget comparison are missing",
+          "where": "project/work/T-2105.md:12",
+          "claim": "Acceptance items 2 and 3 require the traffic page to contain the measured numbers, machine, profile, date, per-vehicle cost, cost breakdown and explanation of what must change to reach the phone budget. These exist only partially in the progress log, which explicitly defers both items. Neither docs/driving-simulator nor the existing traffic section in driving-simulator/docs/architecture.md contains the required measurement report.",
+          "why": "Readers cannot find the performance baseline and its limitations in the project's current-state documentation, and two explicit deliverables remain unmet.",
+          "how_to_verify": "Run the documented measurement command, then inspect the traffic documentation for its results and experimental conditions, cost breakdown and qualified comparison with the phone target. Expected: a linked page containing all required evidence without claiming phone performance. Observed: no such report; the work log explicitly says items 2 and 3 are not done.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2105",
+          "test": "Read project/work/T-2105.md (the progress entry of 2026-12-07 says items 2 and 3 are not done) and docs/driving-simulator/ (no traffic page exists yet: T-2095 publishes it after T-2090's approval).",
+          "note": "The section 'What one step costs' is drafted for the traffic's page (.git/claude-handover-2026-12-06/sim-extra/pages/sim-traffic/README.md): the command, the grid, the machine, the build and profile, the date, the table with the cost per vehicle, what the time goes to, and what a phone's numbers would have to become without claiming the line. It is published with the page, before this task's handoff, and a last round reviews it."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T18:15Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, acceptance criteria, measurement brief, traffic implementation, documentation and saved measurement/profiling logs. Round 1’s missing-documentation finding is resolved. The existing release executable passed all three measurements within the count tolerance; no fresh build was performed. No production dependency, authorization or PII changes were introduced.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The claimed 1% agreement contradicts the recorded runs",
+          "where": "docs/driving-simulator/sim-traffic/step-cost.md:38",
+          "claim": "“Three runs agreed within 1%” is unsupported by final1.log, final2.log and final3.log. At 100 vehicles, median cost per vehicle increases from 0.313 to 0.325 µs, approximately 3.8%. At 500 vehicles, worst-step times range from 0.405 to 0.497 ms, approximately 22.7%.",
+          "why": "The statement overstates the baseline’s repeatability and could make ordinary measurement variation look like a performance regression.",
+          "how_to_verify": "Compare the three saved logs under .git/claude-handover-2026-12-06/sim-extra/T-2105/. For each reported metric, calculate max/min - 1. Expected under the stated claim: at most 0.01. Observed: approximately 0.038 for the 100-vehicle median per-vehicle cost and 0.227 for the 500-vehicle worst step. Qualify the claim by metric and size or report the actual variation.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "Each metric's max over min minus one across final1.log, final2.log and final3.log (.git/claude-handover-2026-12-06/sim-extra/T-2105/): medians 3.2, 0.9 and 0.8 % at 100, 500 and 2,000 vehicles; 99th percentiles 2.0, 0.3 and 0.7 %; per vehicle 3.8, 0.7 and 0.8 %; worst steps 15.4, 22.7 and 6.2 %; the physics step's worst 54.3, 21.9 and 17.5 %. 'Within 1 %' holds for neither 100 vehicles nor the worst steps.",
+          "fix": "step-cost.md now says: over three runs the medians and the 99th percentiles agreed within 1 % at 500 and 2,000 vehicles and within 4 % at 100, where a step takes about 0.03 ms; the worst steps varied by up to 23 %, and the physics step's by up to 54 %."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T19:28Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, acceptance criteria, measurement brief, implementation, documentation and saved measurement/profiling evidence. Both earlier fixes hold. The existing release executable passed all three workloads within the count tolerance; no fresh build was performed. No production dependencies, public APIs, authorization or PII handling changed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The documented entry and exit counts are not equal",
+          "where": "docs/driving-simulator/sim-traffic/step-cost.md:49",
+          "claim": "The page says “as many vehicles left as entered,” but all three saved runs report 1,985 entering and 2,004 leaving at 2,000 vehicles. The flows were approximately equal.",
+          "why": "This slightly overstates the workload's stability. Qualifying the statement as approximate would match the evidence without changing the measurement's conclusion.",
+          "how_to_verify": "Compare the entry and exit totals in final1.log, final2.log and final3.log under .git/claude-handover-2026-12-06/sim-extra/T-2105/. Equality holds at 100 and 500 vehicles but fails at 2,000. Running the existing release measurement executable reproduced 1,985 entered and 2,004 left.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "The saved runs' lines, read at 19:29Z in final1.log, final2.log and final3.log (.git/claude-handover-2026-12-06/sim-extra/T-2105/): 122 entered and 122 left at 100 vehicles, 543 and 543 at 500, but 1,985 entered and 2,004 left at 2,000, in all three runs.",
+          "fix": "step-cost.md now says that as many left as entered at 100 and 500 vehicles, and that at 2,000, 1,985 entered and 2,004 left; docs lint exit 0."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-07T19:33Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, acceptance criteria, measurement brief, timing boundaries, workload isolation, documentation and saved measurement/profiling evidence. All earlier fixes hold. The existing release executable passed all three workloads within the count tolerance; no fresh build was performed. No production dependencies, public APIs, authorization or PII handling changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Recorded drive, clean: free driving in the district. From the start on the main road (the outer northbound lane),
+# with the brake held: D, a look in the centre mirror, then over the left shoulder; pull away, about 20 km/h north
+# in the same lane, straight over the stop junction with South street (the main road has priority there), brake
+# gently and stop before the first zebra. Must raise no fault; free driving has nothing to finish.
+# Run: sim-headless data/scenarios/district-main-road-clean.toml --check (after ./run.sh has generated the pack)
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/district.toml"
+rules = "../rules/presets/default.toml"
+world = "district"
+profile = "../rules/countries/generic-right.toml"
+traffic = "none"
+ticks = 1000
+expect_faults = []
+expect_finished = false
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.3
+
+[[input]]
+tick = 300
+throttle = 0.04
+
+[[input]]
+tick = 700
+brake = 0.3

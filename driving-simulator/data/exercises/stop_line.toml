@@ -1,0 +1,27 @@
+# Exercise "stop_line": pull out from the kerb on the right (indicate left first), drive north and stop just
+# before the stop line, within the 2 m in front of it, without touching it. Read by sim-core (Exercise); the format
+# is described in crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south; heading 0 faces north.
+# The road runs north at x = -60 (two 3.5 m lanes); the car keeps to the right-hand lane.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of
+# this project's design (an invented place or exercise), not a claim about the world.
+
+key = "stop_line"
+speed_limit_kmh = 30.0
+start = { x_m = -57.6, z_m = 100.0, heading_deg = 0.0 }
+move_off_signal = "left"
+# No other drivers on the training ground.
+traffic = "none"
+
+# The centre line and the road's edges.
+markings = [
+    { x0 = -60.075, z0 = 30.0, x1 = -59.925, z1 = 110.0 },
+    { x0 = -56.65, z0 = 30.0, x1 = -56.5, z1 = 110.0 },
+    { x0 = -63.5, z0 = 30.0, x1 = -63.35, z1 = 110.0 },
+]
+
+[goal.stop_line]
+line = { x0 = -60.0, z0 = 40.0, x1 = -56.65, z1 = 40.3 }
+zone = { x0 = -60.0, z0 = 40.3, x1 = -56.65, z1 = 42.3 }

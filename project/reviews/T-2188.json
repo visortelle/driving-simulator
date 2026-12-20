@@ -1,0 +1,42 @@
+{
+  "task": "T-2188",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T20:42Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 1, base 6d4eaf14 (HEAD plus the working tree minus T-2188's lines): the 14 data files, the provenance test and the four pages. The reviewer checked the provenance against the recorded source excerpts and spot-checked sources online, ran the compiled provenance test, and found every non-comment line unchanged. One low finding: rule 8's wording asked a grade beside every value of a mixed file, which district.toml does not do.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "Mixed grades are not consistently stated beside their values",
+          "where": "docs/driving-simulator/system-model.md:136",
+          "claim": "Rule 8 now says every value in a mixed-grade file has its grade beside it, but data/worlds/district.toml assigns C and D only through its header. Fields such as lane_width_m, pavement_m and speed_kmh have no adjacent grade.",
+          "why": "The documented convention differs from the example contributors will copy, leaving individual values dependent on a distant header for their classification.",
+          "how_to_verify": "Audit the numeric fields in data/worlds/district.toml against rule 8. Expected: adjacent grades for the mixed C/D values. Observed: grades appear only in the opening comment; the provenance test still passes because it checks header fields only.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "Rule 8 said each value of a file whose grades differ has its own beside it; district.toml gives C and D by kind in its header, and the traffic file gives a grade note at the head of each table. Confirmed.",
+          "fix": "Rule 8's statement now asks the four in the value's data file, and its Kept by says a file whose grades differ says which value has which: beside the value, at the head of its table, or in its header, which is what sedan.toml, the traffic file, district.toml and slalom.toml do."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T20:44Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 2, base 66644d74: the 14 data files, the provenance test and the four pages, rule 8's new wording among them. Clean: the reviewer checked the provenance against the recorded source excerpts, the headers' coverage and the test's messages, confirmed round 1's fix, and ran the compiled provenance test. No finding.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

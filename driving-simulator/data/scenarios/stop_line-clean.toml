@@ -1,0 +1,42 @@
+# Recorded drive, clean: "stopping at a line". With the brake held: D, the left indicator on, a look in the centre
+# mirror, then over the left shoulder; pull out (the indicator has shown for over a second), switch the indicator
+# off, about 20 km/h north, brake gently and stop with the front in the 2 m before the line. Must raise no fault and
+# finish (standing still in the zone for half a second).
+# Run: sim-headless data/scenarios/stop_line-clean.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/stop_line.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1100
+expect_faults = []
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive", "indicate_left"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.3
+
+[[input]]
+tick = 200
+throttle = 0.3
+press = ["indicate_left"]
+
+[[input]]
+tick = 420
+throttle = 0.04
+
+[[input]]
+tick = 785
+brake = 0.3

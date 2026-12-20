@@ -1,0 +1,180 @@
+{
+  "task": "T-2087",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T00:32Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed both scoped diffs, the four briefs, the tracker work log, the local handoff and available verification logs. Independently ran all 38 recorded drives through the existing sim-headless binary and confirmed 14 clean drives, 33 faults and 86,725 ticks. Checked all 319 Git-visible files and the ignore rules. The documentation edits are accurate. The handoff still has four evidence gaps. I did not rebuild the workspace or rerun Godot.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "spec-mismatch",
+          "title": "The tracker lacks the handoff that is the task's primary deliverable",
+          "where": "project/work/T-2087.md:14-15",
+          "claim": "Acceptance item 1 is checked, but the work log ends with a phase-one progress entry that leaves the counts for phase two. The part-by-part proof and completed run results exist only in the local .git/claude-handover-2026-12-06/sim-extra/T-2087/handoff.md file.",
+          "why": "The owner cannot review the promised evidence from the tracker, and another checkout will lose the local record.",
+          "how_to_verify": "Run `project-tracker/track work T-2087 --raw`. Expect a handoff mapping every slice and the cluster to its checks, with dated results and counts. The current output contains one comment and three progress entries, with no completed handoff.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "The prepared handoff omits unfinished work from slices three and four",
+          "where": "project/tasks/T-2087.md:67",
+          "claim": "The prepared handoff's skipped section at .git/claude-handover-2026-12-06/sim-extra/T-2087/handoff.md:72 omits the roundabout, traffic drawing setting, route-driven lane changes and pedestrians at crossings. Their follow-up work is recorded under [T-2234](http://127.0.0.1:4400/t/T-2234), [T-2102](http://127.0.0.1:4400/t/T-2102), [T-2107](http://127.0.0.1:4400/t/T-2107) and [T-2109](http://127.0.0.1:4400/t/T-2109).",
+          "why": "The owner cannot distinguish everything delivered from the original briefs from work still outstanding, which is an explicit acceptance requirement.",
+          "how_to_verify": "Compare driving-simulator/docs/briefs/slice-3.md:64-65 and slice-4.md:70-74,95-96 with the skipped section and the corresponding tracker tasks. Expect each unfinished feature and its task ID. All four are absent from the prepared skipped section.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The screenshot report omits its count and two timed-out checks",
+          "where": "project/tasks/T-2087.md:66",
+          "claim": "The prepared verification summary reports a successful screenshot process exit without the required picture count or the full-screen and windowed readback timeouts. The run saved 45 PNGs and never produced settings-full-screen.png.",
+          "why": "The exit code alone conceals incomplete visual verification. The game continues after either timeout and exits successfully.",
+          "how_to_verify": "Count PNGs in driving-simulator/local/screenshots-t2087 and inspect driving-simulator/local/logs/screenshots-t2087.log:49-50. Expect the handoff to report the actual count and any skipped checks. The log reports both modes were not taken within 20 seconds, and all 45 images are 1280×720. The prepared handoff at line 70 reports neither fact.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "The file scan commands are missing from the work log",
+          "where": "project/work/T-2087.md:15",
+          "claim": "Acceptance item 3 requires the scan commands and their results in the work log. The entry gives aggregate results and points to a local scan directory. It does not record how the files were enumerated or how sensitive values and binary files were checked.",
+          "why": "A reviewer cannot reproduce the scan from the recorded evidence or determine which address and host matches were examined and excluded.",
+          "how_to_verify": "Inspect `project-tracker/track work T-2087 --raw` for the enumeration, content scan and ignore-check commands. Independently, `git ls-files -co --exclude-standard -- driving-simulator/` returns 319 files and `git check-ignore -v` confirms the three ignored directories. The work log records the totals but lacks the required commands and classification details.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "read in project/work/T-2087.md: the last entry was phase 1's progress note when the round ran",
+          "fix": "the handoff (T-2087/handoff.md) is logged to the work log with --kind done after this round, with the parts table and every count"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "read in the slices' briefs as the finding cites and in the registry: T-2234, T-2102, T-2107 and T-2109 hold the roundabout, the traffic drawing setting, route-driven lane changes and pedestrians at crossings",
+          "fix": "the handoff's Skipped part names all four with their tasks"
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "ls local/screenshots-t2087/*.png | wc -l gives 45; local/logs/screenshots-t2087.log:49 says SETTINGS SCREEN full_screen not taken within 20 s",
+          "fix": "the handoff gives the count 45 and the full-screen picture not taken, with the log line"
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "read in the draft: the scan was given as aggregate results and a folder",
+          "fix": "the handoff lists the enumeration commands, the scanner's categories, the classification files and the check-ignore runs"
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-13T00:40Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed both complete diffs against d8b4569a, all four briefs, the tracker handoff and every round-one finding. Both documentation edits are accurate. Independently ran all 38 recorded drives, confirming 14 clean drives, 33 faults and 86,725 ticks. Checked the 319 Git-visible files, ignore rules, Cargo results and 45 screenshots. The handoff is now present, but several evidence gaps remain. I did not rebuild the workspace or rerun Godot.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The screenshot report still omits the windowed readback timeout",
+          "where": "project/work/T-2087.md:87",
+          "claim": "Round one's F3 is only partly fixed. The handoff records the full-screen timeout and successful quick toggle, but omits the separate windowed readback timeout.",
+          "why": "Both timed-out modes skipped the checks of the instrument cluster, key help and STOP layout. The successful quick toggle does not establish that those checks passed.",
+          "how_to_verify": "Compare driving-simulator/local/logs/screenshots-t2087.log:49–53 with driving-simulator/game/main.gd:1116–1160. Expect the handoff to report both failed readbacks. The log records two 20-second timeouts followed by a successful, separate quick toggle.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "The handoff still lacks the command that scans file contents",
+          "where": "project/work/T-2087.md:87",
+          "claim": "Round one's F4 is only partly fixed. The handoff supplies the Git enumeration and ignore-check commands and describes the scanner's categories, but gives no invocation for the content scanner or its classification scripts. Those commands remain in the local handover directory.",
+          "why": "Acceptance item 3 requires the scan commands and results in the work log. Another reviewer cannot reproduce the reported 3,790 matches from the recorded commands.",
+          "how_to_verify": "Read the handoff with `project-tracker/track work T-2087 --raw` and compare it with `.git/claude-handover-2026-12-06/sim-extra/T-2087/scan/99-commands.txt` and `scripts/scan.sh`. The recorded Git commands enumerate 319 paths. The omitted Perl invocation performs the content checks and produces the classified matches.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "spec-mismatch",
+          "title": "The skipped section omits the outstanding traffic pictures",
+          "where": "project/work/T-2087.md:89",
+          "claim": "Slice 4's brief explicitly requires new pictures of the district with traffic. The handoff omits the outstanding traffic-specific pictures and their follow-up [T-2100](http://127.0.0.1:4400/t/T-2100), whose visual verification and frame-time measurement remain unchecked.",
+          "why": "The owner cannot tell from the handoff that the general screenshot run leaves the other drivers' appearance and lamps unverified in a window.",
+          "how_to_verify": "Compare driving-simulator/docs/briefs/slice-4.md:94, driving-simulator/PROGRESS.md:193–197 and project/tasks/T-2100.md:86–90 with the skipped section. Look for `traffic-*.png` under driving-simulator/local/. There are none, and the handoff names no task for this outstanding evidence.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "Two evidence links resolve to nonexistent tracker tasks",
+          "where": "project/work/T-2087.md:64–68",
+          "claim": "The source-check and marking-diagnostic links use bare relative log filenames. The tracker renders them relative to the task URL, although the evidence is stored outside the repository.",
+          "why": "Following either link takes the reviewer away from the handoff without opening the supporting evidence.",
+          "how_to_verify": "Render the done entry using the tracker's `renderDocument` at the task URL and inspect both `.log` anchors. They resolve under `/t/19ec28163d2ab015-…log`, and neither file exists beside the work log. Expect a usable evidence reference or an explicitly identified local path.",
+          "confidence": "high"
+        },
+        {
+          "id": "F5",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The recorded Clippy command cannot be rerun as written",
+          "where": "project/work/T-2087.md:87",
+          "claim": "The handoff writes `cargo clippy --workspace --all-targets -D warnings`, omitting the `--` separator before the lint flags. The actual successful run included it.",
+          "why": "A reviewer copying the recorded command gets an argument error before linting starts.",
+          "how_to_verify": "Use the pinned Clippy with the recorded arguments and a nonexistent manifest to test parsing without building. It rejects `-D` as unexpected. With `-- -D warnings`, parsing succeeds and reaches manifest lookup. The successful phase2-claude/run.sh:9 uses the latter form.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "local/logs/screenshots-t2087.log:50: SETTINGS SCREEN windowed not taken within 20 s",
+          "fix": "the handoff names both pictures not taken, with the log lines 49-50"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "read in T-2087/scripts/scan.sh:32-34: git ls-files -z ... | perl scripts/scan.pl indexed|untracked",
+          "fix": "the handoff gives the scanner's invocation and the classification scripts"
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "read in slice 4's brief as cited and in T-2100 (in review): the district's pictures with traffic and the frame times are its window run",
+          "fix": "the handoff's Skipped part names them with T-2100"
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "the handoff's links of the form (19ec28163d2ab015-...log) resolve against the task URL",
+          "fix": "each is plain text with its full evidence path outside the repository"
+        },
+        {
+          "id": "F5",
+          "verdict": "confirmed-fixed",
+          "test": "phase2-claude/run.sh: the run used cargo clippy ... -- -D warnings",
+          "fix": "the handoff writes the command with the -- separator"
+        }
+      ],
+      "result": "clean"
+    }
+  ]
+}

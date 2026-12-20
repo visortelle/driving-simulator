@@ -1,0 +1,307 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed the revised [T-2203](http://127.0.0.1:4400/t/T-2203) plan against the implementation, specification, system model, measurements and coordination records. The five round 1 blockers are addressed in the design. Three material issues remain: the baseline procedure can test a stale executable, variant activation has an impossible task ordering, and the proposed drive summary mislabels some permitted axle layouts. No files were changed; builds and project tests were not run.",
+  "verified": [
+    {
+      "claim": "The task remains needed: the description, vehicle construction, view, protocol and game assume four wheels.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:8-19,61-67; driving-simulator/crates/sim-core/src/vehicle/mod.rs:60,109-120,154-157; driving-simulator/crates/sim-protocol/src/lib.rs:305; driving-simulator/game/car_model.gd:38-39; driving-simulator/game/main.gd:315",
+      "holds": true,
+      "note": "The proposed generalization addresses existing fixed-size assumptions."
+    },
+    {
+      "claim": "The vehicle frame is centred on the centre of mass, with +x right, +y up and -z forward, and the current wheel order is front-left, front-right, rear-left, rear-right.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:6-7,109-120,422-439",
+      "holds": true,
+      "note": "File-order axles followed by left/right preserves the sedan's order."
+    },
+    {
+      "claim": "The current chassis uses uniform-box inertia and one density-zero cuboid with friction 0.5.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:87-106,390-404",
+      "holds": true,
+      "note": "The quoted dimensions, centre and inertia expressions match the implementation."
+    },
+    {
+      "claim": "The quoted axle distances, static loads, spring sag, hard points, rest lengths and suspension tuning are current.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:407-457",
+      "holds": true,
+      "note": "The proposed group formulas reduce to these expressions for one axle per group. Runtime preservation still needs the planned bit comparisons and baseline runs."
+    },
+    {
+      "claim": "The quoted traction, braking, rolling resistance, parking lock, steering update and driven-wheel sharing are current.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:226-324",
+      "holds": true,
+      "note": "The generalization retains these operations for the sedan and distributes them using axle data."
+    },
+    {
+      "claim": "The floating-point identities used to preserve the sedan's dimensions and rear brake share hold.",
+      "where": "project/reviews/T-2203/plan-2.md:416-428; driving-simulator/data/vehicles/sedan.toml:29-40,60",
+      "holds": true,
+      "note": "Read-only f32 calculations confirmed that 0.30 equals 1.0 minus 0.70, 1.80 equals twice 0.90, and 4.70 equals twice 2.35, bit for bit."
+    },
+    {
+      "claim": "The installed Rust floating-point Sum implementation starts from negative zero.",
+      "where": "/Users/visortelle/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/traits/accum.rs:156-186",
+      "holds": true,
+      "note": "The inspected implementation folds from -0.0. An explicit, ordered accumulation avoids depending on that implementation detail."
+    },
+    {
+      "claim": "body_box has the cited external callers, and its signature can remain unchanged.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:384-388; driving-simulator/crates/sim-server/src/convert.rs:321; driving-simulator/crates/sim-core/tests/exercise.rs:134; driving-simulator/crates/sim-server/examples/record_district.rs:894",
+      "holds": true,
+      "note": "The outline already consumes the description through the body-box calculation."
+    },
+    {
+      "claim": "A tick applies input, updates the controller, steps physics and then reads the view; reset is followed by input application.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:360-370,403-405,482-484",
+      "holds": true,
+      "note": "The two proposed production view-call changes cover the identified callers."
+    },
+    {
+      "claim": "The current restored-state check validates static wheel configuration and self.steering, but not wheel.steering.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:131-186",
+      "holds": true,
+      "note": "Round 2 adds the missing per-wheel angle consistency check, including fractional steering shares and legitimate initial zero."
+    },
+    {
+      "claim": "Restore publishes the restored view without an intervening simulation tick.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:183-205,364-387",
+      "holds": true,
+      "note": "The immediate post-restore equality test is necessary and now included."
+    },
+    {
+      "claim": "The revised view reads no unchecked restored field.",
+      "where": "project/reviews/T-2203/plan-2.md:432-440; driving-simulator/crates/sim-core/src/vehicle/mod.rs:158-186,356-367",
+      "holds": false,
+      "note": "That statement holds for the revised steering calculation, not the entire view. Wheel rotation and suspension_length still feed the view without corresponding checks. These are existing gaps; narrow the claim rather than imply this task completes a full snapshot audit."
+    },
+    {
+      "claim": "Rapier serializes wheel steering, initializes it to zero, and both collider insertion APIs attach colliders through insert_with_parent.",
+      "where": "driving-simulator/Cargo.toml:29; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:111-195; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rapier3d-0.36.1/src/pipeline/physics_world.rs:214-224,310-320",
+      "holds": true,
+      "note": "Checked against the locally installed source of the pinned dependency."
+    },
+    {
+      "claim": "The current parameter tables reject unknown fields and validate finite positive/nonnegative numbers, shares, steering limits, centre-of-mass geometry and switchgear.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:6-112,115-232",
+      "holds": true,
+      "note": "Round 2 extends this approach to signed shape coordinates and finite derived collider dimensions and centres."
+    },
+    {
+      "claim": "The sedan file contains the quoted physical values and provenance.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:1-76",
+      "holds": true,
+      "note": "The mass, dimensions, load share, wheel sizes, suspension, power, brakes and control values match. New fields still need their own truthful provenance."
+    },
+    {
+      "claim": "The provenance test recursively checks vehicle TOML headers, while the text test parses files directly in the vehicles directory.",
+      "where": "driving-simulator/crates/sim-core/tests/data_provenance.rs:10-30,74-137; driving-simulator/crates/sim-core/tests/texts.rs:261-289",
+      "holds": true,
+      "note": "The provenance test checks required header fields; it does not establish that each newly added value's grade is justified."
+    },
+    {
+      "claim": "Scenarios load vehicles through VehicleParams::from_toml, and common::sedan supplies the free-driving test configuration.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:23-46,133-134,158-163; driving-simulator/crates/sim-core/tests/common/mod.rs:54-67",
+      "holds": true,
+      "note": "The corrected integration-test construction avoids the previous argumentless common::config call."
+    },
+    {
+      "claim": "There are 34 top-level recorded drives, eight start files, and one shipped vehicle file; all current drives name the sedan.",
+      "where": "driving-simulator/data/scenarios/; driving-simulator/data/scenarios/starts/; driving-simulator/data/vehicles/",
+      "holds": true,
+      "note": "Verified by reading the directory entries and scenario vehicle fields. The start files are not separate baseline captures."
+    },
+    {
+      "claim": "VehicleParams is serialized inside SimConfig, and restored states check both the description and vehicle.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:66-78,122-158,329-331",
+      "holds": true,
+      "note": "Changing the description changes the snapshot layout."
+    },
+    {
+      "claim": "The current formats are snapshot 8, replay 6, checkpoint 3 and protocol 10.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:10-17; driving-simulator/crates/sim-core/src/replay.rs:19-39; driving-simulator/crates/sim-server/src/checkpoint.rs:11-25; driving-simulator/crates/sim-protocol/src/codec.rs:8-16",
+      "holds": true,
+      "note": "Snapshot 9 and protocol 11 are the next numbers now. Keeping unchanged replay/checkpoint outer layouts is reasonable because their embedded snapshots retain their own compatibility checks."
+    },
+    {
+      "claim": "The build id covers the simulation and road-network sources, manifests, workspace lockfile, build script and compiler version; old builds and formats are refused.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15-65; driving-simulator/crates/sim-core/src/snapshot.rs:19-28,103-115",
+      "holds": true,
+      "note": "The hash is emitted as 16 hexadecimal digits. Stored-recording migration is unnecessary under the specified build-bound recording policy."
+    },
+    {
+      "claim": "Postcard cannot deserialize the internally tagged representation the plan avoids.",
+      "where": "driving-simulator/Cargo.toml:31; /Users/visortelle/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/postcard-1.1.3/src/de/deserializer.rs:208-219",
+      "holds": true,
+      "note": "deserialize_any is unsupported. A flat struct containing an ordinary enum avoids that problem."
+    },
+    {
+      "claim": "The protocol declarations, fixtures and version test contain the identified four-wheel and scalar-size assumptions.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:6-7,272-305,548-553,625-631,744-764; driving-simulator/crates/sim-protocol/src/timeline.rs:124-129",
+      "holds": true,
+      "note": "Keeping the version-9 refusal fixture and changing only its expected current-version message is valid."
+    },
+    {
+      "claim": "Server conversion maps the wheel array, and restore compatibility compares drawn body dimensions and wheel sizes.",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:172-177,320-329; driving-simulator/crates/sim-server/src/host.rs:299-316; driving-simulator/crates/sim-server/tests/server.rs:123; driving-simulator/crates/sim-server/tests/replay.rs:274-304",
+      "holds": true,
+      "note": "Comparing every ordered axle-size entry preserves the existing drawing compatibility rule. The added same-count/later-axle tests address the previous coverage gap."
+    },
+    {
+      "claim": "The bridge's indexed wheel lookup already supports variable-length collections, while its wheel-size accessors are scalar.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:395-446,1101-1104",
+      "holds": true,
+      "note": "Keeping scalar accessors for the first axle while adding wheel_sizes is compatible with the existing menu tests."
+    },
+    {
+      "claim": "The catalogue moves params.name before its existing field reads, so new whole-params method calls must occur earlier.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:924-935; project/reviews/T-2203/plan-2.md:481-484",
+      "holds": true,
+      "note": "Round 2's compute-before-move change resolves the identified borrow problem."
+    },
+    {
+      "claim": "The proposed group-based Drive summary preserves the menu's meaning for every permitted axle layout.",
+      "where": "project/reviews/T-2203/plan-2.md:308,424,481-484; driving-simulator/crates/godot-bridge/src/lib.rs:930-935; driving-simulator/data/text/texts.csv:100-102; driving-simulator/game/main.gd:733-736",
+      "holds": false,
+      "note": "A vehicle with a driven front axle, one driven rear axle and one undriven rear axle maps to All, displayed as all-wheel drive, although only four of its six simulated wheels receive engine force."
+    },
+    {
+      "claim": "The car model and main script contain the cited construction, size-key and wheel-update code.",
+      "where": "driving-simulator/game/car_model.gd:1-3,26-39,57-63,105-129; driving-simulator/game/main.gd:264-279,308-316",
+      "holds": true,
+      "note": "The proposed three main-script replacements cover rebuilding, construction and updating without changing the glide clock."
+    },
+    {
+      "claim": "The existing drawing check supplies the proposed scene/test pattern, and the main README does not list every headless check.",
+      "where": "driving-simulator/game/tests/drawing.gd:23-40; driving-simulator/game/tests/drawing.tscn; driving-simulator/README.md:109-158; driving-simulator/docs/architecture.md:113-115",
+      "holds": true,
+      "note": "Documenting the new six-wheel check on the vehicle capability page is reasonable. A successful process exit alone is insufficient because --quit-after can exit zero before a test finishes."
+    },
+    {
+      "claim": "The menu check replaces the sedan's drive text, verifies rear-drive details and reads the scalar wheel radius.",
+      "where": "driving-simulator/game/tests/menu.gd:416-426,477-506",
+      "holds": true,
+      "note": "The proposed three-step driven-boolean swap preserves that fixture's intent for the new two-axle sedan."
+    },
+    {
+      "claim": "The cited task statuses, shared-file permissions and build hold match the registry and coordination records.",
+      "where": "project/tasks/T-2203.md:6-14,51-53; project/tasks/T-2202.md:61-63; project/tasks/T-2100.md:6,57; project/tasks/T-2101.md:6,57-59; project/tasks/T-2150.md:6,41; project/tasks/T-2183.md:6,23,43; .git/claude-handover-2026-12-06/driving-simulator/week/STATE.md:789-854",
+      "holds": true,
+      "note": "The settings hold remains active; permission covers the three main-script edits. The separate gate for the snapshot and simulation page correctly accounts for their current review ownership."
+    },
+    {
+      "claim": "The specification requires axle groups, shapes, classes, variants, hitch/coupling validation, variable wheel counts and sedan baseline preservation.",
+      "where": "project/specs/SPEC-sim-vehicles.md:90-206,682-689",
+      "holds": true,
+      "note": "The principal implementation scope matches criterion 2."
+    },
+    {
+      "claim": "Each axle has two simulated wheels, groups share their load equally, sideways stiffness is min(1,4/N), and ten wheels is the supported maximum.",
+      "where": "project/specs/SPEC-sim-vehicles.md:166-174,215,780-781",
+      "holds": true,
+      "note": "Twin tyres affect later rendering rather than doubling simulated wheels. The maximum is supported by the recorded measurement limit."
+    },
+    {
+      "claim": "The proposed shape-frame conversion reproduces the sedan and the measured hitch/coupling geometry.",
+      "where": "project/specs/SPEC-sim-vehicles.md:130-132,175-180,430-435; driving-simulator/crates/sim-core/src/vehicle/mod.rs:390-411; project/reviews/T-2151/measurements/hitch_spike.rs:688-749",
+      "holds": true,
+      "note": "The sedan's hitch is 3.75 m behind its first axle. Moving the caravan origin to its axle gives a 3.90 m coupling distance and body bounds of -2.60 to 2.60 m. The offset-outline tests make the chosen placement interpretation explicit."
+    },
+    {
+      "claim": "Drivetrain behavior, full parts/twin-tyre rendering, trailer dynamics, unit controls and catalogue selection have later criteria.",
+      "where": "project/specs/SPEC-sim-vehicles.md:690-754",
+      "holds": true,
+      "note": "Those staged deferrals are reasonable, provided current parser support is documented precisely. Variable-wheel drawing is correctly tested in this task now."
+    },
+    {
+      "claim": "Variant activation can be deferred to the catalogue task while requiring that task to precede the new vehicle files with variants.",
+      "where": "project/reviews/T-2203/plan-2.md:379,389,867,888; project/tasks/T-2215.md:13-16; project/tasks/T-2210.md:62; project/specs/SPEC-sim-vehicles.md:86-88,190-193",
+      "holds": false,
+      "note": "The catalogue task already depends on the task that ships the vehicle files with variants. The proposed ordering cannot hold without changing the ownership/dependency arrangement."
+    },
+    {
+      "claim": "The quoted W1 procedure, axle layouts and rigid-unit parameters match the measurement program.",
+      "where": "project/reviews/T-2151/measurements/hitch_diag.rs:199-241,303-309; project/reviews/T-2151/measurements/hitch_spike.rs:752-777",
+      "holds": true,
+      "note": "It settles for 120 ticks, applies the sideways velocity, then samples normalized velocity at the ground under the rear-group middle."
+    },
+    {
+      "claim": "The quoted six-, eight- and ten-wheel W1 results match the recorded output, and checking from the sixth completed tick enforces the 0.1-second deadline.",
+      "where": "project/reviews/T-2151/measurements/hitch-12.out:386-426; project/specs/SPEC-sim-vehicles.md:686-688; docs/driving-simulator/system-model.md:87; project/reviews/T-2203/plan-2.md:710-731",
+      "holds": true,
+      "note": "The recorded overshoot and settling values match. Round 2 fixes the off-by-one deadline; the new implementation must still reproduce the required bounds."
+    },
+    {
+      "claim": "H11 measured about 0.15 microseconds and 396 serialized bytes per additional axle, in a different scope from the proposed whole-Sim benchmark.",
+      "where": "project/specs/SPEC-sim-vehicles.md:766-769; project/reviews/T-2203/plan-2.md:597-605",
+      "holds": true,
+      "note": "Reporting fresh whole-tick timing and complete snapshot sizes avoids treating the spike's measurements as implementation guarantees."
+    },
+    {
+      "claim": "The baseline tables contain 27 plus four drives; capture runs top-level scenarios with --check and compares named path/fault fields rather than state hashes.",
+      "where": "project/reviews/T-2151/baseline/drives.tsv; project/reviews/T-2151/baseline/added-T-2202/drives.tsv; project/reviews/T-2151/baseline/baseline.py:24-64; project/reviews/T-2151/baseline/added-T-2202/added.py:34-50",
+      "holds": true,
+      "note": "Unknown, missing or changed drives can all produce exit status 1, so preserving and inspecting individual diagnostics is necessary."
+    },
+    {
+      "claim": "The earlier provenance manifests include crates, data, Cargo.toml and Cargo.lock, and record the cited district fingerprint.",
+      "where": "project/reviews/T-2151/baseline/README.md:14-18; project/reviews/T-2151/baseline/added-T-2202/README.md:3-8",
+      "holds": true,
+      "note": "Round 2 corrects the manifest coverage. A file SHA-256 identifies the current pack but is not itself a comparison with the historical semantic fingerprint."
+    },
+    {
+      "claim": "The concurrent lane-change work permits differences in the historical route-drive paths or faults.",
+      "where": "project/work/T-2183.md:29-35,47-57; project/reviews/T-2203/plan-2.md:631-633",
+      "holds": false,
+      "note": "Its records explicitly say all 31 historical drives retain their paths and faults, including both route drives. On the evidence currently recorded, only the three new-drive diagnostics are expected."
+    },
+    {
+      "claim": "The proposed manifests and capture retries ensure that the baseline executable represents the recorded source state.",
+      "where": "project/reviews/T-2203/plan-2.md:619-643; project/reviews/T-2151/baseline/baseline.py:29-38",
+      "holds": false,
+      "note": "The after-build manifest starts after compilation, and retries repeat capture without rebuilding. capture executes an existing binary, so stable capture-time sources do not prove that binary was built from them."
+    },
+    {
+      "claim": "The planned checks leave an existing district pack unoverwritten.",
+      "where": "project/reviews/T-2203/plan-2.md:623-627; driving-simulator/run.sh:20-23; driving-simulator/crates/district-gen/src/main.rs:16-21",
+      "holds": false,
+      "note": "Every run.sh invocation regenerates the pack using std::fs::write. Its bytes may remain identical, but the stated no-overwrite behavior is not what the planned commands do."
+    },
+    {
+      "claim": "The identified capability and messages pages need updates, while the README and architecture page have no four-wheel wording requiring replacement.",
+      "where": "docs/driving-simulator/sim-vehicles/README.md:13,99-159,189-216; docs/driving-simulator/sim-core/README.md:137,143,181; docs/driving-simulator/sim-core/messages.md:39,54,59; docs/driving-simulator/sim-game/README.md:37,142-143; driving-simulator/README.md; driving-simulator/docs/architecture.md",
+      "holds": true,
+      "note": "The documentation targets are appropriate. The current snapshot and protocol documentation says 8 and 10 respectively."
+    },
+    {
+      "claim": "A search of the tasks for steering-wheel turns finds only the input-control flag.",
+      "where": "project/reviews/T-2203/plan-2.md:887; project/tasks/T-2151.md:82; project/tasks/T-2153.md:67,77; project/tasks/T-2112.md:59",
+      "holds": false,
+      "note": "Other tasks explicitly discuss lock-to-lock turns. This does not establish ownership of sending them in Welcome, but the search claim should be narrowed."
+    },
+    {
+      "claim": "The implementation can remain in the existing vehicle module without adding a production module, crate, dependency or upward dependency.",
+      "where": "project/specs/SPEC-sim-vehicles.md:797-818; docs/driving-simulator/modules.md:26-37,127-143; docs/driving-simulator/system-model.md:76-95; driving-simulator/crates/sim-core/Cargo.toml:1-17",
+      "holds": true,
+      "note": "Simulation decisions remain in Rust, the parameter layer needs no physics types, and Godot-specific rendering remains above it. Test-only benchmarking does not introduce a production simulation clock."
+    }
+  ],
+  "disagreements": [
+    "The baseline gate can certify stale code. In section 4.2, A1 builds before A2 records the initial manifest; a concurrent Rust edit between them leaves A2/A4 equal while capture runs the older executable. B7 and A4 also retry only capture after detecting changed inputs. Revise both sequences to bracket the entire manifest → build → executable identity → capture interval, and repeat the build as well as capture when inputs change. Confirm the executable remains the same throughout capture. This is necessary evidence for the specification's exact before/after preservation requirement.",
+    "The variant deferral has an impossible ordering. The plan requires [T-2215](http://127.0.0.1:4400/t/T-2215) before [T-2210](http://127.0.0.1:4400/t/T-2210) ships variants, but project/tasks/T-2215.md:13-16 already depends on T-2210. Consequently, the files would arrive while the loader still ignores their default variants, contrary to SPEC-sim-vehicles.md:190-193. Put non-UI variant resolution and configuration identity in this task or an explicit prerequisite of T-2210; keep catalogue/menu selection downstream. Record that ownership and dependency correction rather than merely reversing the existing dependency.",
+    "The proposed drive() summary misreports valid multi-axle vehicles. Mapping 'a driven axle in each group' to Drive::All reaches the existing 'all-wheel drive' label, even when another axle is undriven. Preserve a truthful distinction between every axle being driven and only some axles in both groups being driven, without rejecting otherwise valid files. Add a case with a driven front axle, a driven rear axle and an undriven rear axle, checking both force distribution and the displayed summary."
+  ],
+  "missing": [
+    "Reconcile the pack-preservation wording with run.sh's unconditional regeneration. State whether identical regeneration is allowed, and retain the pack identity checks; do not claim that the existing pack is never overwritten.",
+    "Require the WHEELS OK completion marker when running the new Godot check. The repository documents that --quit-after can return zero before a scene finishes.",
+    "Narrow the restore-safety statement to the checked steering fields, and correct the task-search statement about steering-wheel turns.",
+    "Assign provenance to newly introduced sedan values, particularly turns_lock_to_lock, rather than inheriting the old file's dates and grades indiscriminately."
+  ],
+  "risks": [
+    "Signed zero, arithmetic ordering and collider insertion order can change deterministic paths. Keep the bit-level sedan comparisons and all 34 before/after drive comparisons; do not rerecord scenarios to make this refactor pass.",
+    "Concurrent work still owns shared files and can change simulation inputs. Preserve the existing approval gates, reread versions immediately before edits, and stop on unexplained baseline differences.",
+    "The prior W1 and H11 measurements describe the spike's configurations. Keep the ten-wheel limit, measure the real implementation, and do not loosen W1's acceptance marks to accommodate a failed reproduction.",
+    "Godot may normalize Euler angles and introduce ordinary float rounding. Compare equivalent rotations or wrapped angles with appropriate tolerances so the six-wheel check tests motion and axle shares rather than representation artifacts.",
+    "The staged parser intentionally rejects later sections. Keep that limitation explicit, and remeasure the expanded vehicle module against the shared size guide after implementation."
+  ]
+}

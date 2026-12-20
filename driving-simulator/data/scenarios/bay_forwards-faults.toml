@@ -1,0 +1,51 @@
+# Recorded drive with faults: "bay_forwards". The drive of bay_forwards-clean.toml without the indicator and the
+# look in the right mirror before turning (observation_turning and signal_turning, at the tick the wheels pass 10
+# degrees), and braking 48 ticks later, so the front runs onto the back line (line_touched) and is still over it
+# when the selector goes into P (outside_bay).
+# Run: sim-headless data/scenarios/bay_forwards-faults.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/bay_forwards.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1810
+expect_faults = ["observation_turning", "signal_turning", "line_touched", "outside_bay"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "right_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 902
+throttle = 0.03
+steer = 1.0
+
+[[input]]
+tick = 1277
+throttle = 0.03
+
+[[input]]
+tick = 1700
+brake = 0.6
+
+[[input]]
+tick = 1750
+brake = 0.6
+press = ["park"]

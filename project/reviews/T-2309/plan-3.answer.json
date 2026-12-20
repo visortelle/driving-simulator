@@ -1,0 +1,347 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Round 3 of [T-2309](http://127.0.0.1:4400/t/T-2309) resolves the five preceding review findings on their stated examples. Three material gaps remain in shifted stop-line searches, route coordinates on neighbouring lanes and validation of repeated cut intersections. I independently checked all 115 recorded file hashes, decoded the district pack, reproduced the numerical examples and ran 65 selected tests and all 38 recorded drives using existing binaries. I changed nothing, rebuilt no binaries and ran no Godot checks.",
+  "verified": [
+    {
+      "claim": "This is an in-progress, medium-sized design task with technical documentation pending, no linked spec and no recorded build verdict.",
+      "where": "project/tasks/T-2309.md:6-30,60-67, project/work/T-2309.md:5-12",
+      "holds": true,
+      "note": "The design remains necessary. The grouped cutter fix has delivered part of the test infrastructure."
+    },
+    {
+      "claim": "The proposed division between design, pack, consuming queries and painting agrees with the registered task series.",
+      "where": "project/tasks/T-2308.md:65-68, project/tasks/T-2310.md:63-67, project/tasks/T-2311.md:75-79, project/tasks/T-2312.md:66-69",
+      "holds": true,
+      "note": "The separate stored representation and load-time fold fit the acceptance criteria. The implementation children retain their individual plan-review gates."
+    },
+    {
+      "claim": "The governing decision requires original geometry, validated correspondence, fixed accumulation, exact discrete decisions and closure of the structural regressions.",
+      "where": "project/decisions/D-0184.md:30,38-44, project/tasks/T-2306.md:70-82, docs/driving-simulator/system-model.md:190-216",
+      "holds": true,
+      "note": "The zero-tolerance comparison of equivalent subdivisions and the individual treatment of historical numerical discrepancies follow these requirements."
+    },
+    {
+      "claim": "The revised plan corresponds to the preceding round, the two copies of plan 2 agree and the recorded SHA-256 prefixes are correct.",
+      "where": "project/reviews/T-2309/plan-2.answer.json:283-308, project/reviews/T-2309/plan-3.md:735-885, .git/claude-handover-2026-12-06/sim-extra/T-2309/plan-2.md",
+      "holds": true,
+      "note": "All 115 prefixes match. The corrected district-gen main.rs and lanes.rs prefixes are 3a1024f5cec735cd and 3d57a63ee21dd9b2. The handover and archived plan 2 are byte-identical."
+    },
+    {
+      "claim": "The existing binaries pass 23 road-network tests, 25 district-generator tests, 17 selected simulation tests and all 38 recorded drives.",
+      "where": "driving-simulator/target/debug/deps, driving-simulator/target/debug/sim-headless, driving-simulator/data/scenarios, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:87-104,120-178",
+      "holds": true,
+      "note": "I reproduced those counts, including the expected bend panic, and counted 86,725 tick rows. These establish the prebuilt binary baseline. Their correspondence to every current source file was not established by rebuilding."
+    },
+    {
+      "claim": "The local district is a 12,598-byte DNET version 2 pack with fingerprint c8d40bfd0edbb880, 47 lanes and 62 connectors.",
+      "where": "driving-simulator/local/worlds/district.network, driving-simulator/crates/road-network/src/pack.rs:9-12,36-75",
+      "holds": true,
+      "note": "I decoded the complete pack and independently computed FNV-1a over its 12,581-byte body. The tour starts at station 20 and ends at station 25."
+    },
+    {
+      "claim": "The current network stores independent directed lane and connector centres without persistent subdivision correspondence.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:49-90,112-121,151-163,214-232,252-279",
+      "holds": true,
+      "note": "The existing tagged Link distinguishes the two kinds of original. Separate piece identifiers and private unchecked records fit this representation."
+    },
+    {
+      "claim": "The grouped cutter retains physical intersections and interior authored vertices, checks materialized lengths and reverses the pairing of opposing neighbours.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:35-118,155-241,243-359,465-527, project/tasks/T-2328.md:75-83, project/work/T-2328.md:11-14",
+      "holds": true,
+      "note": "The earlier near-vertex deletion rule is gone. The current cutter still materializes independent lane geometry and rewrites route distances locally. Densification operates on both lanes and connectors."
+    },
+    {
+      "claim": "The existing cutter regressions cover opposing seed 39, skew cuts, twelve district seeds, three cut counts, both orders and the 600-cut quiet route.",
+      "where": "driving-simulator/crates/road-network/src/tests.rs:626-713, driving-simulator/crates/district-gen/src/tests.rs:509-557, driving-simulator/crates/sim-server/tests/scenarios.rs:508-589",
+      "holds": true,
+      "note": "The district tests check physical endpoints and reciprocal references after serialization. Moving these assertions to the checked stored view is necessary when the loaded map folds the pieces."
+    },
+    {
+      "claim": "Cut 237 of the stated district seed has a common physical intersection that cannot be reconstructed exactly from both rounded stations.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:365-400,479-503,513-527, driving-simulator/crates/district-gen/src/tests.rs:509-557, driving-simulator/local/worlds/district.network",
+      "holds": true,
+      "note": "I reproduced x = −51.99472427368164 on both lanes 37 and 38, the stated stations, and reconstructed x values −51.994720458984375 and −51.99472427368164. Keeping the raw intersection separately addresses this discrepancy."
+    },
+    {
+      "claim": "One indexed intersection per accepted grouped hit, together with the proposed boundary ordinal, membership, direction and inverse-pairing checks, establishes repeated-visit correspondence after decoding.",
+      "where": "project/reviews/T-2309/plan-3.md:166,250-267,484-493, driving-simulator/crates/road-network/src/transform.rs:319-359, project/tasks/T-2328.md:78",
+      "holds": false,
+      "note": "The existing cutter matches the ordered occurrences of all intersections before selecting compatible rows. An ordinal among retained boundaries loses that occurrence information. Two individually genuine hits from different visits can satisfy every stated local check."
+    },
+    {
+      "claim": "RoadMap currently prepares cumulative f32 distances in vertex order, separate lane and connector arrays, a spatial grid, paint shifts and signal-plan indices.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:37-151,170-211,554-557",
+      "holds": true,
+      "note": "The fixed accumulation order matches the source. Transferring prepared arrays into RoadMap avoids calculating them twice during loading."
+    },
+    {
+      "claim": "Finite distinct points can give collapsed or non-finite station arithmetic.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:299-304,361-369, driving-simulator/crates/road-network/src/locate.rs:61-73,554-557",
+      "holds": true,
+      "note": "I reproduced the 1024 m station collapse, squared-length underflow for 1e−23 m and overflow from extreme finite coordinates. The proposed checks cover these examples."
+    },
+    {
+      "claim": "The existing geometric direction and endpoint calculations fail on the stated near-collapse example and on connector endpoints in the district.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:197-211,235-242,443-513, driving-simulator/local/worlds/district.network",
+      "holds": true,
+      "note": "The final station difference is 0.0999755859375 and the current tangent magnitude is 1.0002442598342896. I reproduced 28 past-end classifications and connector 16's 15.925371170043945 against 15.925372123718262. The revised geometric endpoint calculation returns the authored endpoints in these cases."
+    },
+    {
+      "claim": "The direction error can change the priority comparison at the 0.7 threshold.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_map.rs:140-193",
+      "holds": true,
+      "note": "The crossing predicate uses strict greater-than on the absolute cross component. The proposed example changes approximately 0.6999 to 0.700071 under the old scaling. The oncoming test uses a separate strict threshold of −0.7."
+    },
+    {
+      "claim": "The proposed local-distance example has an inexact f32 inverse.",
+      "where": "project/reviews/T-2309/plan-3.md:149-158, .git/claude-handover-2026-12-06/sim-extra/T-2309/scripts/f32b.py:4-17",
+      "holds": true,
+      "note": "I reproduced local distance 43.562889099121094 and reconstructed station 49.78694152832031. Keeping the original station authoritative is appropriate."
+    },
+    {
+      "claim": "Current network validation enforces reciprocal neighbours, endpoint alignment, compatible controls and reference ownership, while allowing different facing markings.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:333-359,432-461,519-689,736-741",
+      "holds": true,
+      "note": "The proposed normalized Side comparison preserves the existing distinction between Kerb, Median and named neighbours. The 5 cm connection allowance and 12 m sign and bay limit are present."
+    },
+    {
+      "claim": "The current route validator omits the proposed endpoint-type, endpoint-range, one-visit progress and lateral-room checks.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:499-510,690-733, driving-simulator/crates/district-gen/src/extras.rs:495-520,576-608,611-719",
+      "holds": true,
+      "note": "The generator has stronger lateral checks than the general network validator. Its move-over distance is 20 m. Sharing the route validator between generated, direct and decoded records closes that difference."
+    },
+    {
+      "claim": "The revised lateral example supplies feasible common coverage, a 20 m drawing window and a correctly clipped destination.",
+      "where": "project/reviews/T-2309/plan-3.md:175-201, driving-simulator/crates/district-gen/src/lanes.rs:279-344, driving-simulator/crates/sim-core/src/route.rs:257-325,354-392",
+      "holds": true,
+      "note": "A10 to B50 has common coverage [10,50], a drawing move [20,40] and 40 m remaining. A30 to B10 has no forward coverage. The existing overlay's enter_before branch can miss the final clip. The proposed replacement addresses that branch."
+    },
+    {
+      "claim": "Validating lateral transitions supplies a consistent progress and finish coordinate for every same-direction neighbouring lane that counts as a route match.",
+      "where": "project/reviews/T-2309/plan-3.md:189-199, driving-simulator/crates/road-network/src/lib.rs:333-359, driving-simulator/crates/sim-core/src/route.rs:110-130,134-190,228-255, driving-simulator/crates/sim-core/src/judge.rs:780-796, driving-simulator/crates/godot-bridge/src/streets.rs:140-155",
+      "holds": false,
+      "note": "An ordinary route with no lateral transition can accept a neighbouring lane whose station origin differs. The judge uses that lane's station directly. The bridge projects onto the route lane. I reproduced a 20 m disagreement on two straight reciprocal neighbours."
+    },
+    {
+      "claim": "A real self-return can be represented as two visits while scored multi-lap progression remains unresolved.",
+      "where": "driving-simulator/crates/sim-core/src/route.rs:76-130,182-200",
+      "holds": true,
+      "note": "Current advance selects the first matching occurrence. The plan explicitly limits the repeated-visit example to storage and validation."
+    },
+    {
+      "claim": "The worked diagonal cuts produce stations 370 and 370.2499694824219, with the older all-f32 intersection producing 370.2500305175781.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:332-337,465-527, .git/claude-handover-2026-12-06/sim-extra/T-2309/scripts/f32.py:16-34,48-63",
+      "holds": true,
+      "note": "I reproduced the stated endpoints and both calculations. A 0.5 m minimum cannot retain both close cuts, while 0.1 m permits them."
+    },
+    {
+      "claim": "The old fraction arithmetic misses ten integer stations on A, and the revised interpolation gives every integer from 1 through 999 with coincident cut and sample roles at 251.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:9-33,513-527, project/reviews/T-2309/plan-3.md:228-248",
+      "holds": true,
+      "note": "I reproduced all ten listed misses, including 250.99998474121094. The supplied cutter segment intersects at the stated rounded point and station 251. The specified f64 intermediate operations with one final f32 conversion yield the intended sample union."
+    },
+    {
+      "claim": "J has stations 0, 3 and 8, the second cut is at 5.5, guidance from A20 is 1080 m and the curve speed is approximately 3.328742956 m/s.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:197-211,226-232, driving-simulator/crates/sim-core/src/route.rs:203-225, driving-simulator/crates/sim-core/src/traffic_map.rs:340-364, driving-simulator/data/traffic/default.toml:52",
+      "holds": true,
+      "note": "I reproduced the midpoint, zero-offset projection, 5.5402648349182755 m radius and speed. The turn distance excludes J. The corresponding 1 m sample set and local conversions are consistent."
+    },
+    {
+      "claim": "The repeated-vertex ring has the stated lengths, raw intersections, minimum-dependent cuts, projected station and proposed paint phase.",
+      "where": "project/tasks/T-2312.md:69, project/reviews/decisions/D-0184/round-1.answer.json:91, driving-simulator/crates/road-network/src/transform.rs:225-241,288-315,513-527",
+      "holds": true,
+      "note": "The lengths are 25, 32 and 23 m. Only the first L2 hit survives 0.5 m. All three survive 0.00001 m. The rounded query gives station 16.700000762939453 and zero offset. Selecting L2's repeated origin gives paint at phase approximately 1.700000763 m."
+    },
+    {
+      "claim": "The generator canonicalizes descriptions, preserves genuine approach breaks and currently takes one speed per street.",
+      "where": "driving-simulator/crates/district-gen/src/lib.rs:55-68,180-226, driving-simulator/crates/district-gen/src/lanes.rs:208-251,279-344, driving-simulator/crates/district-gen/src/extras.rs:576-586,680-691, driving-simulator/crates/district-gen/src/tests.rs:704-735,1143-1159",
+      "holds": true,
+      "note": "The two independent route-length calculation sites are correctly identified. A genuine limit transition authored before artificial subdivision provides the required positive control."
+    },
+    {
+      "claim": "The existing pack uses DNET, a u16 version, FNV-1a and postcard, and the district is regenerated locally.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:9-12,36-75, driving-simulator/crates/district-gen/src/main.rs:13-33, driving-simulator/run.sh:20-29",
+      "holds": true,
+      "note": "Format 3 is a proposed migration. Fingerprinting the complete stored body, rejecting version 2 and checking both envelope and body consumption are appropriate."
+    },
+    {
+      "claim": "The inventory includes the current pack writers and transform-dependent fixtures that need migration.",
+      "where": "driving-simulator/crates/road-network/src/tests.rs:182-203,626-841,869-926,1048-1115, driving-simulator/crates/district-gen/src/tests.rs:244-245,418-469,509-695, driving-simulator/crates/sim-server/examples/contact_replay.rs:17-21, driving-simulator/crates/sim-server/tests/traffic_choice.rs:24-28, driving-simulator/crates/sim-server/tests/scenarios.rs:42-47,457-589",
+      "holds": true,
+      "note": "The revised inventory includes the previously omitted stop-line, crossing and shifted-paint checks. Stored piece counts and folded physical results need separate assertions."
+    },
+    {
+      "claim": "The route, traffic and bridge fixture migrations address actual dependencies on materialized pieces and logical visit counts.",
+      "where": "driving-simulator/crates/sim-core/src/route.rs:438-568, driving-simulator/crates/sim-core/src/street_tests.rs:995-1004,1122,1291-1365, driving-simulator/crates/sim-core/src/traffic_tests.rs:2041-2124,2490-2529,3117-3197,6433-6507,6634-6777, driving-simulator/crates/sim-core/tests/traffic_setup.rs:283-328, driving-simulator/crates/sim-server/examples/route_display.rs:31-48,180-196, driving-simulator/game/tests/route_display_queries.gd:184-196,707-727",
+      "holds": true,
+      "note": "The genuine fork, real limit changes and long authored route must remain substantial after folding. The plan now explicitly retains the artificial 24 m cut and independent acceleration answer."
+    },
+    {
+      "claim": "Build identity includes road-network sources, and recordings separately check the supplied world fingerprint.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-65, driving-simulator/crates/sim-core/src/snapshot.rs:108-130, driving-simulator/crates/sim-core/src/lib.rs:149-169,223-244,315-349, driving-simulator/crates/sim-core/src/replay.rs:235-254,274-293, driving-simulator/crates/sim-core/tests/world.rs:93-151",
+      "holds": true,
+      "note": "The proposed wrong-build, mapping-only world change, missing-world, worldless and header/body disagreement tests distinguish the existing safeguards."
+    },
+    {
+      "claim": "The locator and distance walks currently retain first-visit and index-dependent choices.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:29-34,249-291,294-369,383-407,515-535",
+      "holds": true,
+      "note": "run_around shares visitation across directions. The ahead walk relaxes shorter arrivals but orders distance ties by index. The locator retains the first equal candidate. The original-geometry ranking and named driving ambiguity result are appropriate."
+    },
+    {
+      "claim": "The two-branch reach, ring ordering, overlapping eastbound lines and shifted starting-lane return have the stated reference answers.",
+      "where": "project/tasks/T-2313.md:64-66, project/tasks/T-2314.md:65-68, project/tasks/T-2315.md:63-65, driving-simulator/crates/road-network/src/tests.rs:947-1110",
+      "holds": true,
+      "note": "The short branch reaches the following lane at 9 m. The original ring distances are 30 and 327 m. The shifted return is 356.984375 m. The full directed-centre key selects A at station 8."
+    },
+    {
+      "claim": "Finalizing each original once per direction, with a separate partial source, finds every shortest nonnegative shifted stop-line occurrence.",
+      "where": "project/reviews/T-2309/plan-3.md:345-355, driving-simulator/crates/road-network/src/locate.rs:120-128,294-307,326-369, driving-simulator/crates/road-network/src/lib.rs:299-315,556-628,739-741",
+      "holds": false,
+      "note": "A valid short downstream lane can have paint shifted earlier than its start. At a preceding merge, the shortest arrival can produce negative paint distance while a later arrival produces a qualifying positive distance. I independently reproduced −0.0078125 m and +0.0234375 m on an acyclic fork."
+    },
+    {
+      "claim": "judge_passage currently selects the first matching connector, and the choice affects the stated faults.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:194-235,291-352,581-667,757-789, driving-simulator/crates/road-network/src/lib.rs:361-396,519-575",
+      "holds": true,
+      "note": "The proposed exact-outgoing, continuation, neighbouring-family and geometric ranking addresses the preceding finding. The proposed red-light, observation and signalling assertions exercise the consequential consumer."
+    },
+    {
+      "claim": "The stationary tour-start and reverse-finish examples match the current route representation and registered regressions.",
+      "where": "project/tasks/T-2316.md:62-64, project/tasks/T-2317.md:63-65, driving-simulator/data/scenarios/district-route-clean.toml:6-19, driving-simulator/crates/sim-core/src/route.rs:110-200,404-414,438-476",
+      "holds": true,
+      "note": "The tour starts at station 20. The finish zone uses absolute remaining distance and excludes outstanding junctions. The planned original-line fold addresses the artificial boundary in these examples."
+    },
+    {
+      "claim": "The current traffic approach and entry walks can fail to terminate when adding a positive original length makes no floating-point progress.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1217-1305,1391-1432,1988-2036, driving-simulator/crates/road-network/src/lib.rs:299-315",
+      "holds": true,
+      "note": "The stated self-return has length approximately 2.00000009162741e−18. Adding it to 2.75 or 10 in f64 changes neither sum. The revised finite traversal and empty-result contracts address this case."
+    },
+    {
+      "claim": "The entry-horizon and moving-player footprint examples have the stated physical reference answers.",
+      "where": "project/tasks/T-2318.md:63-65, project/tasks/T-2319.md:64-66, driving-simulator/crates/sim-core/src/traffic.rs:1391-1432,1647-1656,1873-1895,1924-1975,1988-2036, driving-simulator/data/traffic/default.toml:53,57-62",
+      "holds": true,
+      "note": "A rear 200 m away exceeds the 150 m horizon. The district nose is 32 m from the junction, giving 6.4 s at 5 m/s. Clamping at the artificial boundary gives 34 m and 6.8 s, across the strict 6.5 s yielding threshold."
+    },
+    {
+      "claim": "The unchanged-target braking guard is present and the historical free-acceleration comparison is correct.",
+      "where": "project/tasks/T-2321.md:70-72, driving-simulator/crates/sim-core/src/traffic.rs:1621-1638, driving-simulator/crates/sim-core/src/traffic_tests.rs:6604-6675,6688-6777",
+      "holds": true,
+      "note": "The guard checks target != before. I reproduced −0.83538 m/s² free acceleration and −2.625 m/s² from the artificial deadline. The genuine lower-limit and curve controls remain necessary."
+    },
+    {
+      "claim": "The bend, horizon, width and accumulated-length numerical examples preserve the historical discrepancies and their original answers.",
+      "where": "driving-simulator/crates/road-network/src/tests.rs:900-926, driving-simulator/crates/road-network/src/locate.rs:443-513, project/tasks/T-2306.md:75-82, project/reviews/T-2309/plan-3.md:403-413",
+      "holds": true,
+      "note": "I reproduced the pinned bend case, the 150 m straddle, both width-boundary decisions, the 999.9865112304688 m two-point length and the approximately 14.61792 mm dense-versus-split discrepancy using promoted link lengths."
+    },
+    {
+      "claim": "The diagonal braking arithmetic distinguishes the current anticipation predicate from the proposed driver's admission limit.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1043-1045,1621-1638, driving-simulator/data/traffic/default.toml:49-55, project/tasks/T-2306.md:82, project/reviews/T-2107/plan-5.md:523-526",
+      "holds": true,
+      "note": "The three demands, their errors, the 0.54 anticipation threshold and the critical distance 51.08367626886145 reproduce. Adjacent f64 distances give reject, admit, admit. The 64 m and 1000 m subtraction examples also reproduce."
+    },
+    {
+      "claim": "The city design remains open and can consume the proposed oriented station interface.",
+      "where": "project/tasks/T-2234.md:62-66, project/work/T-2234.md:5-9, driving-simulator/city-plan.md:111-143",
+      "holds": true,
+      "note": "Profiles, levels, stacked-road ownership and a possible common reference line remain decisions of the city design. Cross-linking the coordinate contract is consistent with that division."
+    },
+    {
+      "claim": "The lane-change pilot comprises two 85.125 m runs over four original lanes, with a genuine join at 40 m.",
+      "where": "driving-simulator/local/worlds/district.network, driving-simulator/crates/district-gen/src/lanes.rs:208-251,279-344, project/decisions/D-0188.md:18,26-28,64-70, project/work/T-2107.md:30-39",
+      "holds": true,
+      "note": "I confirmed lanes 20→22 and 21→23, both x coordinates, the coincident joins at z = −448.25 and connectors 14, 15 and 16. A 4.5 m vehicle centred at 39.75 covers [37.5,42], leaving 43.125 m from its nose to the junction."
+    },
+    {
+      "claim": "The current bridge chooses the first longest lane for a label and the painter uses the lower lane number and restarts its dash rhythm.",
+      "where": "driving-simulator/crates/godot-bridge/src/streets.rs:49-66,89-156, driving-simulator/crates/godot-bridge/src/lib.rs:697-726,875-915, driving-simulator/game/streets.gd:62-84,143-203,565-567, project/tasks/T-2320.md:63-65",
+      "holds": true,
+      "note": "The decoded western South street midpoint is (−76.625,−198.375), direction (1,0). Its eastern counterpart is equally long. The proposed full-geometry key selects the western location. The owner and station getters are future additions."
+    },
+    {
+      "claim": "The existing drawing check samples 116 positions and the specified canonical dash pattern paints 58 of them.",
+      "where": "driving-simulator/game/tests/street_drawing.gd:23-61,95-151, driving-simulator/game/streets.gd:20-23,62-84,178-203",
+      "holds": true,
+      "note": "I independently counted 58 for either direction with complementary sample vectors. The proposed coincident-centre fixture gives offset traces at z = 1.5 and −2. The lexicographic stroke comparison selects −2. Actual rendered results remain outstanding."
+    },
+    {
+      "claim": "The stated dense-array, bucket and epoch methods support linear incremental interval validation and folding.",
+      "where": "project/reviews/T-2309/plan-3.md:480-499, driving-simulator/crates/road-network/src/locate.rs:74-119, driving-simulator/crates/road-network/src/lib.rs:519-555,690-733, driving-simulator/crates/sim-core/src/traffic_map.rs:304-333",
+      "holds": true,
+      "note": "The bound is credible for chain coverage, normalized records, supplied references and compact route visits. The repeated-intersection proof still needs a compatible cost model. Grid coverage, geometric ordering, existing network checks and traffic setup are correctly costed separately."
+    },
+    {
+      "claim": "The 66,009-link exercise is a dynamic arrival, and the present cursor and grant fields have u16 limits.",
+      "where": "project/reviews/T-2107/plan-5.answer.json:358, driving-simulator/crates/sim-core/src/traffic.rs:67-82,137-149,354-369,773-808,892-1041,1369,1569, driving-simulator/crates/sim-core/src/traffic_tests.rs:5666-5714, driving-simulator/data/traffic/default.toml:81-91",
+      "holds": true,
+      "note": "I reproduced the seed's straight turn followed by five right turns. Six internal runs of 11,000 links, seven connectors and two outside lanes give 66,009. The plan correctly separates this case from genuinely long routes of 65,535 and 65,536 links. I did not execute those long drives."
+    },
+    {
+      "claim": "The existing timed traffic measurement excludes the player, while a separate invariance suite includes one.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3955-4011,5673-5758,5781-5783,5819-5852",
+      "holds": true,
+      "note": "The existing measurement explicitly passes None. The revised plan adds a matched player-present benchmark before behavioural edits and identifies the existing grid sizes, seeds and measurement duration."
+    },
+    {
+      "claim": "The current world readers load whole files, and the spatial grid and decoded sequences require separate allocation limits.",
+      "where": "driving-simulator/crates/sim-server/src/scenario.rs:144-154, driving-simulator/crates/godot-bridge/src/lib.rs:1263-1275, driving-simulator/crates/road-network/src/pack.rs:48-67, driving-simulator/crates/road-network/src/locate.rs:74-119",
+      "holds": true,
+      "note": "The proposed limits address actual allocation paths. No current numerical resource ceilings have been demonstrated. The pack child's measurement and refusal gates are appropriate."
+    },
+    {
+      "claim": "The proposed module direction and single-file mapping module fit the shared rules and existing simulator exceptions.",
+      "where": "docs/awsmdb/modules.md:149-169,189-211, docs/awsmdb/modules-standing.md:185-190, docs/driving-simulator/modules.md:111-143,182-230, project/decisions/D-0098.md:26-35",
+      "holds": true,
+      "note": "Road geometry remains below simulation, with the bridge translating drawing facts. The proposed named refusal for consequential original ambiguity and separate drawing view preserve the intended ownership boundary."
+    },
+    {
+      "claim": "Location is a type consumed by sim-core in the proposed boundary table.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:22, driving-simulator/crates/road-network/src/locate.rs:17-27, driving-simulator/crates/sim-core/src/road.rs:5-17, project/reviews/T-2309/plan-3.md:55-63",
+      "holds": true,
+      "note": "Road-network defines and exports Location. Sim-core stores it in RoadState. The combined ownership-and-consumption column should distinguish these roles explicitly."
+    },
+    {
+      "claim": "The proposed workspace, scenario, bridge and game-check commands correspond to existing repository interfaces.",
+      "where": "driving-simulator/README.md:44-61, driving-simulator/run.sh:20-71, docs/driving-simulator/sim-game/checks.md:44-138,145-195, driving-simulator/game/tests/route_display_queries.gd:1-8,476-485,707-727, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:120-178",
+      "holds": true,
+      "note": "The plan correctly requires printed success, the two negative picture controls, ordinary and test-support bridge checks, and internal comparisons beyond rounded CSV fields."
+    },
+    {
+      "claim": "The documentation budget is 20,000 characters, all thirteen existing page measurements are current and the proposed lines page is absent.",
+      "where": "project-tracker/packages/core/src/markdown.ts:14-21, project-tracker/packages/core/src/docshape.ts:39,844-849, docs/tooling/documentation-rules.md:35-53, project/reviews/T-2309/plan-3.md:684-707",
+      "holds": true,
+      "note": "I independently measured the bodies using the tracker functions. The system model has 70 characters of headroom and the road page 13. Rule 13 currently names only the painter gap."
+    },
+    {
+      "claim": "The review archive, logged build verdict, technical documentation, regenerated views, verification, independent change review and three-part handoff are required workflow steps.",
+      "where": "project-tracker/bin/plan-review:2-8,50-68, AGENTS.md:109-131, docs/tooling/workflow.md:202-218, docs/tooling/reviews.md:35-55,128-153",
+      "holds": true,
+      "note": "The revised plan includes these gates. The particular session-level allocation of reviewer and builder roles cannot be established from the checkout."
+    }
+  ],
+  "disagreements": [
+    "1. Section 7.2's once-per-original finalization can omit a qualifying stop line. Let d = 1/128 m. Start d before a fork at (0,0). Travel directly to (d,0), or via (0,2d) and (d,2d), giving branches of d and 5d. After the merge take two eastbound original lanes of length d each. Put the final lane's stop paint at x = −2d, a permitted −5d shift from its end. The two paint distances are −d and 3d. The shortest arrival finalizes the first common lane and discards the longer arrival before it reaches the paint. At the inclusive horizon 3d = 0.0234375 m the required result is one line, yet the proposed traversal returns none. All quantities are exact binary fractions. The source-event exception cannot help at this downstream merge. Sections 7.2 and 10 must specify a bounded way to retain the information needed for the nearest nonnegative paint occurrence before pruning, or establish a reviewed original-geometry restriction that makes the pruning valid. Preserve the single walk, existing 5 cm allowance, short-piece cases and separate [T-2236](http://127.0.0.1:4400/t/T-2236) cost gate. Add this fork at the exact horizon and both adjacent values, with permutations, cycles and artificial subdivisions.",
+    "2. Section 4.6 validates shared coordinates only for lateral transitions in the route. Ordinary same-direction neighbouring-lane matches also need a conversion. Consider reciprocal eastbound lanes A from (0,0) to (60,0) and B from (−20,3) to (60,3), with a single route visit A10 to A50. A stopped car on B at (30,3) has B50 and projects to A30. The current judge accepts the neighbouring lane and finishes because it substitutes B50 into A's distance calculation. The bridge reports 20 m remaining. There is no lateral route transition for the proposed validator to inspect. This violates the 15 m finish rule and [T-2311](http://127.0.0.1:4400/t/T-2311)'s agreement of membership, instructions and completion. Define a shared Rust conversion for every accepted neighbouring-lane match, including neighbours of continuations past the end. Define the result outside shared coverage. Preserve valid roads with unequal neighbour coverage and test this example, both finish-zone edges, reversal, cuts and renumbering through the actual judge and bridge.",
+    "3. Sections 5.3 and 10 cannot establish repeated-visit correspondence from one indexed intersection per retained hit. For example, take A through (−10,0),(10,0),(10,10),(−10,10),(−10,20),(10,20), and its right neighbour B through (−10,3),(7,3),(7,7),(−13,7),(−13,23),(10,23). The vertical cutter at x = 0 from z = −5 to 30 hits A at stations 10,40,70 and B at 10,28,70. A malformed stored row can pair A's first hit with B's third. Both are authentic eastbound intersections, both can have retained boundary ordinal one, and their intervals, reciprocal pairing and materialized lengths pass the proposed local checks. The current cutter pairs them by occurrence before filtering, as required by [T-2328](http://127.0.0.1:4400/t/T-2328). Specify how a checked pack proves corresponding occurrences within the stated linear validation budget. Alternatively restrict the certified grouped representation to cases whose correspondence can be proved, retaining general line-wide subdivisions and explicitly assigning the stronger repeated-visit proof to the transform. Add a correctly fingerprinted malformed pairing test."
+  ],
+  "missing": [
+    "Make the coverage rule explicitly require first.from = 0 for every original lane and connector. Add a single-interval leading-gap mutation alongside the existing adjacency and final-endpoint cases.",
+    "Clarify the boundary table so road-network owns Location and sim-core consumes and saves it. Keep the existing public type and serialization direction.",
+    "Include an ordinary release test invocation for the long dynamic-route boundary tests. Section 10 requires debug and release execution, while the listed release command selects only ignored timing benchmarks.",
+    "Explicitly replace the lower-index API comments and ring assertions at driving-simulator/crates/road-network/src/locate.rs:294-329 and tests.rs:1048-1110 together with the physical-order implementation, as [T-2314](http://127.0.0.1:4400/t/T-2314) requires.",
+    "Include the three new counterexamples in the independent design evidence and the appropriate pre-fold Rust regression stages. Record their first divergent query or tick and physical reference answers."
+  ],
+  "risks": [
+    "A common fold can make two representations agree on a wrong physical answer. Retain the independent authored records, exact endpoint results and deliberate mutations alongside the folded-byte comparison.",
+    "The shifted-paint correction must remain finite on cycles and avoid enumerating every possible route through repeated forks. Measure the extra state separately from ordinary shortest-distance reach.",
+    "Converting neighbouring-lane positions by an unchecked station substitution can also corrupt progress through genuine joins. Test correspondence with unequal origins, unequal lengths and projected positions outside the shared stretch.",
+    "Repeated-intersection validation can accidentally introduce a scan of all original segments per stored cutter. Count supplied proof data and actual validation operations separately, including adversarial repeated crossings.",
+    "Keep the proposed driving-ambiguity gate distinct from structural loading and drawing. Identical artificial pieces and the reciprocal-centre painting fixture must remain accepted.",
+    "Different stored mappings can legitimately change the world fingerprint while producing identical physical simulation results. Keep recording-identity refusals separate from physical comparisons and reject correctly fingerprinted malformed data.",
+    "The incremental mapping bound does not establish a total loading bound. Measure decoding, temporary records, geometry ranking, grid references, traffic setup and peak memory before choosing resource ceilings.",
+    "Format 3, the checked fold, the new projection and traffic implementations, matched timings and rendered marking checks remain unverified until their respective builds. The existing binary baseline and independent arithmetic reproductions cannot substitute for those checks."
+  ]
+}

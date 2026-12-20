@@ -1,0 +1,11 @@
+# sim-protocol: the messages between the game (client) and the simulation server, in a versioned envelope.
+[package]
+name = "sim-protocol"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+postcard.workspace = true
+serde.workspace = true

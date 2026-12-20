@@ -1,0 +1,37 @@
+# Recorded drive with faults: "emergency_stop", the brake too late. The same drive as emergency_stop-clean.toml,
+# but the full brake comes from the input of tick 640, 98 ticks (1.6 s) after the signal of tick 542: the reaction
+# limit of 1 s runs out first (slow_reaction, raised at tick 603), then the car passes 20 m from where it was at the
+# signal (long_stopping_distance). The car then stops, which finishes the exercise.
+# Run: sim-headless data/scenarios/emergency_stop-late.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/emergency_stop.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 900
+expect_faults = ["slow_reaction", "long_stopping_distance"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.6
+
+[[input]]
+tick = 425
+throttle = 0.05
+
+[[input]]
+tick = 640
+brake = 1.0

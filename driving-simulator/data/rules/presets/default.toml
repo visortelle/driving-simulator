@@ -1,0 +1,101 @@
+# Rules preset "default": how serious each kind of fault is (the owner's yellow and red points: a tier and a
+# number of points per kind), the tolerances before a fault is raised, and which looks count as observation
+# before a manoeuvre. Read by sim-core (Rules, crates/sim-core/src/rules.rs). Every fault kind must be listed.
+#
+# Country-neutral placeholder values, with no country's examiner guide behind them,
+# until the first exam country is chosen. Change `version` whenever a value changes: replays and snapshots carry
+# the preset they were recorded with and are refused under another one.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this slice, with no country's
+# examiner guide behind them; the yellow and red tiers are the owner's scale. Licence: values written for this
+# project. Date: 2026-11-16 for the original values except vehicle contact, 2026-11-17 (version 5; PROGRESS.md, slices 3
+# and 4), and the lane change's looks and scores, 2026-12-08 (version 6; T-2183). Grade: C through version 6, an
+# estimate, or tuned to meet a target the file names and checked by the test it names.
+# Source: SPEC-sim-vehicles, Rules by class. Licence: values written for this project.
+# Date: 2026-12-14. Grade: D for the van, truck and tractor unit tables, a design choice.
+
+name = "default"
+# 2: the still speed 0.5 km/h became 0.1 km/h (a slow creep counted as standing). 3: no still speed: the car is at
+# rest when it does not move (a measurement in code, not a rule), so no creep counts as standing. 4: the faults of
+# the streets (red light, stop sign, solid line, wrong way, no entry, leaving the carriageway, wrong lane for a
+# turn) and their two tolerances. 5: a contact with another vehicle or a parked car, which ends the drive. 6: a lane
+# change without the indicator or without the mirror look, and the looks it needs.
+# 7: complete observation tables for the van, truck and tractor unit.
+version = 7
+
+[tolerances]
+observation_window_s = 3.0    # a look counts as observation for this long before a manoeuvre
+signal_min_s = 1.0            # the indicator must show the side this long before moving off, turning or changing lanes
+speeding_s = 2.0              # over the ground's speed limit for longer than this is a fault
+move_distance_m = 0.3         # once this far from where it stood, the car has moved off (or started reversing)
+still_s = 0.5                 # at rest this long counts as stopped
+turn_steer_deg = 10.0         # a road-wheel angle beyond this, moving forward, is a turn
+touch_margin_m = 0.02         # the car's outline this close to a line, cone, parked car or kerb touches it
+release_margin_m = 0.10       # and has left it again once further away than this
+brake_pedal = 0.1             # the brake pedal counts as pressed from this position (the emergency stop's reaction)
+stop_zone_m = 3.0             # at a stop sign, the stop counts with the car's front at most this far before the line
+wrong_way_m = 10.0            # driving forwards against the lanes' direction further than this is a fault
+
+# Each list of groups: every group needs one of its looks within the observation window.
+[observation] # car, country-neutral placeholder
+moving_off = [["centre_mirror", "left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+reversing = [["centre_mirror"], ["left_shoulder", "right_shoulder"]]
+turning_left = [["left_mirror"]]
+turning_right = [["right_mirror"]]
+changing_lane_left = [["left_mirror"]]
+changing_lane_right = [["right_mirror"]]
+
+[observation.van] # country-neutral placeholder
+moving_off = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+reversing = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+turning_left = [["left_mirror"]]
+turning_right = [["right_mirror"]]
+changing_lane_left = [["left_mirror"]]
+changing_lane_right = [["right_mirror"]]
+
+[observation.truck] # country-neutral placeholder
+moving_off = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+reversing = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+turning_left = [["left_mirror"]]
+turning_right = [["right_mirror"]]
+changing_lane_left = [["left_mirror"]]
+changing_lane_right = [["right_mirror"]]
+
+[observation.tractor_unit] # country-neutral placeholder
+moving_off = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+reversing = [["left_mirror", "right_mirror"], ["left_shoulder", "right_shoulder"]]
+turning_left = [["left_mirror"]]
+turning_right = [["right_mirror"]]
+changing_lane_left = [["left_mirror"]]
+changing_lane_right = [["right_mirror"]]
+
+[faults]
+line_touched = { tier = "yellow", points = 1 }
+cone_touched = { tier = "yellow", points = 1 }
+obstacle_touched = { tier = "red", points = 1 }
+kerb_touched = { tier = "yellow", points = 1 }
+outside_bay = { tier = "yellow", points = 1 }
+far_from_kerb = { tier = "yellow", points = 1 }
+facing_wrong_way = { tier = "yellow", points = 1 }
+cone_missed = { tier = "yellow", points = 1 }
+observation_moving_off = { tier = "yellow", points = 1 }
+observation_reversing = { tier = "red", points = 1 }
+observation_turning = { tier = "yellow", points = 1 }
+observation_lane_change = { tier = "yellow", points = 1 }
+signal_moving_off = { tier = "yellow", points = 1 }
+signal_turning = { tier = "yellow", points = 1 }
+signal_lane_change = { tier = "yellow", points = 1 }
+speeding = { tier = "yellow", points = 1 }
+not_stopped_at_line = { tier = "red", points = 1 }
+slow_reaction = { tier = "yellow", points = 1 }
+long_stopping_distance = { tier = "red", points = 1 }
+red_light = { tier = "red", points = 1 }
+stop_sign_not_stopped = { tier = "red", points = 1 }
+solid_line_crossed = { tier = "yellow", points = 1 }
+wrong_way = { tier = "red", points = 1 }
+no_entry = { tier = "red", points = 1 }
+left_carriageway = { tier = "red", points = 1 }
+wrong_lane_for_turn = { tier = "yellow", points = 1 }
+# A contact with another vehicle or a parked car ends the drive, as it would end a drive with an examiner; the fault
+# list then opens on it, and it plays from the replay with the same traffic.
+vehicle_contact = { tier = "red", points = 1, ends_drive = true }

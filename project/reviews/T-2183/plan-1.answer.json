@@ -1,0 +1,176 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2183](http://127.0.0.1:4400/t/T-2183) against the implementation, recorded drives, documentation and system rules. The proposed module boundaries and fault/preset integration fit the repository. Before building, correct the direction used for observation and signalling, add the required baseline comparison, and replace the unsupported constant-cost claim. This was a read-only review; no implementation tests were run.",
+  "verified": [
+    {
+      "claim": "Player lane changes are not currently judged.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:130; docs/driving-simulator/sim-rules/README.md:282",
+      "holds": true,
+      "note": "The update implements the documented street checks but contains no lane-change judgement."
+    },
+    {
+      "claim": "Every other manoeuvre has paired observation and signal faults.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:23",
+      "holds": false,
+      "note": "Moving off and turning have pairs; reversing has only an observation fault. The narrower analogy still supports the proposed pair."
+    },
+    {
+      "claim": "StreetJudge stores straddles with their originating lane, side and solid-line fault latch.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:43",
+      "holds": true,
+      "note": "Straddle has lane, left and faulted fields and is serialized with StreetJudge."
+    },
+    {
+      "claim": "Straddles use touch/release margins, follow longitudinal lane continuations and recognize the same boundary from its opposite side.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:339; driving-simulator/data/rules/presets/default.toml:29",
+      "holds": true,
+      "note": "covers, locate_along, retain and contacts implement this; shipped margins are 0.02 m and 0.10 m."
+    },
+    {
+      "claim": "RoadState.centre is matched by locate_lane followed by locate_connector, and last_on records the preceding tick.",
+      "where": "driving-simulator/crates/sim-core/src/road.rs:29; driving-simulator/crates/sim-core/src/street.rs:490",
+      "holds": true,
+      "note": "These are the existing inputs available to the proposed transition detector."
+    },
+    {
+      "claim": "locate_lane resolves equal-distance adjacent lanes by lower id.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:200; driving-simulator/crates/road-network/src/locate.rs:384",
+      "holds": false,
+      "note": "The public comment is stale. The implementation first compares geometric keys; on a shared edge it prefers the lane on the right. Id is only a subsequent tie-break after equal geometric keys."
+    },
+    {
+      "claim": "Turn observations and signals are captured on entry and faults are dated there when judged on exit.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:436; driving-simulator/crates/sim-core/src/street.rs:576",
+      "holds": true,
+      "note": "Entry stores tick, place and both sides' checks; judge_passage emits dated faults."
+    },
+    {
+      "claim": "observed requires one recent look per group; signalled requires the correct indicator duration without hazards.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:65; driving-simulator/crates/sim-core/src/controls.rs:180; driving-simulator/data/rules/presets/default.toml:23",
+      "holds": true,
+      "note": "The shipped windows are 3 s for observation and 1 s for signalling."
+    },
+    {
+      "claim": "Faults placed in raised receive the current tick and centre.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:598",
+      "holds": true,
+      "note": "The conversion maps each raised kind to moment.now and moment.centre."
+    },
+    {
+      "claim": "FaultKind has 25 variants, stable keys and ALL; Scores requires a field per kind.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:14; driving-simulator/crates/sim-core/src/rules.rs:168",
+      "holds": true,
+      "note": "Adding two kinds requires the enum, ALL, key and score mappings, and two required Scores fields."
+    },
+    {
+      "claim": "Observation has four manoeuvre fields and rejects empty inner groups.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:158; driving-simulator/crates/sim-core/src/rules.rs:243",
+      "holds": true,
+      "note": "An empty outer list is allowed; an empty group inside it is rejected."
+    },
+    {
+      "claim": "The preset is version 5 and uses side-mirror placeholders with yellow one-point turn faults.",
+      "where": "driving-simulator/data/rules/presets/default.toml:20",
+      "holds": true,
+      "note": "The proposed lane-change fields can follow this existing data structure."
+    },
+    {
+      "claim": "Each fault needs what/why text, and protocol faults carry string keys.",
+      "where": "driving-simulator/crates/sim-core/tests/texts.rs:79; driving-simulator/data/text/texts.csv:55; driving-simulator/crates/sim-server/src/convert.rs:306",
+      "holds": true,
+      "note": "Four text rows are needed; adding fault keys requires no protocol shape change. Events also carry the key at convert.rs:345."
+    },
+    {
+      "claim": "The indicator toggles, self-cancels at the vehicle's configured angles, and its displayed side is available to the recorder.",
+      "where": "driving-simulator/crates/sim-core/src/controls.rs:84; driving-simulator/crates/sim-core/src/controls.rs:130; driving-simulator/data/vehicles/sedan.toml:75; driving-simulator/crates/sim-core/src/lib.rs:501",
+      "holds": true,
+      "note": "The sedan uses 5-degree arming and 2-degree release thresholds; ControlsView exposes indicator."
+    },
+    {
+      "claim": "Scenario tests execute every drive, require coverage of every fault kind, and require isolated district examples of street faults.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:54; driving-simulator/crates/sim-server/tests/scenarios.rs:76; driving-simulator/crates/sim-server/tests/scenarios.rs:100",
+      "holds": true,
+      "note": "The isolated-street-fault test uses an explicit list that must also gain the two new keys."
+    },
+    {
+      "claim": "The turn pair is generated together, and the tour currently changes lanes before issuing its later turn signal.",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:542; driving-simulator/crates/sim-server/examples/record_district.rs:670",
+      "holds": true,
+      "note": "The turn signal action is added at line 700; decide forwards Press actions into toggle presses."
+    },
+    {
+      "claim": "The proposed start file exists, change_lane requires a broken boundary, and traffic recording searches for a clean seed.",
+      "where": "driving-simulator/data/scenarios/starts/main-road-215-outer.toml:1; driving-simulator/crates/sim-server/examples/record_district.rs:178; driving-simulator/crates/sim-server/examples/record_district.rs:997",
+      "holds": true,
+      "note": "The start is stationary at x=4.875, z=-215; 40 km/h must be reached by the scripted driver. The seed search tries 1 through 50."
+    },
+    {
+      "claim": "There are currently 31 drives, 22 faulty and nine clean; adding the proposed three produces 34, 24 and ten.",
+      "where": "docs/driving-simulator/sim-rules/README.md:94; docs/driving-simulator/sim-rules/faults.md:83; driving-simulator/data/scenarios/",
+      "holds": true,
+      "note": "The clean-file expectations agree with the documented nine clean drives."
+    },
+    {
+      "claim": "The identified existing street tests cross lanes, and the memory test serializes the judge.",
+      "where": "driving-simulator/crates/sim-core/src/street_tests.rs:276; driving-simulator/crates/sim-core/src/street_tests.rs:394; driving-simulator/crates/sim-core/src/street_tests.rs:891; driving-simulator/crates/sim-core/src/street_tests.rs:907",
+      "holds": true,
+      "note": "The current memory test is a postcard Judge round trip, not a complete Sim snapshot restore."
+    },
+    {
+      "claim": "The district Godot check stays in the outer lane, and the exercise check uses the training ground.",
+      "where": "driving-simulator/game/tests/district.gd:7; driving-simulator/game/tests/district.gd:24; driving-simulator/game/tests/exercise.gd:1",
+      "holds": true,
+      "note": "These checks do not directly exercise the new lane-change fault display."
+    },
+    {
+      "claim": "Snapshot format is 7 and must advance when the saved layout changes.",
+      "where": "driving-simulator/crates/sim-core/src/snapshot.rs:10",
+      "holds": true,
+      "note": "The new Straddle field and Rules fields change that layout. Replay and checkpoint contain snapshot byte buffers, so their outer structures need not change."
+    },
+    {
+      "claim": "The added work is constant because run_around is limited to 12 m.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:25; driving-simulator/crates/road-network/src/locate.rs:257; driving-simulator/crates/road-network/src/lib.rs:300",
+      "holds": false,
+      "note": "Distance does not bound the number of short lane pieces or branches. run_around allocates a Vec and queue and repeatedly scans run with contains; no minimum lane length establishes a constant bound."
+    },
+    {
+      "claim": "The change adds one snapshot byte per straddle.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:69; driving-simulator/crates/sim-core/src/rules.rs:126; driving-simulator/crates/sim-core/src/lib.rs:508",
+      "holds": false,
+      "note": "That describes the bool's contribution only. The serialized configuration also gains observation groups and scores, so total snapshot growth is larger."
+    },
+    {
+      "claim": "A 3.25 m shift over 30 m at 40 km/h needs about three degrees of steering and will not arm cancellation.",
+      "where": "driving-simulator/crates/sim-server/examples/record_district.rs:137; driving-simulator/crates/sim-server/examples/record_district.rs:178; driving-simulator/data/vehicles/sedan.toml:75",
+      "holds": false,
+      "note": "No measurement establishes this. The target offset changes linearly; actual peak steering depends on pursuit and vehicle dynamics, especially at the path's transitions."
+    },
+    {
+      "claim": "The judgement can remain within existing module boundaries without new dependencies.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:22; driving-simulator/crates/sim-server/examples/record_district.rs:24; docs/driving-simulator/modules.md:124",
+      "holds": true,
+      "note": "street already consumes road-network, rules and judge helpers; the recorder already consumes sim-core. No new authorization surface or cross-project dependency is proposed."
+    }
+  ],
+  "disagreements": [
+    "Medium — The proposed side selection can judge the opposite mirror and indicator. Road-network left/right are relative to the lane's travel direction (driving-simulator/crates/road-network/src/lib.rs:11), whereas moment.speed is positive along the car's own axis (sim-core/src/judge.rs:47). A car facing south in two northbound lanes can therefore pass the positive-speed and same_direction checks while its driver's right is the straddle's left. Determine the manoeuvre side in the car's frame, and test both orientations; the separate wrong-way fault must not cause spurious missing-signal or missing-look faults.",
+    "Medium — The verification plan omits the required historical path-and-fault comparison. System rule 6 explicitly requires preservation of the 27 baseline drives (docs/driving-simulator/system-model.md:122). sim-headless --check verifies expected fault kinds and completion, not the baseline trajectory or historical fault timing. Add capture/compare using project/reviews/T-2151/baseline/baseline.py, including the re-recorded tour; investigate differences instead of silently replacing baseline evidence.",
+    "Medium — The performance contract understates the work. A 12 m traversal is not a constant-size traversal, and it may run on ordinary longitudinal lane-id transitions as well as lateral changes. State cost in terms of straddles and visited lane pieces/edges, include run_around's allocations and linear membership scans, and distinguish added work from the existing per-tick allocations. Measure representative and densely cut networks before claiming a bound; no new architectural split is required."
+  ],
+  "missing": [
+    "Correct the stale lower-id explanation using locate.rs:384, and include exact shared-edge samples in both directions so the new tests use the actual geometric ownership convention.",
+    "Extend the explicit isolated-street-fault list at sim-server/tests/scenarios.rs:107 with both new keys.",
+    "Update the preset's provenance date and version-history comments: default.toml:11 currently attributes every non-contact value to 2026-11-16.",
+    "Update docs/driving-simulator/sim-core/README.md:89, :136 and :200 for the scenario count, snapshot format and generated-drive count; the plan currently updates only the rules pages.",
+    "Cover signal-duration and observation-window boundaries, hazards, and snapshot continuation both before and after the crossing latch is set. Retain the existing seeded recut and replay scenario tests.",
+    "Populate the task's currently empty links.code and links.tests, and explicitly include the registry/documentation checks in the finishing steps."
+  ],
+  "risks": [
+    "Indicator cancellation is an unmeasured assumption. Record peak steering and verify indicator state at the actual crossing tick; adjust the scripted drive if necessary.",
+    "Multiple Action::Indicate operations can become due in one decide call. Resolve them against the effective pending indicator state, or test their composition, so each action does not independently consult the same stale ControlsView.",
+    "The shared checkout is changing concurrently. Recheck snapshot version and shared text edits immediately before implementation and final verification; repository evidence does not establish exclusive ownership of those files.",
+    "Keep the scope limits explicit: opposite-direction crossings, junction lane changes and observations made after lateral movement begins are intentionally treated differently from ordinary same-direction lane changes."
+  ]
+}

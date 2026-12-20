@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed the scoped change for [T-2099](http://127.0.0.1:4400/t/T-2099), including protocol compatibility, traffic selection and ordering, replay compatibility, bridge conversion, local-session isolation, message costs and module rules. Existing binaries passed both traffic-message tests, seven protocol tests and the hello test. Inspected all ten Godot OK logs; did not rebuild or rerun Godot. Found three gaps below.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The required message-size documentation is missing",
+      "where": "project/tasks/T-2099.md:75",
+      "claim": "Acceptance item 3 remains incomplete: the measurement exists, but no traffic capability page records the 0/50/200-vehicle sizes, chosen radius and rationale. The system-model update only adds test references; the work log explicitly defers the page.",
+      "why": "The bandwidth cost and distance decision are part of this task's contract. Keeping them only in test output, code comments and a pending draft leaves maintainers without the required current-state documentation.",
+      "how_to_verify": "Run the_size_of_a_state_message_with_0_50_and_200_vehicles_near and compare its output with the traffic page. The existing binary reports 245, 1735 and 6202 bytes at a 460 m radius; no published traffic page contains these results, their measurement provenance and rationale.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The traffic module exceeds the size trigger without a disposition",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:818",
+      "claim": "The change leaves traffic.rs at 2,512 production lines, excluding 199 test lines using tools/module-graph.py's counter. No split plan or written exception for this module is recorded in modules-standing.md or its linked module pages.",
+      "why": "The review bar explicitly requires a disposition above 2,500 production lines. Further growth currently proceeds without a documented boundary plan or justification for retaining the module.",
+      "how_to_verify": "Apply tools/module-graph.py's count function to traffic.rs; it returns (2512, 199). Check the module dispositions for a traffic entry. Expected: a split plan or cohesion exception; observed: neither.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "An internal converter unnecessarily expands the public API",
+      "where": "driving-simulator/crates/sim-server/src/lib.rs:16",
+      "claim": "The new vehicles_near re-export exposes an internal conversion helper publicly. Its only caller outside convert.rs is traffic_messages.rs; production consumers use state_update or protocol messages.",
+      "why": "This expands the supported server API solely for test access, contrary to the small-public-surface rule, and exposes the intermediate TrafficView conversion to downstream callers unnecessarily.",
+      "how_to_verify": "Search for vehicles_near calls across the crates: the external Rust call is confined to the integration test. Keep the helper private and move the direct helper check into an internal test, or provide gated test support; production consumers should still compile.",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Recorded drive with faults: "stopping at a line", driven carelessly. D with the brake held, then straight off:
+# no look and no indicator before pulling out (observation_moving_off and signal_moving_off, both at the tick the
+# car moves off, in that order), and no braking before the line (not_stopped_at_line when the front reaches it).
+# The car stops beyond the line, which finishes the exercise.
+# Run: sim-headless data/scenarios/stop_line-ran.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/stop_line.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1000
+expect_faults = ["observation_moving_off", "signal_moving_off", "not_stopped_at_line"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+
+[[input]]
+tick = 20
+throttle = 0.3
+
+[[input]]
+tick = 420
+throttle = 0.04
+
+[[input]]
+tick = 850
+brake = 0.6

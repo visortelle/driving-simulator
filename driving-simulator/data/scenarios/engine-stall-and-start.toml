@@ -1,0 +1,24 @@
+# Start the diesel, take first and release the clutch too quickly. Start again without cycling the ignition.
+# Run: sim-headless data/scenarios/engine-stall-and-start.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+engine = "off"
+ticks = 720
+expect_faults = []
+expect_finished = false
+
+input = [
+  { tick = 0, clutch = 1.0 },
+  { tick = 30, clutch = 1.0, press = ["ignition"] },
+  { tick = 240, clutch = 1.0, starter = true },
+  { tick = 330, clutch = 1.0, lever = "1", look = "centre_mirror" },
+  { tick = 370, clutch = 1.0, lever = "1", look = "left_shoulder" },
+  { tick = 410, lever = "1" },
+  { tick = 480, lever = "1", clutch = 1.0 },
+  { tick = 510, lever = "1", clutch = 1.0, starter = true },
+  { tick = 600, lever = "1", clutch = 1.0 },
+]

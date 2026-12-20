@@ -1,0 +1,9 @@
+# The contact check starts the district at the start of data/scenarios/district-contact.toml.
+# Source: that drive and its training-ground-125-outer start. Licence: project's own. Date: 2026-12-13. Grade: D.
+# The game reads the traffic from this exercise, the recorder from the scenario.
+
+key = "district"
+speed_limit_kmh = 50.0
+start = { x_m = 4.875, z_m = -125.0, heading_deg = 0.0 }
+goal = "free"
+traffic = { data = "../../data/traffic/default.toml", seed = 7 }

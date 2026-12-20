@@ -1,0 +1,13 @@
+# Project roots and their locations today. Semantic validation belongs to track check, so the record may precede a move.
+shared:
+  instructions:
+    file: AGENTS.md
+    sections: ['## How to work in this repository', '# Coding guidelines', '## The rules that hold here too']
+projects:
+  - id: T-2085
+    slug: driving-simulator
+    title: Driving Simulator
+    docs: driving-simulator
+    code: [driving-simulator]
+    system: [docs/driving-simulator/README.md, docs/driving-simulator/system-model.md]
+    modules: [docs/driving-simulator/modules.md]

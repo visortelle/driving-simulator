@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the complete scoped diff, full check, replay save/play paths, simulator documentation and existing red/green logs. The player-file fix is correctly wired, but the new replay file lacks per-run isolation. No files were changed or runtime tests rerun.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Give the new replay file a unique path per run",
+      "where": "driving-simulator/game/tests/rewind_finish.gd:26",
+      "claim": "GAME_REPLAY is the same writable path for every invocation. Concurrent checks therefore share case F's saved recording, violating the required per-run test isolation.",
+      "why": "Another run can overwrite or truncate the recording between save_replay and P reading it. The check can then fail intermittently or pass while playing another run's recording. The bridge writes and reads this path directly without isolation.",
+      "how_to_verify": "Use two real bridge instances with distinguishable recordings and the configured GAME_REPLAY path. Coordinate A saving, then B saving, then A playing. Expected: A plays its own recording. Current behavior: A reads B's recording. Repeat with separate per-run paths to verify isolation.",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "The proposed cache lifetime and combined route getter fit [T-2280](http://127.0.0.1:4400/t/T-2280) and the simulator's architecture. The plan needs stronger evidence that the actual game preserves every visible instruction and that the actual bridge achieves the reported work reduction on both networks. The test-only counters also need a build boundary. This was a read-only review of the checkout. No builds, game checks or timing runs were performed.",
+  "verified": [
+    {
+      "claim": "The existing game asks for both route answers every frame.",
+      "where": "driving-simulator/game/main.gd:325–333,388,1079–1087",
+      "holds": false,
+      "note": "The cited locations are correct. Every processing frame with a simulation asks for the instruction, including paused frames. The distance is requested only when the key is nonempty."
+    },
+    {
+      "claim": "Both getters use the same helper and rebuild the plan twice per ordinary on-route frame.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:878–889,1071–1089 and driving-simulator/crates/godot-bridge/src/streets.rs:116–141",
+      "holds": true,
+      "note": "Missing road, route, state or progress returns early. Off-route queries return before construction. An invalid step returns an empty key after construction. The baseline must distinguish these cases."
+    },
+    {
+      "claim": "Plan construction searches the routes by name and builds two vectors over the selected route.",
+      "where": "driving-simulator/crates/sim-core/src/route.rs:19–26,76–104",
+      "holds": true,
+      "note": "The retained plan owns lane IDs, connector IDs and the end coordinate. Its storage is linear in route length."
+    },
+    {
+      "claim": "The remaining query is linear in lane points and lanes to the next junction.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:235–242,455–472 and driving-simulator/crates/sim-core/src/route.rs:180–255",
+      "holds": false,
+      "note": "Projection scans the lane's segments. The walk can also traverse adjacent-lane chains at each step and walk the final stretch again. The stated bound assumes bounded lateral adjacency."
+    },
+    {
+      "claim": "The bridge can retain one drawing plan for the lifetime of the loaded road and welcome.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:51–70,107–117,1018–1035,1067–1069,1166–1170",
+      "holds": true,
+      "note": "Starting first stops the old simulation. Successful starts install both objects together. Losing the server clears the client and retains both objects. Clearing the plan in stop covers replacement and failed starts."
+    },
+    {
+      "claim": "Replay, checkpoint and timeline changes cannot silently select another road or exercise.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:201–217,231–263,308–330,344–415",
+      "holds": true,
+      "note": "The server checks the exercise, rules and world. Accepted timeline replacements advance the epoch. Refusals retain the current setup."
+    },
+    {
+      "claim": "The simulation owns route progress and instruction meaning, and the existing protocol supplies everything the bridge needs.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:773–796, driving-simulator/crates/sim-core/src/route.rs:202–225, driving-simulator/crates/sim-protocol/src/lib.rs:280–281,389–390,451–457 and driving-simulator/crates/sim-server/src/convert.rs:141–145,208–211,278",
+      "holds": true,
+      "note": "The welcome carries the route name and the state carries position, step and off-route status. No protocol change or migration is needed. The simulation's separate plan construction remains outside this task."
+    },
+    {
+      "claim": "The proposed state-change block is the appropriate place to query once per displayed state.",
+      "where": "driving-simulator/game/main.gd:328–358, driving-simulator/crates/godot-bridge/src/lib.rs:179–196,1102–1119,1134–1152 and driving-simulator/crates/sim-protocol/src/timeline.rs:46–76",
+      "holds": true,
+      "note": "Polling can consume several updates, retaining the newest. The epoch and tick comparisons also catch updates already consumed while saving. The block already updates lights and traffic."
+    },
+    {
+      "claim": "Pause and resume emit no state, while accepted changes emit a state in a new epoch.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:166–185,400–415,449–461,492–508",
+      "holds": true,
+      "note": "A live reset is acknowledged immediately and takes effect on the next live tick. Reset during replay is declined. Queued updates can still arrive after the pause request."
+    },
+    {
+      "claim": "Resetting the cached answer on successful starts and redrawing it on language changes preserves the existing display semantics.",
+      "where": "driving-simulator/game/main.gd:224–291,1037–1070,1080–1087 and driving-simulator/data/text/texts.csv:18–32",
+      "holds": true,
+      "note": "The existing empty-key path hides the label without clearing its text. Route text uses whole metres and contains no speed-unit placeholders. A cached key and distance are sufficient for relabelling."
+    },
+    {
+      "claim": "The district check calls both legacy getters at the cited lines.",
+      "where": "driving-simulator/game/tests/district.gd:125–156,187–199 and driving-simulator/game/main.gd:1080–1087",
+      "holds": false,
+      "note": "The district check calls route_instruction only. It checks straight, left and off-route indications and supplies a useful keep-lane precedent. The existing game is the caller of route_distance_m."
+    },
+    {
+      "claim": "The map overlay is separate from the instruction calculation and can remain unchanged.",
+      "where": "driving-simulator/game/streets.gd:142–174, driving-simulator/crates/godot-bridge/src/lib.rs:869–876, driving-simulator/crates/godot-bridge/src/streets.rs:110–114 and driving-simulator/crates/sim-core/src/route.rs:261–274",
+      "holds": true,
+      "note": "The ribbon uses route_points and overlay. [T-2281](http://127.0.0.1:4400/t/T-2281) explicitly requests sequencing after this task in project/tasks/T-2281.md:58–64."
+    },
+    {
+      "claim": "The bridge is a cdylib and the proposed server example cannot link it as an ordinary Rust library.",
+      "where": "driving-simulator/crates/godot-bridge/Cargo.toml:10–17 and driving-simulator/crates/godot-bridge/src/lib.rs:90–105,1208–1230",
+      "holds": true,
+      "note": "The existing Godot start_world entry point accepts a supplied network pack. This lets a headless check exercise the real bridge on a generated network without adding an upward server dependency."
+    },
+    {
+      "claim": "The two recorded scenarios and quiet exercise provide matching inputs for the proposed replay cases.",
+      "where": "driving-simulator/data/scenarios/district-route-clean.toml:6–16, driving-simulator/data/scenarios/district-route-traffic-clean.toml:6–16, driving-simulator/data/exercises/district_route.toml:13–20 and driving-simulator/crates/sim-core/tests/exercise.rs:84–95",
+      "holds": true,
+      "note": "The drives contain 16,130 and 17,080 ticks. Both use the sedan and the district. The quiet exercise parses to the same exercise without traffic. The differing traffic configuration makes the cross-replay refusal meaningful."
+    },
+    {
+      "claim": "The repository supports lockstep recording, generated packs and retrieving replay bytes through GetReplay.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:142–159, driving-simulator/crates/sim-server/tests/scenarios.rs:19–51 and driving-simulator/crates/sim-server/examples/replay_after_a_fault.rs:28–55",
+      "holds": true,
+      "note": "The existing example supplies the recording pattern. A replay on a road requires its matching network fingerprint under driving-simulator/crates/sim-core/src/replay.rs:279–292."
+    },
+    {
+      "claim": "Loading a replay runs its entire input sequence once for verification.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:24–25,296–330 and driving-simulator/crates/godot-bridge/src/lib.rs:220–232",
+      "holds": false,
+      "note": "Verification runs through the last stored key frame. A trailing partial interval is excluded. Loading is asynchronous and still warrants a bounded wait for the server's answer."
+    },
+    {
+      "claim": "The existing seeded cut test establishes that every state stays on route on the proposed extended network.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:453–501 and driving-simulator/crates/road-network/src/transform.rs:9–16,35–42,238–254",
+      "holds": false,
+      "note": "The existing test uses 60 cuts with seed 0x5EED_0501 and compares faults and final attempt. It does not compare per-tick route membership. An in-memory calculation against the local pack predicts 13 to 285 tour lane steps for the proposed 600 cuts. Confirm that figure with the Rust generator. The physical trip remains the same."
+    },
+    {
+      "claim": "The stated regression checks exercise their described areas.",
+      "where": "driving-simulator/game/tests/drive_help_bindings.gd:42–50, driving-simulator/game/tests/exercise_change.gd:28–61 and driving-simulator/game/tests/settings.gd:1012–1032,1058–1069",
+      "holds": true,
+      "note": "The checks cover layout and exercise isolation. The language precedent restores English and the original text objects after its synthetic translation test."
+    },
+    {
+      "claim": "The bridge and game are local to the player's machine, and all output stays in the two proposed output folders.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:1229–1237, driving-simulator/run.sh:8–31 and driving-simulator/game/local_home.gd:1–22",
+      "holds": false,
+      "note": "The in-process server introduces no new account or network boundary. The runner also writes the generated district, Godot home and import caches. The two-folder statement applies to the new evidence artifacts."
+    },
+    {
+      "claim": "The proposed production and example files do not enter the simulation build ID, and there are 38 recorded scenario files.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37–65, driving-simulator/data/scenarios/ and driving-simulator/crates/sim-server/src/bin/sim-headless.rs:134–176",
+      "holds": true,
+      "note": "There are 38 top-level scenario TOMLs. With the compiler and hashed inputs fixed, the build ID should remain stable. Byte-identical headless output is a useful simulation regression check, but carries no displayed route text."
+    },
+    {
+      "claim": "The simulator module page has four handwritten sim-core contracts and no godot-bridge contract. The proposed bridge growth stays under the guide.",
+      "where": "docs/driving-simulator/modules.md:36–45,55–61,111–181,192–196 and driving-simulator/crates/godot-bridge/src/lib.rs",
+      "holds": true,
+      "note": "The dated table reports 1,218 lines. The current file has 1,260 physical lines, so the proposed addition remains below 1,500. The absence of a contract does not exempt a new Rust module contract from the shared rules."
+    },
+    {
+      "claim": "The cited controls and settings contracts establish the documentation location for the Rust bridge contract.",
+      "where": "docs/driving-simulator/sim-game/controls.md:186–190, docs/driving-simulator/sim-game/settings.md:183–188, docs/awsmdb/modules.md:149–161 and project/projects.yaml:66–73",
+      "holds": false,
+      "note": "Those pages expressly cover unmeasured game scripts. The Rust bridge is measured on the simulator's designated module page."
+    },
+    {
+      "claim": "The cited neighboring tasks establish the current editing and scheduling constraints.",
+      "where": "project/tasks/T-2088.md:6,20–25,43–50,73–77, project/tasks/T-2279.md:6,19–24,59–65 and project/tasks/T-2281.md:13–15,58",
+      "holds": false,
+      "note": "[T-2088](http://127.0.0.1:4400/t/T-2088) is in review and unclaimed. [T-2279](http://127.0.0.1:4400/t/T-2279) has no linked code paths yet. The overlap is plausible, but active editing and the full future file list are unverified. The six other cited review tasks do link main.gd, including changes to the state-update block."
+    },
+    {
+      "claim": "All supplied SHA-256 prefixes and documentation sizes describe the current checkout.",
+      "where": "project/reviews/T-2280/plan-1.md:205–217,245–276 and project-tracker/packages/core/src/docshape.ts:39,844–849",
+      "holds": false,
+      "note": "25 of 29 prefixes matched at the last check. game/streets.gd and the three game documentation pages differed. The tracker measured drive.md at 13,070, checks.md at 16,626 and README.md at 19,622 characters. The current README.md:142 lists 24 checks and 21 headless. All three pages remain below the 20,000-character budget."
+    }
+  ],
+  "disagreements": [
+    "Acceptance item 2 requires every visible instruction and distance on both recorded drives. Plan lines 111–114 and 144–155 compare two independent Rust copies at every state while sampling the real display only every 30 or 120 ticks. A stale cached answer or an incorrect getter between samples could pass. Capture an independent baseline by scenario and tick, then compare the real bridge and rendered label for every displayed state throughout both drives, including their first and final states, off-route transitions, exercise changes and seeks. Account explicitly for ticks skipped by frame polling. Keep a single old reference implementation if needed and exercise the actual candidate code.",
+    "The proposed extended-route before-and-after measurement does not measure the changed bridge. The example runs the same two copied implementations on both builds, and lockstep states provide no frame count. The assumed two constructions per frame is also wrong off route and before a valid state. Use the existing start_world entry point with a private matching pack and replay for each network. Measure the actual old and new paths on equivalent states, count real constructions and queries by branch, and report frame counts separately from selected states. Label any isolated Rust microbenchmark separately.",
+    "The proposed route_work API and counters exist solely for checks but would ship in every bridge build. This violates shared module rule 9 at docs/awsmdb/modules.md:206–210. Put the instrumentation behind non-default test-support, arrange for the headless check to load that build, and prove that the ordinary shipping build excludes it. Preserve the existing getter signatures and keep route_next as the production API.",
+    "The replay check can accept the wrong state and contaminate its own baseline. A tick can already equal the seek target before the server replies, including tick zero before any state arrives. The counting phase also switches to German before the new trace, and the timing phase tries to resume the quiet replay after replacing it with the traffic drive. Wait for the expected new epoch and tick after main processes the answer, verify refusals explicitly, isolate or restore language state, and measure the quiet replay while it is actually loaded. The existing pattern is driving-simulator/game/tests/camera_epoch.gd:149–169.",
+    "The 600-cut failure fallback at plan line 129 is insufficient under [D-0184](http://127.0.0.1:4400/decisions#D-0184) and system rule 13. Preserve any discrepancy with its seed, equivalent inputs, first divergent tick, predicate and observed values under the decision's executable regression procedure. Compare candidate and baseline on each identical network independently. A smaller workload may supply additional measurements but cannot erase a failing case."
+  ],
+  "missing": [
+    "Record the Rust bridge's canonical contract on the [simulator module page](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/modules.md) under the shared contract heading, with ownership, dependencies, forbidden responsibilities and replacement requirements. Link the route API detail from the [drive page](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/sim-game/drive.md). Distinguish state-dependent instructions, road-dependent overlay geometry and node-lifetime diagnostics.",
+    "Add assertions for the first displayed state, a same-tick epoch change, a seek consumed during save_replay, a fully settled pause, and the first live tick after reset. Check both the visible result and the exact query delta for these cases.",
+    "Specify how the sweep generates a point beyond a lane's end. RoadMap::point_at clamps at driving-simulator/crates/road-network/src/locate.rs:196–211. Extend the endpoint along its direction, and test the out-of-range step separately because it has no lane.",
+    "Require LocalHome.inside(), private run-folder validation and fresh output ownership before writing check files, following driving-simulator/game/tests/camera_epoch.gd:19–32. Require the current process's OK marker as well as a successful exit.",
+    "Refresh the changed documentation and route-rendering references before editing. Register the example, scene and production paths in the task's code and test links, and record the eventual build verdict before implementation."
+  ],
+  "risks": [
+    "Counting only the startup constructor can conceal a second construction introduced elsewhere. Keep display construction observable at its actual call site and separate it from the simulation's independent route-progress work.",
+    "Real-time polling can coalesce several simulation ticks. Count distinct selected states directly and compare traces by drive and tick so different frame schedules cannot create false failures or hide missing coverage.",
+    "The extended fixture stresses route-link count while preserving the original geography. Publish its actual lane and connector counts and avoid claiming that it measures a geographically longer journey.",
+    "A new dictionary allocation and Godot conversion may offset some savings on short routes. Measure the complete call path and separate diagnostic overhead from ordinary-build timings.",
+    "Concurrent edits changed four cited files during review. Preserve those edits, recheck the build inputs before paired runs and repeat measurements if the compiler, simulation sources or network changes between them."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "task": "T-2252",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-12T11:01Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff, full check, replay save/play paths, simulator documentation and existing red/green logs. The player-file fix is correctly wired, but the new replay file lacks per-run isolation. No files were changed or runtime tests rerun.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Give the new replay file a unique path per run",
+          "where": "driving-simulator/game/tests/rewind_finish.gd:26",
+          "claim": "GAME_REPLAY is the same writable path for every invocation. Concurrent checks therefore share case F's saved recording, violating the required per-run test isolation.",
+          "why": "Another run can overwrite or truncate the recording between save_replay and P reading it. The check can then fail intermittently or pass while playing another run's recording. The bridge writes and reads this path directly without isolation.",
+          "how_to_verify": "Use two real bridge instances with distinguishable recordings and the configured GAME_REPLAY path. Coordinate A saving, then B saving, then A playing. Expected: A plays its own recording. Current behavior: A reads B's recording. Repeat with separate per-run paths to verify isolation.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/rewind_finish.gd, the step after case F (phases other run and own replay, commented Review of T-2252, round 1, F1): the folder of the run's files is chosen by one function, _new_run_folder; after case F the step makes another run's folder with it, writes that run's game replay there (a file that is not a replay), then requires this run's game replay to keep its MD5 and P to play this run's own drive (a new epoch, no refusal). Red with the reviewed paths (the function returning the one folder local/replays/ for every run), log rewind_finish-t2252-r1-red.log, exit 1, cases A to F passing: files: this run's in replays; another run's game replay, written in replays, changed this run's (MD5 ed79ffaf277b4a05c76c2ae81b5dab4d before, 35f4a2d740a48f3da16f0385a13ebcde after); P gave replay refused: not a replay file. Green with a folder per run, log rewind_finish-t2252-r1-green.log, exit 0: files: this run's in rewind_finish.20261212T115933.98989; another run's game replay, written in rewind_finish.20261212T115958.98989, left this run's as it was (MD5 32dd28705ad3ea80ae11b25fce5af7b2); P played this run's drive again, to tick 108. Then two real runs of the check at once, each with its own bridge and server (logs rewind_finish-t2252-r1-twin-a.log and -twin-b.log): both REWIND FINISH OK, in rewind_finish.20261212T120019.99053 and rewind_finish.20261212T120020.99069, their game replays distinguishable (MD5 42ec96756608bc823155b3168329e781 played to tick 106, MD5 32dd28705ad3ea80ae11b25fce5af7b2 played to tick 108), each P playing its own run's drive. The player's replay stayed untouched in every run (the T-2252 guard, and cmp against the copy kept aside).",
+          "fix": "rewind_finish.gd: the check's four files are names in a folder made new for each run under local/checks/ by _new_run_folder, named with the time and the process id and made with mkdir, which fails on a name that exists, so a name taken by another run is passed over and no two runs, before or at the same time, can share it: the drive saved in C and E (finish.replay), the damaged file C asks for (damaged.replay), the drive of another exercise E asks for (free.replay) and the game's replay file (game.replay, which main's replay_file points to). The class was fixed, not only the file named: SAVED, DAMAGED and OTHER were fixed paths shared by every run in the same way (system model rule 25). The check's command line is unchanged, so the README stays true.",
+          "note": "The same class lies outside this task's file: smoke.gd and instruments.gd save and play fixed files under local/replays/ (smoke.replay, instruments.replay), so two runs of either share them. Left for the planning session to file; the newer checks (menu, settings, controls, vehicle_model, row_gone, traffic) already write into folders of their own."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-12T11:06Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff, full check, replay save/play wiring, simulator documentation, and red/green and concurrent-run logs. Round-one F1 is fixed: all four replay files use exclusively created per-run folders, and the player-file guard remains intact. No new findings. Runtime tests were not rerun during this read-only review.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-12T11:16Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped diff against fdbc64ae83f93f30b7cc20a7ba131885264468d4, the full check, replay save/play wiring, documentation, system/module rules, and existing red/green and concurrent-run logs. Round-one F1 remains fixed: all four replay files use exclusively created per-run folders, and the player-file guard remains intact. No new findings. Runtime tests were not rerun during this read-only review.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

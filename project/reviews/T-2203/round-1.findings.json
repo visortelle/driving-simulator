@@ -1,0 +1,49 @@
+{
+  "summary": "Reviewed the scoped changes against the spec, documentation and module rules, resolving all truncated files. Checked validation, wheel physics, snapshots, protocol, rendering and performance. Seventeen targeted tests passed using existing binaries; no fresh build, Godot run or complete baseline replay was performed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "performance",
+      "title": "Variant validation performs quadratic cloning",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:334",
+      "claim": "Each variant is validated through with_variant(), which clones the entire VehicleParams, including every variant and its strings. Validating V variants therefore performs O(V²) cloning, in addition to repeated key searches. The variant count is unbounded.",
+      "why": "The vehicle catalogue parses files synchronously on the game's UI thread. A large description can stall opening the vehicle menu; validation repeats when constructing or restoring the simulation.",
+      "how_to_verify": "Generate otherwise identical valid files with 500, 1000 and 2000 uniquely keyed variants. Profile VehicleParams::from_toml and check: validation should avoid copying the complete variant list per entry. Currently each entry causes a full clone; real-loader probes also showed sharply increasing startup cost.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "test-gap",
+      "title": "Wheel correctness test depends on a fixed wall-clock wait",
+      "where": "driving-simulator/game/tests/wheels.gd:80",
+      "claim": "The test waits exactly two seconds, then requires at least 30 compared frames and nonzero steering and wheel rotation. It does not wait for those observations, contrary to the deterministic-wait requirement.",
+      "why": "A loaded machine or slow renderer can fail this acceptance test while the wheel implementation is correct.",
+      "how_to_verify": "Cap rendering at 5 FPS immediately after drive_off while retaining the real bridge and server. Correct rendering should pass once sufficient frames and wheel movement have been observed. The current two-second deadline provides roughly ten frames and fails MIN_FRAMES.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "Documented inertia uses the wrong height",
+      "where": "docs/driving-simulator/sim-vehicles/description.md:107",
+      "claim": "The page says inertia uses the body's length, width and height. inertia() actually uses body_box(), whose height is body.height_m minus body.ground_clearance_m.",
+      "why": "Vehicle authors calculating or tuning inertia from this description obtain different values from the simulation.",
+      "how_to_verify": "For the sedan, compare inertia against boxes of height 1.45 m and 1.30 m. The implementation and existing bit-equivalence test use 1.30 m. Document the subtraction while preserving the sedan baseline.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "Internal geometry helpers unnecessarily expand the public API",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:477",
+      "claim": "The new axle_place, axle_load_share, colliders and body_box methods are public through VehicleParams, although every production caller is inside the vehicle module. This unnecessarily grows the public surface under module rule 2.",
+      "why": "External consumers can become coupled to internal geometry calculations, making the vehicle implementation harder to replace.",
+      "how_to_verify": "Restrict these helpers to pub(super) and run the workspace checks. Existing callers should continue compiling, including the established public sim_core::body_box wrapper, without exposing the additional methods.",
+      "confidence": "high"
+    }
+  ]
+}

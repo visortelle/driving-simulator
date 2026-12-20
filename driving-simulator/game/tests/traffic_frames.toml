@@ -1,0 +1,15 @@
+# The frame-time harness's own copy of the exercise "district" (data/exercises/district.toml): the same free drive
+# and traffic seed, from the main road's outer northbound lane 310 m north of the training ground, with traffic data
+# of its own (traffic_frames_data.toml, beside this file): the shipped data with four times the arrivals on the main
+# road. So the frame time is measured in a district denser than the shipped one. With the shipped data fewer than
+# 50 road users come near: at most 49 here in 11 standing minutes, and at the district's own start the player
+# stands in a lane the arrivals enter by. With its own data 50 are near after 131 s and stay (a count without a
+# screen, 2026-12-09). Started by game/tests/traffic_frames.gd through main.gd's start_exercise;
+# crates/sim-core/tests/exercise.rs keeps it the district's drive but for its start and that one value, and keeps
+# the 50 near true. Read by sim-core (Exercise); the format is described in crates/sim-core/src/exercise.rs.
+
+key = "district"
+speed_limit_kmh = 50.0
+start = { x_m = 4.875, z_m = -310.0, heading_deg = 0.0 }
+goal = "free"
+traffic = { data = "traffic_frames_data.toml", seed = 1 }

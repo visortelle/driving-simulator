@@ -1,0 +1,32 @@
+# The module map's measurement tables (T-1418, SPEC-docs AC28). Every figure the map's tables show is kept here: track
+# build writes each table onto the docs page whose block names it (`<!-- track:begin module-sizes:<id> … -->`, on
+# the module pages today), and the tracker's module map (project-tracker/packages/core/src/modules.ts) reads the
+# sizes from here, never from a page. Change a figure here and run `project-tracker/track build`: a table edited on the
+# page is written over by the next build, and `npm run verify` fails while a table is behind this file.
+#
+# A table: `id`, the name of its block after `module-sizes:` (stable, no date); `measured`, the date, the tools that
+# measured it and `note`, the rest of the line the page shows above it (Measured <date> by <tools><note>; it never
+# begins with a backtick, which would join the last tool's code span); `columns`, as the page heads them; `right`, the
+# right-aligned ones; and `rows`, each cell the Markdown the page shows: words, code, emphasis and links written
+# [text](target), no other bracket (in code or escaped too), no line break, a pipe escaped. A column name holds the same,
+# and so does a note, though a pipe needs no escape there; a tool holds no backtick, backslash or bracket. Links are
+# relative to the page that shows the table: a table moved to a page in another folder has its links rewritten here.
+# The tracker reads a table whose columns name a module or a package and its production lines, by the names of its
+# columns, so a column it does not know changes nothing.
+tables:
+  - id: driving-simulator
+    measured:
+      date: 2026-12-10
+      tools: [tools/module-graph.py]
+      note: ', its count over every source file under `driving-simulator/crates/` (49 files).'
+    columns: [file, production, disposition]
+    right: [production]
+    rows:
+      - ['`sim-core/src/traffic.rs`', '2,006', "over the guide, under the trigger: the step and the drivers' decisions, which stay together"]
+      - ['`sim-server/examples/record_district.rs`', '1,365', 'under the guide: the program that records the district drives']
+      - ['`godot-bridge/src/lib.rs`', '1,218', 'under the guide']
+      - ['`sim-core/src/vehicle/params.rs`', '872', "under the guide: a unit's description, what follows from it and what is refused"]
+      - ['`sim-core/src/street.rs`', '817', 'under the guide: the fault engine on the streets']
+      - ['`sim-core/src/judge.rs`', '804', 'under the guide']
+      - ['`sim-core/src/traffic_map.rs`', '507', "under the guide: the traffic's map, out of `traffic.rs` since T-2230"]
+      - ['`sim-core/src/traffic_data.rs`', '185', "under the guide: the traffic's data, out of `traffic.rs` since T-2230"]

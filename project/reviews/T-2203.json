@@ -1,0 +1,122 @@
+{
+  "task": "T-2203",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-09T19:23Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped changes against the spec, documentation and module rules, resolving all truncated files. Checked validation, wheel physics, snapshots, protocol, rendering and performance. Seventeen targeted tests passed using existing binaries; no fresh build, Godot run or complete baseline replay was performed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "performance",
+          "title": "Variant validation performs quadratic cloning",
+          "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:334",
+          "claim": "Each variant is validated through with_variant(), which clones the entire VehicleParams, including every variant and its strings. Validating V variants therefore performs O(V²) cloning, in addition to repeated key searches. The variant count is unbounded.",
+          "why": "The vehicle catalogue parses files synchronously on the game's UI thread. A large description can stall opening the vehicle menu; validation repeats when constructing or restoring the simulation.",
+          "how_to_verify": "Generate otherwise identical valid files with 500, 1000 and 2000 uniquely keyed variants. Profile VehicleParams::from_toml and check: validation should avoid copying the complete variant list per entry. Currently each entry causes a full clone; real-loader probes also showed sharply increasing startup cost.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "Wheel correctness test depends on a fixed wall-clock wait",
+          "where": "driving-simulator/game/tests/wheels.gd:80",
+          "claim": "The test waits exactly two seconds, then requires at least 30 compared frames and nonzero steering and wheel rotation. It does not wait for those observations, contrary to the deterministic-wait requirement.",
+          "why": "A loaded machine or slow renderer can fail this acceptance test while the wheel implementation is correct.",
+          "how_to_verify": "Cap rendering at 5 FPS immediately after drive_off while retaining the real bridge and server. Correct rendering should pass once sufficient frames and wheel movement have been observed. The current two-second deadline provides roughly ten frames and fails MIN_FRAMES.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "Documented inertia uses the wrong height",
+          "where": "docs/driving-simulator/sim-vehicles/description.md:107",
+          "claim": "The page says inertia uses the body's length, width and height. inertia() actually uses body_box(), whose height is body.height_m minus body.ground_clearance_m.",
+          "why": "Vehicle authors calculating or tuning inertia from this description obtain different values from the simulation.",
+          "how_to_verify": "For the sedan, compare inertia against boxes of height 1.45 m and 1.30 m. The implementation and existing bit-equivalence test use 1.30 m. Document the subtraction while preserving the sedan baseline.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "Internal geometry helpers unnecessarily expand the public API",
+          "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:477",
+          "claim": "The new axle_place, axle_load_share, colliders and body_box methods are public through VehicleParams, although every production caller is inside the vehicle module. This unnecessarily grows the public surface under module rule 2.",
+          "why": "External consumers can become coupled to internal geometry calculations, making the vehicle implementation harder to replace.",
+          "how_to_verify": "Restrict these helpers to pub(super) and run the workspace checks. Existing callers should continue compiling, including the established public sim_core::body_box wrapper, without exposing the additional methods.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/tests/variants.rs::finding_f1_many_variants_are_read_and_checked_in_proportion, which counts the memory asked for to read and check a file of 500, 1,000 and 2,000 variants. Red on the reviewed code: 53.6, 202.0 and 792.0 MB, four times for twice the variants. Green on the fixed code: 6.1, 12.0 and 23.9 MB.",
+          "fix": "crates/sim-core/src/vehicle/params.rs: only the two tables a variant replaces are checked, where they stand, with no copy of the vehicle; a key used twice is found in a set; the chosen variant is compared without a copy. In a release build, 2,000 variants are read in 31 ms, 594 before, and checked again in 1.2 ms, 654 before. The same files are refused in the same words; one with several wrong values may name another of them first. No bound on the count: the spec gives none, and the cost now follows the file's length."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/game/tests/wheels.tscn, whose last drive is now drawn at five frames a second: WHEELS OK. Red on the reviewed check, in a copy with the frame rate capped at 5 after drive_off: WHEELS FAIL, 18, 17 and 18 frames compared. The same copy of the fixed check: WHEELS OK. A copy whose car is held by its brake: WHEELS FAIL, no wheel has rolled.",
+          "fix": "game/tests/wheels.gd: a drive goes on until 30 frames are compared, every wheel has been seen past a quarter turn and the first one steers, however long that takes. What has not moved after 300 ticks of the simulation fails the check."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "read in driving-simulator/crates/sim-core/src/vehicle/params.rs (Size::placed) and mod.rs (inertia): the box is height_m less ground_clearance_m high, 1.45 - 0.15 = 1.30 m for the sedan, where the page said the body's height. the_sedans_numbers_are_those_of_before_to_the_bit (wheel_tests.rs) holds the sedan's inertia.",
+          "fix": "docs/driving-simulator/sim-vehicles/description.md gives the box's height as height_m less ground_clearance_m, with the sedan's 1.30 m, and the comment on Size::placed says from its floor to its roof. No number changed."
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "read in driving-simulator/crates: every caller of the four is in the vehicle module (mod.rs:100, 408, 450 and 457, and wheel_tests.rs). With them narrowed the workspace compiles, its 330 tests pass and clippy over all targets is clean.",
+          "fix": "params.rs: axle_place, axle_load_share, colliders and body_box are pub(super), and so is TrailerParams::check, which nothing outside called either; PlacedBox is private. sim_core::body_box stays."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-09T19:37Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the full scoped changes, resolved all omitted sections, and checked validation, physics, snapshots, protocol, drawing, module boundaries and all four previous fixes. Existing binaries passed 56 targeted tests. No fresh build, Godot run or full baseline replay was performed. One low documentation mismatch remains.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "Update the documented message size for protocol 11",
+          "where": "docs/driving-simulator/sim-traffic/messages.md:84",
+          "claim": "The zero-nearby-vehicles row still states 248 bytes per message and 14,880 bytes per second. Encoding wheels as a Vec adds a length byte, making these 249 and 14,940.",
+          "why": "The current wire-size reference no longer matches the measurement it cites.",
+          "how_to_verify": "Run sim-server's traffic_messages test the_size_of_a_state_message_with_0_50_and_200_vehicles_near with --nocapture. The existing binary printed 249 bytes and 14,940 bytes per second for zero nearby vehicles, versus the documented 248 and 14,880.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2245",
+          "test": "driving-simulator/crates/sim-server/tests/traffic_messages.rs::the_size_of_a_state_message_with_0_50_and_200_vehicles_near, run with --nocapture, prints 249 bytes and 14,940 a second with no vehicle near; read in docs/driving-simulator/sim-traffic/messages.md:84: 248 and 14,880.",
+          "note": "low: one row of a page of the traffic tasks, which are not this task's to edit. Its other figures are old too, since fewer vehicles drive the district since T-2229: the test prints 1,751 and 6,314 bytes with 50 and 200 vehicles near, where the page says 1,738 and 6,205. T-2245 measures all of them again."
+        }
+      ],
+      "result": "low-only"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-09T20:21Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped change against AC2, the spec, system rules, module boundaries and documentation. Resolved all omitted diff sections and checked all five earlier fixes. Existing binaries passed 27 targeted tests; the revised message-size figures match their measurement. No fresh build, Godot run or full baseline replay was performed. No new findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed the 90-row matrix, the in-scope plan sections and round-2 corrections for [T-2233](http://127.0.0.1:4400/t/T-2233) against repository research, code, tasks and system rules. Most corrections hold, but judgment coverage can still produce false positives, and the proposed baseline replacement requires a recorded decision. Section 3’s options were excluded. Verification was read-only; counts were recalculated, but build tests were not run and legal sources were not independently revalidated.",
+  "verified": [
+    {
+      "claim": "The matrix contains 90 rows with the stated section totals and references all 59 research situations.",
+      "where": "driving-simulator/city-coverage.md:24; driving-simulator/city-coverage.md:163; driving-simulator/research_notes/city-design/situations.md:61",
+      "holds": true,
+      "note": "Recounted A–H as 20, 13, 14, 9, 14, 5, 7 and 8. Every R1–R59 appears; references alone do not preserve every subcase."
+    },
+    {
+      "claim": "The revised numerical summaries match the matrix’s labels.",
+      "where": "driving-simulator/city-coverage.md:159",
+      "holds": true,
+      "note": "Resolving inherited cells gives 2 existing, 26 partial, 61 gaps and 1 non-place; 80 rows marked with new judgments, 62 needing other road users, 41 carrying tier 4 and 36 of those lacking tiers 2/3. The primary tier totals, seven 1b rows, 27 owner references and six everyday rows also match. These count labels, not proven capabilities; the primary tier totals exclude A8’s optional slope variant."
+    },
+    {
+      "claim": "The named German training qualifications and optional manoeuvres were corrected.",
+      "where": "driving-simulator/city-coverage.md:34; driving-simulator/city-coverage.md:59; driving-simulator/city-coverage.md:104; driving-simulator/research_notes/city-design/situations.md:68; driving-simulator/research_notes/city-design/situations.md:88; driving-simulator/research_notes/city-design/situations.md:277",
+      "holds": true,
+      "note": "The affected entries distinguish learner/instructor training from examination evidence. A9 also preserves the source’s uncertainty about forward versus reverse parking."
+    },
+    {
+      "claim": "C3, C4, A16 and D3 now preserve the restrictions identified in round 1.",
+      "where": "driving-simulator/city-coverage.md:43; driving-simulator/city-coverage.md:73; driving-simulator/city-coverage.md:74; driving-simulator/city-coverage.md:92; driving-simulator/research_notes/city-design/situations.md:77; driving-simulator/research_notes/city-design/situations.md:91; driving-simulator/research_notes/city-design/situations.md:105",
+      "holds": true,
+      "note": "These retain supplemental-test, training, availability, professional-licence and crosswind/source qualifications rather than treating every country tag as an ordinary test requirement."
+    },
+    {
+      "claim": "All source conditions are now retained in the country column.",
+      "where": "driving-simulator/city-coverage.md:33; driving-simulator/research_notes/city-design/situations.md:67",
+      "holds": false,
+      "note": "A6 still lists the UK without the research’s condition: the designated stop substitutes when no hill start is performed. The catalogue’s planned qualification fields are appropriate, but this remaining example needs correction."
+    },
+    {
+      "claim": "Japan’s closed-course requirements have an explicit location and the previously omitted signal and school-bus variants are restored.",
+      "where": "driving-simulator/city-coverage.md:56; driving-simulator/city-coverage.md:106; driving-simulator/city-coverage.md:186; driving-simulator/city-plan.md:313; driving-simulator/city-plan.md:323",
+      "holds": true,
+      "note": "The plan names flashing red, a ramp meter, the stopped school bus with flashing red lights, and the 8G closed course. Their repository research references support these additions."
+    },
+    {
+      "claim": "Motorcyclists were not mentioned in the research read.",
+      "where": "driving-simulator/city-coverage.md:193; driving-simulator/city-coverage.md:112; driving-simulator/research_notes/city-design/situations.md:174",
+      "holds": false,
+      "note": "The research records motorcyclists among possible future UK hazard-perception clips, and E9 already cites that passage. Deferring them is consistent with the stated scope; the attribution is incorrect."
+    },
+    {
+      "claim": "The proposed EU and Polish changes remain qualified, and unusual city features are described as absent from the test documents read rather than universally absent.",
+      "where": "driving-simulator/city-plan.md:47; driving-simulator/city-coverage.md:174; driving-simulator/research_notes/city-design/situations.md:186; driving-simulator/research_notes/city-design/situations.md:220",
+      "holds": true,
+      "note": "The plan retains the research’s limitations concerning future dates, the Polish draft and the documents actually examined."
+    },
+    {
+      "claim": "B2 now uses country-specific default priority through the shared give-way mechanism.",
+      "where": "driving-simulator/city-coverage.md:54; driving-simulator/research_notes/city-design/situations.md:83; driving-simulator/crates/sim-core/src/traffic_map.rs:120; docs/driving-simulator/system-model.md:261",
+      "holds": true,
+      "note": "This removes the universal priority-to-the-right claim and respects the single priority mechanism. Country-specific implementation still belongs to the country-data design."
+    },
+    {
+      "claim": "A12 and B13 now distinguish the researched criteria and exceptions.",
+      "where": "driving-simulator/city-coverage.md:39; driving-simulator/city-coverage.md:65; driving-simulator/research_notes/city-design/situations.md:73; driving-simulator/research_notes/city-design/geometry.md:295",
+      "holds": true,
+      "note": "A12 correctly separates California’s curb distance, reversing distance and correction limit from other countries’ criteria. B13 includes clear-exit entry, permitted waiting to turn across oncoming traffic and the signalled-roundabout distinction."
+    },
+    {
+      "claim": "Today’s generated district is flat, single-level and right-angled, with one generator-wide lane width.",
+      "where": "driving-simulator/crates/sim-core/src/world.rs:13; driving-simulator/crates/road-network/src/lib.rs:25; driving-simulator/crates/district-gen/src/lib.rs:1; driving-simulator/crates/district-gen/src/lib.rs:26; driving-simulator/data/worlds/district.toml:31",
+      "holds": true,
+      "note": "The district uses 3.25 m. Lane.width already permits different constant widths per lane; the current generator’s Street description lacks its own width. Network polylines can represent bends even though the generator is axis-aligned."
+    },
+    {
+      "claim": "The current network vocabulary lacks the proposed specialised lanes, areas, U-turns and crossing-to-signal association.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:34; driving-simulator/crates/road-network/src/lib.rs:94; driving-simulator/crates/road-network/src/lib.rs:157; driving-simulator/crates/road-network/src/lib.rs:201; driving-simulator/crates/road-network/src/lib.rs:234",
+      "holds": true,
+      "note": "The types support the matrix’s stated gaps. In particular, Crossing contains its area and lanes, with no pedestrian signal association."
+    },
+    {
+      "claim": "Junction controls, fixed signal plans, one-way streets, bays and lane-change judgments already exist.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:102; driving-simulator/crates/road-network/src/lib.rs:174; driving-simulator/crates/road-network/src/lib.rs:228; driving-simulator/data/worlds/district.toml:84; docs/driving-simulator/sim-rules/faults.md:73",
+      "holds": true,
+      "note": "These support partial coverage, not the complete new situations. Bays are four-corner shapes; the generator currently lays out kerbside bays rather than car-park aisles."
+    },
+    {
+      "claim": "Street kerbs have no physical height, buildings are drawing-only, and collision support already exists for vehicles and exercise objects.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:57; driving-simulator/game/streets.gd:20; driving-simulator/game/streets.gd:301; driving-simulator/crates/sim-core/src/world.rs:22; driving-simulator/crates/sim-core/src/exercise.rs:250; driving-simulator/crates/sim-core/src/traffic.rs:1017",
+      "holds": true,
+      "note": "Pavements are drawn 0.12 m high over a flat simulation ground. The missing capability is general city solids and raised surfaces, not collision detection itself."
+    },
+    {
+      "claim": "D7/H7 now require general object-contact work, and G1 correctly states that leaving a route already raises no fault.",
+      "where": "driving-simulator/city-coverage.md:96; driving-simulator/city-coverage.md:154; driving-simulator/city-coverage.md:133; driving-simulator/crates/sim-core/src/exercise.rs:86; project/tasks/T-2244.md:62",
+      "holds": true,
+      "note": "These specific round-1 corrections match the existing implementation and the new object-contact acceptance item."
+    },
+    {
+      "claim": "Existing kerb_touched and obstacle_touched judgments cover the street-corner and general-object uses remaining in the matrix.",
+      "where": "driving-simulator/city-coverage.md:14; driving-simulator/city-coverage.md:41; driving-simulator/city-coverage.md:139; driving-simulator/crates/sim-core/src/judge.rs:575",
+      "holds": false,
+      "note": "G7 still reuses both names without marking their required extensions; A14 similarly reuses kerb_touched. ObstacleTouched currently examines only exercise.parked_cars, and KerbTouched only a Park goal’s optional kerb."
+    },
+    {
+      "claim": "Slope behaviour requires vehicle-model work already deferred by the vehicle design.",
+      "where": "project/specs/SPEC-sim-vehicles.md:298; project/specs/SPEC-sim-vehicles.md:502; project/specs/SPEC-sim-vehicles.md:651; project/tasks/T-2238.md",
+      "holds": true,
+      "note": "The slope design task covers holding, rollback and slope-dependent hitch/load behaviour rather than assuming that adding road heights completes it."
+    },
+    {
+      "claim": "D5 now specifies a clearance capable of excluding a planned vehicle.",
+      "where": "driving-simulator/city-coverage.md:94; driving-simulator/city-plan.md:286; project/specs/SPEC-sim-vehicles.md:410; driving-simulator/research_notes/city-design/geometry.md:425",
+      "holds": true,
+      "note": "A clearance below the rigid truck’s 3.60 m is explicitly a design choice. The previously cited ordinary bridge clearances would admit the planned vehicles."
+    },
+    {
+      "claim": "The proposed lane, slope, roundabout, parking and tunnel dimensions are traceable to repository research.",
+      "where": "driving-simulator/city-plan.md:279; driving-simulator/city-plan.md:286; driving-simulator/city-plan.md:323; driving-simulator/research_notes/city-design/geometry.md:87; driving-simulator/research_notes/city-design/geometry.md:189; driving-simulator/research_notes/city-design/geometry.md:211; driving-simulator/research_notes/city-design/geometry.md:243",
+      "holds": true,
+      "note": "The numerical ranges match. The 15% street and 60–100 m circular square are labelled design choices. Country, road-class and source-edition qualifications must accompany shipped values; some garage guidance cites a superseded edition."
+    },
+    {
+      "claim": "Border dimensions and the narrow-strip sampling concern have repository support.",
+      "where": "driving-simulator/city-coverage.md:148; driving-simulator/research_notes/city-design/borders.md:194; driving-simulator/research_notes/city-design/borders.md:214; driving-simulator/research_notes/city-design/borders.md:232",
+      "holds": true,
+      "note": "The ranges are traceable, although some endpoints are secondary or unread-source snippets. At 50 km/h a 1/60 s step covers about 0.231 m, supporting the sampling concern without selecting a wheel design."
+    },
+    {
+      "claim": "Tier 0 now acknowledges additional judgment and time-varying demand work.",
+      "where": "driving-simulator/city-plan.md:98; driving-simulator/city-coverage.md:81; driving-simulator/crates/sim-core/src/traffic_data.rs:64",
+      "holds": true,
+      "note": "The plan no longer presents clearance faults, queue faults or demand schedules as generator-data changes alone. Existing arrival fields are constant rates expressed per hour, not a schedule by hour."
+    },
+    {
+      "claim": "The revised ordering separates place availability from road users and judgments, while preserving an independent start for pedestrians.",
+      "where": "driving-simulator/city-plan.md:78; driving-simulator/city-plan.md:92; driving-simulator/city-coverage.md:104; project/tasks/T-2109.md:61",
+      "holds": true,
+      "note": "Existing zebras permit the initial pedestrian design. Signalled crossings explicitly require new network/control data. The newly tagged aisle, cyclist and car-park cases now acknowledge their road-user dependencies."
+    },
+    {
+      "claim": "The walk ahead lacks a proven scalable bound, and the map grid grows with bounding area.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:15; driving-simulator/crates/road-network/src/locate.rs:95; driving-simulator/crates/road-network/src/locate.rs:307; driving-simulator/crates/road-network/src/locate.rs:512; driving-simulator/city-plan.md:399",
+      "holds": true,
+      "note": "The shared depth-first walk revisits links reached by shorter routes and scans vectors. The dense grid and full junction/bay/area scans justify the stated scale concern. Approximately 140,000 cells for a 3 km square is correct; it is an estimate, not a performance measurement."
+    },
+    {
+      "claim": "The missing district placements identified in round 1 are now explicitly named.",
+      "where": "driving-simulator/city-plan.md:279; driving-simulator/city-plan.md:286; driving-simulator/city-plan.md:313; driving-simulator/city-plan.md:318; driving-simulator/city-plan.md:323",
+      "holds": true,
+      "note": "The descriptions now include precision-stop markers, the two-way centre turn lane, rural edge treatments, wheel stops, guarded pillars, a controlled hard shoulder, ramp metering and the cited barrier locations."
+    },
+    {
+      "claim": "Routes A–F are now ordered itineraries through named places with matrix row IDs.",
+      "where": "driving-simulator/city-plan.md:333; driving-simulator/city-coverage.md:17",
+      "holds": true,
+      "note": "The stated district/row pairings are consistent, including route A’s lane change on a Centre avenue. These establish intended placements, not actual network traversal; the plan correctly leaves that proof to the checker."
+    },
+    {
+      "claim": "City sizing follows the timed first district, and a second layout has a research rationale.",
+      "where": "driving-simulator/city-plan.md:268; driving-simulator/city-plan.md:359; driving-simulator/development-plan.md:73; driving-simulator/development-plan.md:107; driving-simulator/research_notes/city-design/representation.md:823",
+      "holds": true,
+      "note": "Both have repository support. The train/test-layout example motivates layout variation; it does not demonstrate improved real-world examination outcomes."
+    },
+    {
+      "claim": "The checker now requires feature predicates, directed route intervals and encounter conditions, with negative tests.",
+      "where": "driving-simulator/city-plan.md:372; driving-simulator/city-plan.md:386; project/tasks/T-2235.md:61",
+      "holds": true,
+      "note": "The revised contract addresses flat lanes labelled as hills, absent controls, wrong-direction or out-of-interval traversal, and impossible encounters. G6 is explicitly reported separately."
+    },
+    {
+      "claim": "The Judged level sufficiently distinguishes implemented support for a situation from the existence of a fault name.",
+      "where": "driving-simulator/city-plan.md:379; driving-simulator/city-plan.md:393; project/tasks/T-2235.md:61; driving-simulator/crates/sim-core/src/judge.rs:575",
+      "holds": false,
+      "note": "The stated input is the fault engine’s list of faults, while existing detectors have restricted applicability. The contract does not establish that a listed judgment works for the claimed geometry, exercise and country."
+    },
+    {
+      "claim": "The first-district reporting gate now agrees with the existing task, while the parent reserves completeness for the designed city.",
+      "where": "driving-simulator/city-plan.md:381; project/tasks/T-2114.md:65; project/tasks/T-2233.md:60",
+      "holds": true,
+      "note": "The first district may report omissions. The final city excludes explicitly deferred/out-of-scope subcases. The remaining ambiguity is whether final completeness requires all three coverage levels, rather than only a place."
+    },
+    {
+      "claim": "The catalogue will retain country qualifications and dispositions and generate the counts without owning country rules.",
+      "where": "driving-simulator/city-plan.md:390; project/tasks/T-2235.md:60; project/tasks/T-2235.md:64",
+      "holds": true,
+      "note": "These requirements are recorded in the task. They are future implementation requirements, not an existing catalogue. Feature predicates should reference country-data thresholds rather than duplicate them."
+    },
+    {
+      "claim": "The catalogue/checker’s implementation home is now named.",
+      "where": "driving-simulator/city-plan.md:393; project/tasks/T-2235.md:64",
+      "holds": false,
+      "note": "The plan says the task names the module, but the task only requires its future builder to name one. No concrete module/test path or contract is supplied."
+    },
+    {
+      "claim": "The proposed high-level ownership preserves existing module directions.",
+      "where": "driving-simulator/city-plan.md:393; driving-simulator/city-plan.md:413; docs/driving-simulator/sim-world/README.md:248; docs/driving-simulator/modules.md:98; docs/driving-simulator/modules.md:113; docs/driving-simulator/modules.md:133",
+      "holds": true,
+      "note": "Network types and validation remain below simulation behaviour; Godot draws authoritative data; integration tests may depend on the modules they verify. The simulator’s documented exceptions permit its current flat modules, with enforcement concentrated at the traffic boundary."
+    },
+    {
+      "claim": "The design and implementation work is filed separately, with the principal dependencies described by the plan.",
+      "where": "project/tasks/T-2234.md; project/tasks/T-2238.md; project/tasks/T-2239.md; project/tasks/T-2240.md; project/tasks/T-2241.md; project/tasks/T-2242.md; project/tasks/T-2243.md; project/tasks/T-2244.md",
+      "holds": true,
+      "note": "Road, slope, road-user, rendering and wheel designs have separate tasks. Raised-ground work depends on the wheel design, and general kerb judgments depend on raised-ground work. The plan does not require resolving the excluded design options here."
+    },
+    {
+      "claim": "Lawful pavement access and permitted footway parking now have explicit judgment-test requirements.",
+      "where": "project/tasks/T-2243.md:62; driving-simulator/research_notes/city-design/borders.md:256; driving-simulator/research_notes/city-design/borders.md:263",
+      "holds": true,
+      "note": "The task now requires the positive exceptions alongside forbidden mounting, with country-specific conditions."
+    },
+    {
+      "claim": "Pack-version changes require old-pack rejection, reference validation, world-compatible replay checks and preserved network invariances.",
+      "where": "driving-simulator/city-plan.md:426; driving-simulator/crates/road-network/src/pack.rs:9; driving-simulator/crates/road-network/src/pack.rs:48; driving-simulator/crates/road-network/src/tests.rs:448; driving-simulator/crates/district-gen/src/tests.rs:493; driving-simulator/crates/district-gen/src/tests.rs:627; driving-simulator/crates/sim-server/tests/replay.rs:477",
+      "holds": true,
+      "note": "The added requirements align with existing format/version checks and the reference, segmentation, description-order and replay tests."
+    },
+    {
+      "claim": "Reviewing each replacement recording baseline satisfies the current system rule.",
+      "where": "driving-simulator/city-plan.md:418; project/tasks/T-2242.md:63; project/tasks/T-2244.md:64; docs/driving-simulator/system-model.md:60; docs/driving-simulator/system-model.md:123; project/reviews/T-2151/baseline/baseline.py:83",
+      "holds": false,
+      "note": "Rule 6 requires the existing 27 paths and fault sequences to remain unchanged; the comparison rejects differences. The system model requires a decision for an exception. Per-drive review is useful evidence but does not itself amend that obligation."
+    },
+    {
+      "claim": "Random events and schedules must remain seed- and fixed-clock-driven, and speed claims require measurements.",
+      "where": "driving-simulator/city-plan.md:399; driving-simulator/city-plan.md:421; driving-simulator/crates/sim-core/src/traffic.rs:67; docs/driving-simulator/system-model.md:87; driving-simulator/research_notes/city-design/representation.md:690",
+      "holds": true,
+      "note": "The plan’s guards match the keyed traffic draws and system rules. Its rendering recipe remains provisional; the repository research supplies no measured frame times for the requested floor-class phone."
+    },
+    {
+      "claim": "Current networks are local data files validated on loading, without personal-data fields.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:262; driving-simulator/crates/road-network/src/pack.rs:48; docs/driving-simulator/sim-world/README.md:242",
+      "holds": true,
+      "note": "This supports the current local-file authorization boundary. Future distribution introduces separate concerns."
+    },
+    {
+      "claim": "Downloadable-city signing and licensing are explicitly assigned to the pack-design task.",
+      "where": "driving-simulator/city-plan.md:412; project/tasks/T-2111.md:61",
+      "holds": false,
+      "note": "The task specifies pack contents, versions, fingerprints and validation, but does not explicitly assign downloading, signing or distribution licensing."
+    },
+    {
+      "claim": "The matrix is a scope catalogue rather than approval of every row, and the country and first-world decisions remain open.",
+      "where": "driving-simulator/city-coverage.md:3; driving-simulator/city-plan.md:459; project/decisions/D-0164.md:5; project/decisions/D-0165.md:5; driving-simulator/development-plan.md:58",
+      "holds": true,
+      "note": "The header preserves the owner’s scope decisions. Moving cyclists, trams and other deferred users must not become implicitly approved through coverage counts."
+    }
+  ],
+  "disagreements": [
+    "Judgment coverage can still certify unsupported situations. G7 reuses obstacle_touched and kerb_touched, and A14 reuses kerb_touched, although judge.rs:575 only checks exercise parked cars and a Park goal’s kerb. The matrix’s legend and the checker’s fault-list input therefore confuse an existing fault name with an implemented judgment for that situation. Mark these required extensions, auditing the same class across the matrix, and make Judged require situation-specific support or test evidence under the selected country and mode. Add a negative case where the fault name exists but its detector cannot evaluate the claimed situation. State explicitly that final-city completeness requires placed, drivable and judged support for applicable, non-deferred situations; preserve omission reporting for the first district.",
+    "The baseline policy still contradicts the system model. city-plan.md:418 and the acceptance items of [T-2242](http://127.0.0.1:4400/t/T-2242) and [T-2244](http://127.0.0.1:4400/t/T-2244) permit changed paths or faults after reviewing replacement baselines. System rule 6 requires the original 27 recordings to remain unchanged, and system-model.md:60 requires a decision to bend a rule. The plan must either preserve those baselines on their original fixtures or require a recorded decision and corresponding rule amendment before accepting intentional changes. Keep the proposed per-drive reasons and reviewed differences as evidence, not as a substitute for that decision."
+  ],
+  "missing": [
+    "A concrete module/test home and contract for the catalogue and checker. [T-2235](http://127.0.0.1:4400/t/T-2235) currently postpones naming it; select it before implementation and identify the capability documentation it will maintain.",
+    "Two source corrections: retain A6’s UK condition, and cite the researched motorcyclist mention while keeping its deferred disposition. Include qualification-preservation cases in the catalogue tests.",
+    "Explicit ownership for downloadable-city signing and distribution licensing, or wording that leaves these unassigned and deferred rather than attributing them to [T-2111](http://127.0.0.1:4400/t/T-2111) without a corresponding requirement."
+  ],
+  "risks": [
+    "Research combines countries, applicability conditions, old editions and secondary snippets. Preserve those distinctions and verify primary evidence before shipping numerical rules or presenting them as a country’s requirements.",
+    "The dense spatial grid, full-area scans and branching walk can become expensive on city-sized networks. Establish the walk’s bound and measure representative networks and the supported floor device before making performance claims.",
+    "Schedules, encounters and streamed physics can accidentally change replay results or make road-user existence device-dependent. Derive them from recorded configuration, keyed seeds and simulation ticks, with stable construction order and replay tests.",
+    "Catalogue predicates could duplicate country thresholds or treat an unsupported feature as covered. Keep thresholds in country data, distinguish unsupported from satisfied, and preserve explicit dispositions for deferred subcases."
+  ]
+}

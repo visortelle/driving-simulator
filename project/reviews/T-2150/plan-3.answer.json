@@ -1,0 +1,310 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2150](http://127.0.0.1:4400/t/T-2150), plan 3, against the repository, system model, module rules and generated Godot bindings. The previous round’s findings are addressed. Two corrections remain: initial read failures can trigger destructive recovery, and the headless HUD geometry test cannot pass as specified. No files changed and no tests ran.",
+  "verified": [
+    {
+      "claim": "Settings are still needed, and the prerequisite menu is approved.",
+      "where": "project/tasks/T-2150.md:64; project/tasks/T-2149.md:6; project/tasks/T-2149.md:56; project/work/T-2150.md:14",
+      "holds": true,
+      "note": "The registry and current implementation support the starting point. The work log records all three planning rounds."
+    },
+    {
+      "claim": "Window dimensions, MSAA and the directional shadow atlas are fixed in project.godot.",
+      "where": "driving-simulator/game/project.godot:10",
+      "holds": true,
+      "note": "The file sets the main scene, 1280×720 dimensions, MSAA value 2 and a 4096 atlas. It has no overrides for window mode, stretch mode, vsync, frame cap or render scale."
+    },
+    {
+      "claim": "The existing cameras, sun and environment provide the proposed graphics controls.",
+      "where": "driving-simulator/game/main.gd:578; driving-simulator/game/main.gd:626; driving-simulator/game/main.gd:629",
+      "holds": true,
+      "note": "Behind and driver far planes are 3000 m; the top camera uses 500 m and follows from 60 m. The single directional light enables shadows at 150 m, and SSAO is enabled."
+    },
+    {
+      "claim": "Main has Start and Quit; pause has Resume, Restart and Main menu.",
+      "where": "driving-simulator/game/main.gd:702; driving-simulator/game/main.gd:745; docs/driving-simulator/sim-game/README.md:162",
+      "holds": true,
+      "note": "Implementation and capability documentation both confirm the missing Settings entries."
+    },
+    {
+      "claim": "The settings belong in the client and must not change simulation results or road-user existence.",
+      "where": "docs/driving-simulator/system-model.md:76; docs/driving-simulator/system-model.md:129; project/tasks/T-2150.md:68",
+      "holds": true,
+      "note": "The proposed presentation consumers respect this boundary. The explicit recording/replay comparison addresses rule 7."
+    },
+    {
+      "claim": "Scored-drive policy remains outside this task, and first sounds are deferred.",
+      "where": "driving-simulator/development-plan.md:143; driving-simulator/development-plan.md:156; project/tasks/T-2150.md:74; project/decisions/D-0170.md:21",
+      "holds": true,
+      "note": "The task excludes settings that change results. Working volume buses are nevertheless explicitly required by acceptance."
+    },
+    {
+      "claim": "run.sh places Godot user data under local/godot-home and imports changed scripts.",
+      "where": "driving-simulator/run.sh:11; driving-simulator/run.sh:28; driving-simulator/run.sh:33; driving-simulator/README.md:104; driving-simulator/README.md:160",
+      "holds": true,
+      "note": "The wrapper supplies HOME, and the README documents the macOS user-data location and generated script UID files."
+    },
+    {
+      "claim": "Godot JSON supports nested plain data, parses numbers as floats and defaults to sorted keys without full precision.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/json.rs:17; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/json.rs:138; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/json.rs:371",
+      "holds": true,
+      "note": "The revised full-precision writer addresses finite-float preservation. The documentation also describes lax numeric parsing, infinity serialization as an overflowing exponent and NaN serialization as null."
+    },
+    {
+      "claim": "Integers above 2^53 are not all inexact, and known numeric values need finite validation.",
+      "where": "project/reviews/T-2150/plan-3.md:77; project/reviews/T-2150/plan-3.md:783; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/json.rs:17",
+      "holds": true,
+      "note": "The revised representation statement correctly distinguishes 2^53+1 from 2^53+2. Tests now include overflowing exponents in versions, volumes and unknown content."
+    },
+    {
+      "claim": "Closing a file returns no status, so checking get_error before close is insufficient.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:418; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:529; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:621",
+      "holds": true,
+      "note": "The revised close/read-back/compare procedure addresses the previous finding. The half-write test exercises detection of incomplete output for both settings and backups."
+    },
+    {
+      "claim": "The initial read supplies the original bytes needed for safe corruption recovery.",
+      "where": "project/reviews/T-2150/plan-3.md:104; project/reviews/T-2150/plan-3.md:120; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:117",
+      "holds": false,
+      "note": "get_file_as_bytes returns an empty array when opening fails. The load procedure does not check this error before classifying the result as damaged JSON, backing it up and replacing the original."
+    },
+    {
+      "claim": "The file APIs support the proposed verified replacement procedure.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:87; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/file_access.rs:118; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/dir_access.rs:349; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/dir_access.rs:369",
+      "holds": true,
+      "note": "Open errors, byte reads, rename errors and removal errors are exposed. Read-back verifies bytes before replacement; it does not establish power-loss durability."
+    },
+    {
+      "claim": "Newer-version protection now precedes malformed-page repair.",
+      "where": "project/reviews/T-2150/plan-3.md:109; project/reviews/T-2150/plan-3.md:799",
+      "holds": true,
+      "note": "The revised order and explicit version-2/null-page test resolve the previous ambiguity. Version-1 recovery preserves unrelated pages and unknown keys."
+    },
+    {
+      "claim": "The description reader follows the existing modes reader, with additional comment handling.",
+      "where": "driving-simulator/game/modes.gd:12",
+      "holds": true,
+      "note": "The current reader uses get_csv_line, header-name lookup and short-row skipping. Comment skipping is correctly identified as new behavior."
+    },
+    {
+      "claim": "The existing provenance check does not cover the settings CSV.",
+      "where": "driving-simulator/crates/sim-core/tests/data_provenance.rs:10; driving-simulator/crates/sim-core/tests/data_provenance.rs:75; docs/driving-simulator/system-model.md:137; driving-simulator/data/worlds/district.toml:22",
+      "holds": true,
+      "note": "It covers TOML files in five named folders. The proposed CSV test supplies the missing coverage; the stated provenance labels and grade D match the system model."
+    },
+    {
+      "claim": "Current game defaults are km/h, retained view between exercises and visible goal, look and help displays.",
+      "where": "driving-simulator/game/instruments.gd:121; driving-simulator/game/main.gd:200; driving-simulator/game/main.gd:602; driving-simulator/game/main.gd:652",
+      "holds": true,
+      "note": "Camera construction selects view 0. Later exercise starts retain the view, and all three visibility targets exist."
+    },
+    {
+      "claim": "Godot exposes the planned FPS, render-scale and anti-aliasing setters and getters.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/engine.rs:88; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/viewport.rs:182; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/viewport.rs:200; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/viewport.rs:1128",
+      "holds": true,
+      "note": "The cited property APIs exist, and MSAA_4X has value 2. Runtime effectiveness and preservation of engine defaults still require the planned checks."
+    },
+    {
+      "claim": "Window mode and vsync can be read back from the display server.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/display_server.rs:1748; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/display_server.rs:2083; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/display_server.rs:2104",
+      "holds": true,
+      "note": "The plan correctly distinguishes requested values in headless mode from actual display-backed evidence and leaves acceptance pending when read-back fails."
+    },
+    {
+      "claim": "Shadow mode is readable, while the cited directional-atlas and soft-shadow-quality APIs lack corresponding getters.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/directional_light_3d.rs:173; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/directional_light_3d.rs:328; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/rendering_server.rs:1437; driving-simulator/game/main.gd:630",
+      "holds": true,
+      "note": "The proposed shadow alternatives are available. Main does not set the mode, so establishing the unchanged engine default before applying High remains necessary."
+    },
+    {
+      "claim": "The district provides geometry that distinguishes a 300 m draw distance from 1000 m or 3000 m.",
+      "where": "driving-simulator/data/exercises/district.toml:13; driving-simulator/data/worlds/district.toml:35; driving-simulator/data/worlds/district.toml:60; driving-simulator/data/worlds/district.toml:86; driving-simulator/game/main.gd:237",
+      "holds": true,
+      "note": "The north-facing start is near z=-165, and the cited road points at -500 and -600 are approximately 335 m and 435 m ahead. The district scene builds those streets."
+    },
+    {
+      "claim": "The sound page can create and control the four buses without introducing sounds.",
+      "where": "driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/audio_server.rs:65; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/audio_server.rs:104; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/audio_server.rs:124; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/audio_server.rs:164; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/audio_server.rs:204",
+      "holds": true,
+      "note": "Creation, lookup, naming, routing, volume and mute APIs exist. No current game sound source was found."
+    },
+    {
+      "claim": "Tests already inject dependencies and establish engine-wide settings before creating main.",
+      "where": "driving-simulator/game/main.gd:106; driving-simulator/game/tests/menu.gd:72; driving-simulator/game/tests/drawing.gd:27; driving-simulator/game/tests/traffic.gd:114; driving-simulator/game/tests/traffic_frames.gd:48",
+      "holds": true,
+      "note": "Store injection follows existing practice. Protecting test-owned FPS and vsync settings is necessary, and the three startup paths have assigned checks."
+    },
+    {
+      "claim": "Button rows inherit the menu theme, and its input handling contains focus and driving controls.",
+      "where": "driving-simulator/game/menu.gd:49; driving-simulator/game/menu.gd:111; driving-simulator/game/menu.gd:127; driving-simulator/game/menu.gd:202; docs/driving-simulator/sim-game/README.md:98",
+      "holds": true,
+      "note": "The existing theme covers Buttons and documents the cited contrast ratios. Value labels and progress bars need the explicit styling the plan includes."
+    },
+    {
+      "claim": "D-pad Left and Right otherwise operate hazards and wipers.",
+      "where": "driving-simulator/game/main.gd:67; driving-simulator/game/menu.gd:202",
+      "holds": true,
+      "note": "The proposed value-row input consumption and driving-isolation check protect a real boundary."
+    },
+    {
+      "claim": "Nested settings require pause ownership independent of the menu screen name.",
+      "where": "driving-simulator/game/main.gd:375; driving-simulator/game/main.gd:463; driving-simulator/game/main.gd:804; driving-simulator/game/tests/menu.gd:774",
+      "holds": true,
+      "note": "Deferred finishes and fault-list closure currently special-case pause. Delaying finish delivery until Settings opens correctly exercises the proposed explicit pause state."
+    },
+    {
+      "claim": "The proposed HUD anchors reproduce today's positions at 1280×720.",
+      "where": "driving-simulator/game/main.gd:664; driving-simulator/game/main.gd:673; driving-simulator/game/main.gd:676; driving-simulator/game/instruments.gd:9",
+      "holds": true,
+      "note": "The cluster offsets, help offset -606 and STOP offsets -120/-100 match the existing arithmetic."
+    },
+    {
+      "claim": "Part K can assert the help rectangle ends 606 pixels from the right in the actual 64×64 headless viewport.",
+      "where": "project/reviews/T-2150/plan-3.md:825; driving-simulator/game/main.gd:666; driving-simulator/game/tests/menu.gd:1035; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/control.rs:168",
+      "holds": false,
+      "note": "Keeping the left edge at 24 gives an intended right edge of -542 and width of -566. Control enforces its minimum size, so the actual rectangle cannot satisfy this assertion. The existing menu helper instead uses a synthetic 1280×720 rectangle. The clamp is also explicit in [Godot's Control implementation](https://github.com/godotengine/godot/blob/master/scene/gui/control.cpp)."
+    },
+    {
+      "claim": "Raw instrument values can remain in km/h while the displayed values, limit mark and dial change units.",
+      "where": "driving-simulator/game/instruments.gd:39; driving-simulator/game/instruments.gd:103; driving-simulator/game/instruments.gd:119; driving-simulator/game/tests/instruments.gd:58",
+      "holds": true,
+      "note": "Existing tests compare raw fields with simulation values. The specified 200 km/h dial, tick intervals, rounding comparison and remaining literal captions match the code."
+    },
+    {
+      "claim": "The speed conversion constant and rounded examples are correct.",
+      "where": "project/reviews/T-2150/plan-3.md:171",
+      "holds": true,
+      "note": "One international mile is exactly 1.609344 km; 40 and 50 km/h round to 25 and 31 mph. The definition is corroborated by [NIST's conversion tables](https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf#page=9)."
+    },
+    {
+      "claim": "The texts reader supports per-cell English fallback, while shipped text tests require English alone.",
+      "where": "driving-simulator/game/texts.gd:10; driving-simulator/data/text/texts.csv:1; driving-simulator/crates/sim-core/tests/texts.rs:68",
+      "holds": true,
+      "note": "The proposed second-language fixture is compatible with current fallback behavior. Injectable paths, language metadata and speed formatting are new work."
+    },
+    {
+      "claim": "The two named texts contain literal 40 km/h, and existing tests enforce menu keys, prohibited claims and D-pad spelling.",
+      "where": "driving-simulator/data/text/texts.csv:13; driving-simulator/data/text/texts.csv:70; driving-simulator/crates/sim-core/tests/texts.rs:22; driving-simulator/crates/sim-core/tests/texts.rs:119; driving-simulator/crates/sim-core/tests/texts.rs:156",
+      "holds": true,
+      "note": "MENU_KEYS has 17 entries. The slow-reaction text is now at line 70, rather than the plan's line 66; edit by its stable key."
+    },
+    {
+      "claim": "The existing harness provides exclusive run folders, real input events, bounded physics-frame waits and completion markers.",
+      "where": "driving-simulator/game/tests/menu.gd:57; driving-simulator/game/tests/menu.gd:1044; driving-simulator/game/tests/menu.gd:1078; driving-simulator/game/local_home.gd:9; driving-simulator/README.md:158",
+      "holds": true,
+      "note": "These patterns support the planned checks. The README explicitly warns that quit-after can exit successfully without completing a test."
+    },
+    {
+      "claim": "The bridge exposes the recording operations and observables required by the replay comparison.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:205; driving-simulator/crates/godot-bridge/src/lib.rs:220; driving-simulator/crates/godot-bridge/src/lib.rs:289; driving-simulator/crates/godot-bridge/src/lib.rs:521; driving-simulator/crates/godot-bridge/src/lib.rs:823",
+      "holds": true,
+      "note": "Save and playback are distinct operations. Tick, pose, fault fields, finish tick and nearby vehicles are available. This compares those observables, rather than serializing the complete simulation state."
+    },
+    {
+      "claim": "Accepted replay loading retains pause, and playback stops at the recording's end tick.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:214; driving-simulator/crates/sim-server/src/host.rs:365; driving-simulator/crates/sim-server/src/host.rs:390; driving-simulator/crates/sim-core/src/replay.rs:130; driving-simulator/crates/sim-core/src/replay.rs:372",
+      "holds": true,
+      "note": "The revised load-wait-resume sequence matches the implementation. The recorded end tick corresponds to the live tick after the recorded inputs."
+    },
+    {
+      "claim": "The restart check now exercises nondefault saved preferences in a fresh engine and validates isolation before constructing main.",
+      "where": "project/reviews/T-2150/plan-3.md:743; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/os.rs:232; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/os.rs:326; driving-simulator/target/debug/build/godot-core-8149aae0a98b0890/out/classes/os.rs:739",
+      "holds": true,
+      "note": "S3 changes the visible game, graphics and sound settings. The required process/environment APIs exist, and the child must prove its user-data directory before opening preferences. Language remains separately covered by its two-column fixture."
+    },
+    {
+      "claim": "The cited traffic defect is fixed, and the plan now requires pre-change and post-change evidence.",
+      "where": "driving-simulator/game/main.gd:304; project/work/T-2100.md:69; project/work/T-2100.md:72; project/reviews/T-2150/plan-3.md:875",
+      "holds": true,
+      "note": "The clock fix, five passing runs and subsequent review are recorded. The blanket exemption has been removed."
+    },
+    {
+      "claim": "The traffic frame and picture checks require a display.",
+      "where": "driving-simulator/game/tests/traffic_frames.gd:43; driving-simulator/game/tests/traffic_pictures.gd:27",
+      "holds": true,
+      "note": "Both reject headless execution and instantiate main beneath their own test node."
+    },
+    {
+      "claim": "The existing screenshot sequence provides the named extension points.",
+      "where": "driving-simulator/game/main.gd:864; driving-simulator/game/main.gd:917; driving-simulator/game/main.gd:946",
+      "holds": true,
+      "note": "Menu, district-map and instrument pictures occur at the stated points. The existing fog can reduce the visible contrast between draw-distance pictures."
+    },
+    {
+      "claim": "The baseline covers 31 drives, and the capture/compare commands are documented.",
+      "where": "project/reviews/T-2151/baseline/README.md:23; project/reviews/T-2151/baseline/added-T-2202/README.md:3; project/reviews/T-2151/baseline/added-T-2202/README.md:16",
+      "holds": true,
+      "note": "The supplement adds four drives to the original 27."
+    },
+    {
+      "claim": "The planned production edits do not change simulation build-id inputs, and content digests can detect concurrent changes to those inputs.",
+      "where": "driving-simulator/crates/sim-core/build.rs:15; driving-simulator/crates/sim-core/build.rs:37; project/reviews/T-2150/plan-3.md:897",
+      "holds": true,
+      "note": "The listed sources, manifests, lockfile, build script and compiler version match the build-id inputs. Game scripts and tests/texts.rs are excluded. Content digests resolve the earlier HEAD/status weakness."
+    },
+    {
+      "claim": "The revised cost model acknowledges whole-file processing, unbounded retained content and per-draw conversion.",
+      "where": "project/reviews/T-2150/plan-3.md:523; driving-simulator/game/instruments.gd:84",
+      "holds": true,
+      "note": "Read-back cost is now included, preset/reset writes remain batched, and GPU savings are explicitly unmeasured. Estimated sizes and timings are not presented as measurements."
+    },
+    {
+      "claim": "The proposed settings introduce no simulation dependency, network transfer or executable preference content.",
+      "where": "project/reviews/T-2150/plan-3.md:536; project/reviews/T-2150/plan-3.md:560; docs/driving-simulator/sim-game/README.md:153",
+      "holds": true,
+      "note": "The described schema and consumers remain local presentation code. Main composes the store, screens and engine adapter; production Rust and the protocol remain unchanged."
+    },
+    {
+      "claim": "The simulator currently permits single-file modules and relies on review for most dependency directions.",
+      "where": "docs/driving-simulator/modules.md:94; docs/driving-simulator/modules.md:127",
+      "holds": true,
+      "note": "The proposed contracts document ownership, interfaces and forbidden dependencies without introducing crates. The assigned module-page pointer makes them discoverable without duplication."
+    },
+    {
+      "claim": "Current file sizes and task-size comparisons match the plan's starting measurements.",
+      "where": "driving-simulator/game/main.gd; driving-simulator/game/menu.gd; driving-simulator/game/tests/menu.gd; project/tasks/T-2150.md:7; project/tasks/T-2149.md:7; docs/tooling/reference/README.md:52",
+      "holds": true,
+      "note": "The files contain 972, 239 and 1173 lines respectively, and both tasks are sized m. The proposed 885 added production lines remain an estimate."
+    },
+    {
+      "claim": "The existing capability page and documentation rules support a separate settings reference.",
+      "where": "docs/driving-simulator/sim-game/README.md; docs/tooling/documentation-rules.md:35; docs/tooling/documentation-rules.md:51",
+      "holds": true,
+      "note": "The page is 14,078 bytes. The budget is 20,000 characters with stated exclusions; docs new and docs touch are the prescribed commands."
+    },
+    {
+      "claim": "The system model, text-format README and module page need the assigned documentation updates.",
+      "where": "docs/driving-simulator/system-model.md:132; driving-simulator/data/text/README.md:3; docs/driving-simulator/modules.md:30; project/reviews/T-2150/plan-3.md:1068",
+      "holds": true,
+      "note": "The plan makes these completion requirements. Without them, the absence-of-settings statement, text syntax and contract lookup would be stale."
+    },
+    {
+      "claim": "Recording the design need while building plain screens follows the design workflow.",
+      "where": "project/tasks/T-2150.md:32; docs/tooling/specs-and-designs.md:79; docs/tooling/specs-and-designs.md:94; docs/tooling/specs-and-designs.md:106; project/reviews/T-2150/plan-3.md:970",
+      "holds": true,
+      "note": "The registry still says not-needed, but the revised first build step records the need. Pass 1 permits plain construction while design approval is pending."
+    },
+    {
+      "claim": "Later controls and rendering work needs persistent preferences, while weather belongs to recorded simulation state.",
+      "where": "project/tasks/T-2231.md:62; project/tasks/T-2231.md:65; project/tasks/T-2153.md:65; project/tasks/T-2102.md:63; project/tasks/T-2158.md:67",
+      "holds": true,
+      "note": "These tasks justify extensible pages and nested data without implementing their future schemas now."
+    }
+  ],
+  "disagreements": [
+    "Medium, high confidence — Initial read errors can destroy existing preferences. Section 2.1 passes get_file_as_bytes directly into corruption detection, but that API returns empty bytes on an open failure. An existing unreadable file in a writable directory can therefore be backed up as empty and replaced with defaults; an older backup can also be overwritten. Distinguish absence, a successful complete read and an I/O failure before parsing. On an I/O failure, preserve the original and backup, report the error and keep changes in memory without saving until a successful read or explicit recovery. Evidence: plan-3.md:104-123; generated file_access.rs:86-118.",
+    "Medium, high confidence — Part K specifies an impossible headless geometry assertion. At viewport width 64, the proposed help right edge is 64−606=−542 while its retained left edge is 24, requiring width −566. Godot clamps controls to their minimum size, so this check fails even when the intended 1280×720 layout is correct. Test rectangle geometry in an explicitly sized, test-owned viewport at supported dimensions; alternatively inspect anchors headlessly and reserve actual rectangle assertions for the windowed run. Evidence: plan-3.md:825-829; game/main.gd:666-675; game/tests/menu.gd:1035-1040; generated control.rs:168."
+  ],
+  "missing": [
+    "Add separate recovery tests for an unreadable existing file and a genuinely empty readable file. The unreadable case must preserve both original and existing backup through load, change and reset; document its visible error and memory-only behavior.",
+    "Correct section 3.5's command-location instruction: it says to run in driving-simulator, but the command itself changes into driving-simulator. Run that command from the repository root."
+  ],
+  "risks": [
+    "Measure the sun's original shadow mode before applying the settings adapter; otherwise the default-preservation assertion could compare the adapter's output with itself.",
+    "Window transitions and layout are asynchronous. Retain actual mode/vsync read-back and picture inspection, and leave the corresponding acceptance pending when those checks cannot run.",
+    "Keep the child-directory assertion before constructing main, and preserve the distinction between injected, normal-game and test-owned memory stores so checks cannot repair the player's file or overwrite their engine setup.",
+    "Every change synchronously serializes, writes and reads all retained content. Keep preset/reset writes batched and retain the documented absence of a fixed size or latency bound.",
+    "Concurrent edits can invalidate anchors and baseline assumptions. Use the planned content digests, refresh shared-file reads, and give traffic logs per-run names so retries preserve earlier evidence."
+  ]
+}

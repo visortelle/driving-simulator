@@ -1,0 +1,370 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed Plan 4 for [T-2241](http://127.0.0.1:4400/t/T-2241) against live and archived sources, cached dependency sources, retained measurements and independent arithmetic. Four material changes are needed: decomposition-independent W4 behavior, a justified energy bound, an executable copy-verification procedure and a consistent repeat check. No files were changed and no simulations were run.",
+  "verified": [
+    {
+      "claim": "The design is still needed; the downstream implementation tasks have not started.",
+      "where": "project/tasks/T-2241.md:6; project/tasks/T-2242.md:6; project/tasks/T-2242.md:13; project/tasks/T-2243.md:6; project/tasks/T-2185.md:6; project/tasks/T-2234.md:6",
+      "holds": true,
+      "note": "The design task remains in progress. The downstream tasks are todo, and the district implementation currently depends only on this design."
+    },
+    {
+      "claim": "No kerb spec exists, and the city plan's wheel choice remains provisional.",
+      "where": "project/specs/; driving-simulator/city-plan.md:175",
+      "holds": true,
+      "note": "SPEC-sim-vehicles.md is the only SPEC-sim-* file. The city plan explicitly calls W3 provisional."
+    },
+    {
+      "claim": "The first build answered none of the task's questions.",
+      "where": "project/reviews/T-2241/measurements/FINDINGS.md:8; project/reviews/T-2241/measurements/cost-1.out:54",
+      "holds": false,
+      "note": "It produced no selected design, but did establish measured costs, repeatability, snapshot continuation and flat-world equivalence for the measured candidates. Describe the design as incomplete while retaining those partial answers."
+    },
+    {
+      "claim": "The frozen source archive has the stated identity, contents, size and digest.",
+      "where": "project/reviews/T-2241/measurements/ABOUT-THIS-COPY.md:17; project/reviews/T-2241/measurements/copy-manifest.tsv; project/reviews/T-2241/measurements/copy-source.tar.gz",
+      "holds": true,
+      "note": "Independently checked all 143 manifest entries in memory. The source identity is 7357ba527f29af4b. The archive is 414,616 bytes with SHA-256 c39c5e3c25c54b7e292a088e43bbed6dc5c40db10219e1758a19eb3a371cc9d0."
+    },
+    {
+      "claim": "The first build's evidence consists of 31 files totaling about 2.8 MB.",
+      "where": "project/reviews/T-2241/measurements/",
+      "holds": true,
+      "note": "Counted 31 files totaling 2,852,793 bytes. Scratch-only QUESTION.md and omitted scratch outputs were not independently available."
+    },
+    {
+      "claim": "The axle-description change retained the sedan's contact update and relevant physical parameters.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:113; driving-simulator/crates/sim-core/src/vehicle/mod.rs:345; driving-simulator/crates/sim-core/src/vehicle/mod.rs:448; project/reviews/T-2241/measurements/copy-source.tar.gz",
+      "holds": true,
+      "note": "Compared the archived vehicle source with the live source. Wheel construction now loops over axles, but the controller query/update remains unchanged; side-friction scaling remains one for four wheels. The archived world, exercise, judge and traffic sources also match the live files."
+    },
+    {
+      "claim": "The complete list of current copy/live differences is the list in section 2.5.",
+      "where": "project/reviews/T-2241/plan-4.md:201; project/reviews/T-2241/measurements/copy-source.tar.gz; driving-simulator/crates/sim-core/src/replay.rs",
+      "holds": false,
+      "note": "The current tree also differs in sim-core/src/replay.rs. The working tree is changing concurrently; retain the manifest and dated comparison rather than presenting the list as timeless."
+    },
+    {
+      "claim": "Rapier 0.36.1 and Parry 0.31.1 are pinned, with serialization and enhanced determinism enabled.",
+      "where": "driving-simulator/Cargo.toml:29; driving-simulator/Cargo.lock:457; project/reviews/T-2241/measurements/copy-source.tar.gz",
+      "holds": true,
+      "note": "The archived and live manifests agree on these dependencies."
+    },
+    {
+      "claim": "The current wheel uses a downward suspension ray, a +x axle and a query excluding only the chassis.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:115; driving-simulator/crates/sim-core/src/vehicle/mod.rs:345",
+      "holds": true,
+      "note": "The radius comes from the axle description; no wheel shape participates in the production ground query."
+    },
+    {
+      "claim": "Ray length, inside-hit handling, suspension clamping and retention of the raw hit point behave as described.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:334",
+      "holds": true,
+      "note": "Checked the cached pinned source. A zero-time hit triggers the reverse ray; suspension length is clamped while the contact point remains the raw intersection."
+    },
+    {
+      "claim": "The normal scales suspension force and damping, the suspension cap does not cap friction, and friction runs after suspension impulses.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:379; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:447; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:500; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:643",
+      "holds": true,
+      "note": "The near-horizontal branch uses factor ten and zero suspension-relative velocity. Friction limits use uncapped suspension force. Public impulse magnitudes permit relocation, but not recomputation of friction already evaluated."
+    },
+    {
+      "claim": "The library applies forward friction at the ray point and shifts sideways friction toward the centre-of-mass height.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:682",
+      "holds": true,
+      "note": "The default roll influence is 0.1, so the sideways application point is shifted by nine tenths of its vertical separation from the centre of mass."
+    },
+    {
+      "claim": "The sideways impulse acts about 0.28 m from the actual contact at the stated level-body first touch.",
+      "where": "project/reviews/T-2241/plan-4.md:166; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:691; driving-simulator/data/vehicles/sedan.toml:35",
+      "holds": false,
+      "note": "0.277 m is the raw ray-point/contact separation. After roll influence, the sideways point is approximately y=0.495 m, giving a separation of approximately 0.451 m from the contact at y=0.12 m. The 0.12 m forward/braking lever calculation holds."
+    },
+    {
+      "claim": "The contact is private, serialized, refreshed each update and not read as ground_object by game code.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:115; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:236; driving-simulator/crates/sim-core/src/vehicle/mod.rs:374",
+      "holds": true,
+      "note": "The game reads suspension length and contact status for its view. Searches found no game reader of ground_object."
+    },
+    {
+      "claim": "ground_object is read twice inside the update.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:553; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:566; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:609",
+      "holds": false,
+      "note": "There are three reads: contact counting, lateral friction and rolling friction. All follow contact refresh, so the lifetime argument still holds."
+    },
+    {
+      "claim": "Lateral friction treats dynamic supports specially, while rolling/braking friction reads any supporting body's velocity.",
+      "where": "rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:577; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:623; rapier3d-0.36.1/src/control/ray_cast_vehicle_controller.rs:758",
+      "holds": true,
+      "note": "The dynamic-or-kinematic whole-tick fallback preserves behavior that bodyless plates would lose."
+    },
+    {
+      "claim": "Traffic remains lane-positioned kinematic boxes; parked vehicles, exercise obstacles and ground are bodyless colliders.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:276; driving-simulator/crates/sim-core/src/traffic.rs:439; driving-simulator/crates/sim-core/src/traffic.rs:1116; driving-simulator/crates/sim-core/src/exercise.rs:250; driving-simulator/crates/sim-core/src/world.rs:22",
+      "holds": true,
+      "note": "No production dynamic body other than the player's was found. The proposed study does not add traffic wheels."
+    },
+    {
+      "claim": "The public query APIs support custom pipelines, predicates, world-space shape-cast witnesses and filtered AABB traversal.",
+      "where": "rapier3d-0.36.1/src/pipeline/query_pipeline.rs:62; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:152; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:425; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:457; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:678",
+      "holds": true,
+      "note": "The proposed finder and plate adapter can use these APIs. AABB traversal uses the broad-phase bounds, so inserted fixtures must refresh collision detection as planned."
+    },
+    {
+      "claim": "Filtering avoids geometric casts against rejected leaves but not their traversal/filter cost.",
+      "where": "rapier3d-0.36.1/src/pipeline/query_pipeline.rs:118; parry3d-0.31.1/src/query/shape_cast/shape_cast_composite_shape_shape.rs:28",
+      "holds": true,
+      "note": "The traffic timing gate is justified."
+    },
+    {
+      "claim": "The ground leaf and every overlapping traffic leaf are necessarily visited by every sweep.",
+      "where": "project/reviews/T-2241/plan-4.md:554; project/reviews/T-2241/plan-4.md:1555; parry3d-0.31.1/src/query/shape_cast/shape_cast_composite_shape_shape.rs:28",
+      "holds": false,
+      "note": "These are potential candidates. Closest-hit traversal can prune them, and an airborne sweep can miss the ground bounds."
+    },
+    {
+      "claim": "Collider user_data is serialized 128-bit metadata, and current game colliders do not explicitly set it or collision groups.",
+      "where": "rapier3d-0.36.1/src/geometry/collider.rs:65; driving-simulator/crates/",
+      "holds": true,
+      "note": "The proposed role/identity layout has an available storage location. Its validation against world data is additional work, correctly assigned to delivery."
+    },
+    {
+      "claim": "Attaching temporary plates to real bodies would mutate body membership.",
+      "where": "rapier3d-0.36.1/src/geometry/collider_set.rs:169; rapier3d-0.36.1/src/geometry/collider_set.rs:202",
+      "holds": true,
+      "note": "Plain insertion clears the parent; insertion with a parent requires mutable bodies."
+    },
+    {
+      "claim": "The retained program calls the library cylinder cast in the form Plan 3 specified.",
+      "where": "project/reviews/T-2241/measurements/kerb_spike.rs:194; parry3d-0.31.1/src/shape/cylinder.rs:75; rapier3d-0.36.1/src/pipeline/query_pipeline.rs:457",
+      "holds": true,
+      "note": "Half-width and radius, orientation, start, direction, reach, witness side and suspension-length conversion match the plan."
+    },
+    {
+      "claim": "The retained results demonstrate inaccurate library contacts and decomposition differences.",
+      "where": "project/reviews/T-2241/measurements/marks-1.out:41; project/reviews/T-2241/measurements/marks-1.out:670; project/reviews/T-2241/measurements/ticks1-1.out:21",
+      "holds": true,
+      "note": "The normal failures and approximately 0.08572 m P5 length discrepancy are present. Independent circle arithmetic confirms the cited edge discrepancies. The diagnostic's complete error counts were not independently rerun."
+    },
+    {
+      "claim": "Every positive-time convex cast returns Converged.",
+      "where": "project/reviews/T-2241/plan-4.md:293; parry3d-0.31.1/src/query/shape_cast/shape_cast_support_map_support_map.rs:31",
+      "holds": false,
+      "note": "The time<1e-4 fallback can return PenetratingOrWithinTargetDist at a positive time. The ordinary positive-time branch does return Converged without exposing the last-chance convergence distinction."
+    },
+    {
+      "claim": "GJK can accept its last-chance bound and retain the last clipping direction.",
+      "where": "parry3d-0.31.1/src/query/gjk/gjk.rs:751",
+      "holds": true,
+      "note": "The return is at line 774; the plan's citation to 849–852 instead points to the iteration-limit return. The general concern about interpreting Converged as an accuracy guarantee is supported."
+    },
+    {
+      "claim": "The diagnostic uses standard-library trigonometry, scans every collider and searches only face/top direction planes.",
+      "where": "project/reviews/T-2241/measurements/kerb_spike.rs:644; project/reviews/T-2241/measurements/kerb_spike.rs:773",
+      "holds": true,
+      "note": "Those properties justify treating it as diagnostic evidence rather than the production finder. Face-plane searches alone do not establish correctness at outside corners."
+    },
+    {
+      "claim": "Point impulses change velocities immediately, and the proposed torque correction relocates the suspension's angular impulse.",
+      "where": "rapier3d-0.36.1/src/dynamics/rigid_body.rs:1451; rapier3d-0.36.1/src/dynamics/rigid_body.rs:1482; rapier3d-0.36.1/src/dynamics/rigid_body.rs:1512; project/reviews/T-2241/plan-4.md:1195",
+      "holds": true,
+      "note": "The correction (p_c−q)×impulse is correct. It does not recompute the damper or friction at the relocated point."
+    },
+    {
+      "claim": "The world, tick order and serialized ownership are as described.",
+      "where": "driving-simulator/crates/sim-core/src/world.rs:10; project/reviews/T-2241/measurements/copy-source.tar.gz!crates/sim-core/src/lib.rs:122; project/reviews/T-2241/measurements/copy-source.tar.gz!crates/sim-core/src/lib.rs:343",
+      "holds": true,
+      "note": "The ground is a 1,000 m half-extent box with top y=0 and friction 1; gravity is −9.81. The configured solver iteration count is one. Input, vehicle update, traffic, physics and judging occur in that order; physics, vehicle and judge are serialized together."
+    },
+    {
+      "claim": "Nothing checks a fixed collider during restoration.",
+      "where": "project/reviews/T-2241/plan-4.md:103; driving-simulator/crates/sim-core/src/traffic.rs:793",
+      "holds": false,
+      "note": "Parked collider handles are checked for existence. The narrower claim holds: current restoration does not validate raised-ground geometry and role/border metadata against the world or exercise."
+    },
+    {
+      "claim": "Contact-transition memory belongs to the judge and is checked against the exercise on restore.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:174; driving-simulator/crates/sim-core/src/judge.rs:267; driving-simulator/crates/sim-core/src/judge.rs:543",
+      "holds": true,
+      "note": "The proposed touch-resume, mounted-distance and reset requirements extend the existing ownership model."
+    },
+    {
+      "claim": "The listed sedan parameters, static suspension calculations and rigid-wheel geometry follow the retained data.",
+      "where": "driving-simulator/data/vehicles/sedan.toml:30; driving-simulator/crates/sim-core/src/vehicle/mod.rs:411; driving-simulator/crates/sim-core/src/vehicle/mod.rs:448; project/reviews/T-2241/plan-4.md:123",
+      "holds": true,
+      "note": "Recalculated loads 4,267.35/2,844.9 N, sag 0.142245/0.09483 m, 0.13 m standing length, 0.05 m minimum length, 0.45 m hard-point height, the inertia figures, circle reach table and approximately 875 J two-front-wheel spring jump. These are idealized calculations, not proofs of complete-controller behavior."
+    },
+    {
+      "claim": "The sedan is the only shipped vehicle, and the three-axle vehicle is a test fixture.",
+      "where": "driving-simulator/data/vehicles/; driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml",
+      "holds": true,
+      "note": "Tyre width is still labelled drawing-only in the sedan file. Sedan measurements cannot establish behavior for other vehicles."
+    },
+    {
+      "claim": "Coasting supplies no engine drive and retains rolling resistance.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/mod.rs:276; driving-simulator/crates/sim-core/src/vehicle/mod.rs:303; driving-simulator/data/vehicles/sedan.toml:80",
+      "holds": true,
+      "note": "The coefficient gives approximately 170.694 N and 0.11772 m/s², reproducing the stated idealized stopping distances."
+    },
+    {
+      "claim": "The midpoint-velocity energy reading cancels constant-gravity free-fall error in the stated kick-then-drift model.",
+      "where": "project/reviews/T-2241/plan-4.md:372; rapier3d-0.36.1/src/dynamics/rigid_body_components.rs:872; rapier3d-0.36.1/src/dynamics/rigid_body_components.rs:1037",
+      "holds": true,
+      "note": "The constant-force algebra holds, including approximately 19.38 J per tick for the endpoint-reading error. It does not establish a general energy bound for the complete vehicle."
+    },
+    {
+      "claim": "For smooth forces, trapezoidal work exactly cancels stored-energy change, leaving only the endpoint term and first contact.",
+      "where": "project/reviews/T-2241/plan-4.md:398; project/reviews/T-2241/plan-4.md:983",
+      "holds": false,
+      "note": "Smoothness does not make trapezoidal integration exact. Using the plan's own nonlinear wheel/spring formula from x_e to x_e−(15 km/h)/60 leaves approximately 4.26 J of quadrature residual per front wheel, even without a discontinuity."
+    },
+    {
+      "claim": "The two-front-wheel pitch calculation bounds all per-tick angular changes by 0.178 rad/s.",
+      "where": "project/reviews/T-2241/plan-4.md:986; driving-simulator/crates/sim-core/src/vehicle/mod.rs:411; driving-simulator/data/vehicles/sedan.toml:57",
+      "holds": false,
+      "note": "It is one configuration, not a bound. The two rear wheels have a 1.62 m lever and give approximately 0.267 rad/s under the analogous cap calculation, contributing approximately 25.7 J rather than 11.4 J. F6 bounds linear velocity change only."
+    },
+    {
+      "claim": "The isolated face impulse has nonpositive kinetic-energy change under the stated gravity-adjusted calculation.",
+      "where": "project/reviews/T-2241/plan-4.md:1285; project/reviews/T-2241/plan-4.md:1306; project/reviews/T-2241/plan-4.md:1356",
+      "holds": true,
+      "note": "For positive effective inverse mass and the specified impulse limit, J(v1+Jw/2) is nonpositive. This is not a proof for the complete suspension, friction and contact-solver update."
+    },
+    {
+      "claim": "The support functions and support-gap expression underlying finder G are valid convex-geometry expressions.",
+      "where": "project/reviews/T-2241/plan-4.md:1222",
+      "holds": true,
+      "note": "The cylinder, cuboid, rounded-cuboid and vertex support formulas hold for the stated normalized axes. Their correctness does not establish the completeness or error bound of the pruned numerical search."
+    },
+    {
+      "claim": "A rounded-box contact normal can lean toward a face only if the swept cylinder reaches that face's outer plane.",
+      "where": "project/reviews/T-2241/plan-4.md:1244; project/reviews/T-2241/plan-4.md:783",
+      "holds": false,
+      "note": "A tilted wheel can first contact the rounded top edge while remaining inside the outer side plane. An independent support calculation using the declared Round fixture and 0.5° lean gives about 0.143 mm difference from the Y-only answer. This is below the proposed 0.5 mm gate but refutes the pruning proof and unconditional micrometre claim."
+    },
+    {
+      "claim": "W4 depends only on the physical border geometry and is unaffected by its decomposition into solids.",
+      "where": "project/reviews/T-2241/plan-4.md:1257; project/reviews/T-2241/plan-4.md:1345; project/reviews/T-2241/plan-4.md:933",
+      "holds": false,
+      "note": "W4 minimizes escape distance over the answering piece's faces, including internal joins. Identical contact tuples can therefore lead to different W4 classifications depending on which piece supplies the contact. P5 checks finder outputs, not W4's escape distances, selected face or impulses."
+    },
+    {
+      "claim": "The simulation already has a check enforcing the rule against platform-dependent float functions outside fmath.",
+      "where": "project/reviews/T-2241/plan-4.md:1536; docs/driving-simulator/system-model.md:88; driving-simulator/crates/sim-core/src/fmath.rs:1",
+      "holds": false,
+      "note": "The system model explicitly says there is no such lint; review enforces the forbidden list. fmath supplies sin_cos and documents why square roots need no wrapper."
+    },
+    {
+      "claim": "The unchanged first-build verifier and raw identity check can validate every rerun mode after adding kerb_rerun.rs.",
+      "where": "project/reviews/T-2241/plan-4.md:640; project/reviews/T-2241/measurements/pack-copy.py:28; project/reviews/T-2241/measurements/pack-copy.py:147; project/reviews/T-2241/measurements/run.sh:68",
+      "holds": false,
+      "note": "The verifier permits only kerb_spike.rs as an extra file. The raw identity command also includes injected sources and the rewritten mod.rs, so it cannot reproduce the pristine 143-file identity on an instrumented copy."
+    },
+    {
+      "claim": "Only EN result lines may change under L with the original four rules.",
+      "where": "project/reviews/T-2241/plan-4.md:707; project/reviews/T-2241/plan-4.md:795; project/reviews/T-2241/plan-4.md:1914; project/reviews/T-2241/measurements/marks-1.out:343",
+      "holds": false,
+      "note": "The plan changes the energy reading for IC3 and F4 too. Their numerical results are not required to remain equal to the old reading. Added runs also change the population of aggregate reductions."
+    },
+    {
+      "claim": "The first build supplies the stated repeatability, restoration, cost and timing evidence.",
+      "where": "project/reviews/T-2241/measurements/FINDINGS.md:16; project/reviews/T-2241/measurements/results-table.md; project/reviews/T-2241/measurements/cost-1.out:54; project/reviews/T-2241/measurements/marks-1.out:1177",
+      "holds": true,
+      "note": "The retained results show the stated passing gates and costs. The marks test reports 3.68 seconds. Hardware, toolchain, command context, date, load and exit status are retained; this review did not rerun or independently certify those timings."
+    },
+    {
+      "claim": "The sedan mounts a 12 cm kerb only with a run-up.",
+      "where": "project/reviews/T-2241/plan-4.md:1486; project/reviews/T-2241/measurements/FINDINGS.md:116; project/reviews/T-2241/measurements/FINDINGS.md:137",
+      "holds": false,
+      "note": "The first build reports mounting from rest under all four rules, including W2n and W3. The rerun must determine the selected candidate's behavior; the spec outline must not prescribe this conclusion in advance."
+    },
+    {
+      "claim": "Areas currently have kinds and polygons without heights; medians are painted carriageway, while pavements, blocks and kerb stones have the stated drawn dimensions.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:233; driving-simulator/game/streets.gd:20; driving-simulator/game/streets.gd:89; driving-simulator/game/streets.gd:113; driving-simulator/game/streets.gd:206",
+      "holds": true,
+      "note": "There is no island kind. Pavements and blocks are drawn at 0.12 m; kerb strips are 0.13 m high and 0.18 m wide, derived by the renderer."
+    },
+    {
+      "claim": "The network fingerprint covers serialized network data, and a layout change requires a pack-format change.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:10; driving-simulator/crates/road-network/src/pack.rs:36",
+      "holds": true,
+      "note": "Raised/flat data must enter the fingerprinted description before it can distinguish the proposed worlds."
+    },
+    {
+      "claim": "An exercise kerb has a rectangle and distance, but no height, collider or border identity.",
+      "where": "driving-simulator/crates/sim-core/src/exercise.rs:63; driving-simulator/crates/sim-core/src/exercise.rs:91; driving-simulator/crates/sim-core/src/exercise.rs:250; driving-simulator/data/exercises/parallel.toml:30",
+      "holds": true,
+      "note": "Unknown fields are refused. The current parallel exercise asks for a distance of 0.4 m, and touching is judged from the body outline."
+    },
+    {
+      "claim": "The research note and city plan include non-box kerb profiles and the cited unmeasured ray-wheel predictions.",
+      "where": "driving-simulator/research_notes/city-design/borders.md:130; driving-simulator/research_notes/city-design/borders.md:163; driving-simulator/research_notes/city-design/borders.md:290; driving-simulator/city-plan.md:163",
+      "holds": true,
+      "note": "Verified the repository texts, not their external engineering or legal sources. Several source entries are explicitly snippets or have unchecked licences; preserve those qualifications."
+    },
+    {
+      "claim": "The vehicles spec permits ten wheels per unit, one trailer, one simulated wheel per twin pair and combination-wide ray exclusions.",
+      "where": "project/specs/SPEC-sim-vehicles.md:166; project/specs/SPEC-sim-vehicles.md:215; project/specs/SPEC-sim-vehicles.md:217; project/specs/SPEC-sim-vehicles.md:222; project/specs/SPEC-sim-vehicles.md:780",
+      "holds": true,
+      "note": "Twenty wheels is a combination bound. Labelling its cost as extrapolated rather than measured is correct. The spec also records the unmeasured controller-copy alternative."
+    },
+    {
+      "claim": "Recordings belong to their build and world; the baseline contains 27 drives and allows preserving an unchanged world.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37; driving-simulator/crates/sim-core/tests/world.rs:93; project/reviews/T-2151/baseline/README.md:18; project/tasks/T-2242.md:63; driving-simulator/data/scenarios/district-kerb.toml:10",
+      "holds": true,
+      "note": "The flat-world route is compatible with the regression rule once raised/flat data is fingerprinted. district-kerb currently expects only left_carriageway. Exercise-kerb recordings require their separate disposition."
+    },
+    {
+      "claim": "The cited determinism tests provide the scripted drive and public snapshot-continuation pattern.",
+      "where": "driving-simulator/crates/sim-core/tests/determinism.rs:12; driving-simulator/crates/sim-core/tests/determinism.rs:79; driving-simulator/crates/sim-core/tests/determinism.rs:123",
+      "holds": true,
+      "note": "The seed, input sequence and snapshot split ticks are present. Public restoration is the appropriate gate; direct state deserialization is not a substitute."
+    },
+    {
+      "claim": "A whole-state difference between moving and fixed slab controls proves a change in the car's supporting-body response.",
+      "where": "project/reviews/T-2241/plan-4.md:955; project/reviews/T-2241/measurements/README.md:704",
+      "holds": false,
+      "note": "The slab's body type and velocity already change serialized state. Compare the recorded chassis response for that control, while retaining same-world candidate/original state comparisons."
+    },
+    {
+      "claim": "Draft-spec creation, existing-task annotations, quote synchronization and lifecycle commands work as described.",
+      "where": "project-tracker/packages/core/src/store.ts:1662; project-tracker/packages/core/src/specs.ts:124; project-tracker/packages/core/src/specs.ts:145; project-tracker/packages/core/src/specs.ts:443; project-tracker/packages/core/src/specs.ts:495; project-tracker/packages/cli/src/program.ts:1284",
+      "holds": true,
+      "note": "Creation also creates a delivery task. Existing annotations prevent duplicate criterion-task creation; sync updates quotes but does not add missing spec links to those tasks. Duplicate criterion task IDs prevent certification."
+    },
+    {
+      "claim": "The anticipated spec warnings and coordinator lifecycle/dependency steps match the registry.",
+      "where": "project-tracker/packages/core/src/check.ts:263; docs/driving-simulator/sim-vehicles/README.md:14; project/tasks/T-2242.md:13; project/tasks/T-2234.md:13; project/tasks/T-2185.md:13",
+      "holds": true,
+      "note": "The capability page currently lists only the vehicles spec. A draft can produce spec.page and spec.stale as described. The additional world-data and exercise-wheel dependencies are not yet recorded."
+    },
+    {
+      "claim": "The proposed ownership respects the module rules and preserves simulation ownership of outcomes.",
+      "where": "project/reviews/T-2241/plan-4.md:1569; project/reviews/T-2241/plan-4.md:1824; docs/driving-simulator/modules.md:132; docs/driving-simulator/system-model.md:77; docs/tooling/specs-and-designs.md:58",
+      "holds": true,
+      "note": "Vehicle code consumes collider geometry rather than road/exercise domain types; world construction remains outside it; the tick supplies facts to the judge, which owns memory. Performance, authorization, replacement boundaries and downstream validation are explicitly addressed. No new account, device-selected physics rule or production migration is introduced by this design study."
+    }
+  ],
+  "disagreements": [
+    "High correctness: W4 treats internal decomposition faces as physical escape directions (plan-4.md:1345). For a square approach to a 0.12 m kerb, r=0.32 m and centre 0.20 m before the face give lift ℓ≈0.04980 m and Kℓ≈0.01566 m. The whole block gives e≈0.04980 m, hence an edge. Split the block along x=0 and put the wheel centre at x=0.100 m: the piece x≤0 overlaps the 0.105 m half-width tyre by only 0.005 m, so its internal face gives e=0.005 m, hence a face. Both pieces can supply the same sweep contact tuple, but choosing one changes the response. This breaks the plan's decomposition invariant, and finder-only P5 does not test it. Define escape and face selection against exposed border geometry, excluding internal joins, or provide an equivalent construction guarantee. Add seeded W4 classification, impulse and trajectory checks across decomposition and insertion-order changes.",
+    "Medium correctness: EN's new bound is not established by its derivation (plan-4.md:398 and :983). Trapezoidal work is not exactly the negative potential change merely because a force is smooth; the plan's own nonlinear wheel/spring curve leaves about 4.26 J residual over one stated 15 km/h step. Rotation also needs a complete treatment: 0.178 rad/s is a two-front-wheel pitch calculation, not a bound on rear-wheel, roll, yaw, friction or body-contact impulses. Re-derive a conservative budget including these residuals and the full angular contribution, or explicitly define and independently justify an engineering tolerance. The free-fall check alone cannot certify this acceptance gate.",
+    "Medium build blocker: the required copy checks cannot run as written (plan-4.md:640). pack-copy.py:153 permits only kerb_spike.rs as an extra source, so adding kerb_rerun.rs makes the unchanged verifier reject the copy. The raw hash command at run.sh:68 also hashes injected programs and rewritten mod.rs, rather than the pristine 143 files. Specify a new rerun verifier that hashes the manifest's baseline files using mod.rs.as-copied, permits exactly the declared measurement sources, and hashes instrumentation separately. Preserve the original verifier and evidence unchanged.",
+    "Medium verification blocker: the repeat contract contradicts the changed energy definition (plan-4.md:707, :795, :1914 and :1932). It permits only EN lines to differ, while IC3 and F4 also adopt the new reading; F4 has explicit old energy results at marks-1.out:344, :356, :368 and :380. Correct results can therefore force an unnecessary QUESTION.md. Define which unchanged readings must match, compare the retained legacy-energy reading separately, and enumerate all intentionally changed reductions and aggregate populations."
+  ],
+  "missing": [
+    "A numerical check for the rounded-box pruning assumption, including contacts inside the outer side plane. Correct the proof or explicitly bound the approximation; 24 search iterations alone do not establish a universal micrometre error bound.",
+    "A named implementation check for the forbidden floating-point calls, or an explicit review obligation. The cited existing crate check does not exist.",
+    "Carry forward the earlier factual corrections before writing the spec: three ground_object reads, approximately 0.451 m sideways-point separation, narrower restored-collider validation wording, candidate rather than guaranteed BVH visits, and chassis-response evidence for the moving-slab control.",
+    "Make the run-up statement conditional on the rerun's actual selected-candidate results; the retained measurements contradict the unconditional statement in the spec outline."
+  ],
+  "risks": [
+    "The plate adapter retains damping and friction evaluated at surrogate points before torque correction. Preserve the moment, energy and motion checks, and keep these limitations explicit even if the candidate passes.",
+    "Temporary plate handles remain in serialized controller contacts. Keep them out of gameplay identity and retain public snapshot-continuation tests at plate-using ticks.",
+    "The original source archive is recoverable, but the live tree, compiler and dependency sources can change. Identify baseline sources and instrumentation separately and retain the exact toolchain metadata needed to interpret repeat failures.",
+    "Finder accuracy near tangencies, support-feature transitions, corners and large coordinates remains experimental. Independent oracles must test contact existence and separating normals, not merely agreement between two implementations sharing assumptions.",
+    "The face cap does not guarantee a one-tick overlap bound. Retain saturation and residual inward-velocity records, including transitions from face to edge.",
+    "The study covers the sedan and forward behavior on upright kerbs. Other vehicles, reversing approaches, non-upright profiles and twenty-wheel costs require their stated later validation.",
+    "Preserving old drives depends on fingerprinted world/exercise data and restored-solid validation. Complete the coordinator's dependency and lifecycle steps before downstream implementation."
+  ]
+}

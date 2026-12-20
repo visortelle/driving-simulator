@@ -1,0 +1,274 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed stage 1a of [T-2107](http://127.0.0.1:4400/t/T-2107) against the checkout, the simulator invariants, [D-0188](http://127.0.0.1:4400/decisions#D-0188) and [D-0184](http://127.0.0.1:4400/decisions#D-0184). The whole broken district segment is appropriate for this pilot, and the TrafficMap index can stay in 1a. The proposed validator still accepts gaps, overlaps and crossings inside lane bands. I also reproduced seeded cuts that invalidate its piece-pairing assumption. All 24 pinned hashes and the 170-file fingerprint matched. I decoded the district pack and independently reproduced the geometric calculations in memory. The review was read-only, with no build or simulation suite run.",
+  "verified": [
+    {
+      "claim": "The task remains necessary, has four outstanding acceptance items and is sized m.",
+      "where": "project/tasks/T-2107.md:2-26,55-68, driving-simulator/docs/briefs/slice-4.md:95-96, docs/driving-simulator/sim-traffic/README.md:56,276, driving-simulator/crates/road-network/src/lib.rs:261-278",
+      "holds": true,
+      "note": "The network has no lane-change place type and drivers still follow their selected lanes. Code and test links are empty."
+    },
+    {
+      "claim": "The coordinator requested stage 1a alone, including the district pilot and TrafficMap index.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/STATE.md:1042-1046, project/reviews/T-2107/plan-6.answer.json, project/decisions/D-0188.md:18,28,64-77",
+      "holds": true,
+      "note": "The previous verdict was revise. Its seventh disagreement concerns the validator. Movement, admission, connected routes, restoration and measurements can receive a separate plan within the task. The complete acceptance remains outstanding."
+    },
+    {
+      "claim": "The level defaults to key, the planning substitution and delegated build are authorized, and the other model reviews the resulting change.",
+      "where": "project/areas.yaml:738-747, project/decisions/D-0160.md:120-134, project/decisions/D-0154.md:18, project/work/T-2107.md:11-12, .git/claude-handover-2026-12-06/sim-extra/STATE.md:937-943,1002-1003",
+      "holds": true,
+      "note": "The session records the owner's instructions. An eventual build verdict must identify stage 1a and be logged before editing. The repository cannot independently establish whether the planner used an advisor or ran commands outside the recorded process."
+    },
+    {
+      "claim": "The unchanged-limit task is a measurement-window dependency for 1a and an admission prerequisite for eventual acceptance.",
+      "where": "project/work/T-2321.md:8-12, project/tasks/T-2321.md:6,24-27,65-69, project/decisions/D-0188.md:18, driving-simulator/crates/sim-core/src/traffic.rs:1621-1635",
+      "holds": true,
+      "note": "Plan 5 received build. The pinned checkout still contains the original anticipation loop. Stage 1a needs no braking change. Its before capture must follow the separate build."
+    },
+    {
+      "claim": "The other road-network change is in review and touches the five stated sources.",
+      "where": "project/tasks/T-2307.md:6,19-32, project/work/T-2307.md:29-32",
+      "holds": true,
+      "note": "It also touches street_tests.rs. The proposed production overlap is confined to road-network's lib.rs. Saving its pre-edit contents is appropriate."
+    },
+    {
+      "claim": "The 05:02Z input manifest and tree fingerprint describe the checkout.",
+      "where": "project/reviews/T-2107/plan-7.md:420-459, project/reviews/T-2151/baseline/README.md:14-18",
+      "holds": true,
+      "note": "Recomputed all 24 SHA-256 prefixes and the 170-file fingerprint 96495454a5e2e999. The final recheck matched. The saved plan and handover copy have identical bytes. The fingerprint excludes game scripts and the compiler."
+    },
+    {
+      "claim": "Network can gain places after routes, and all nine existing Network literals inherit an empty list through Default.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:261-278, driving-simulator/crates/district-gen/src/lib.rs:190-194, driving-simulator/crates/district-gen/src/tests.rs:775-780, driving-simulator/crates/road-network/src/tests.rs:111,341,719,902, driving-simulator/crates/sim-core/src/route.rs:465, driving-simulator/crates/sim-core/src/street_tests.rs:673,811",
+      "holds": true,
+      "note": "No literal needs an explicit places field. ChangePlace needs Network's applicable serialization, cloning, debugging and comparison traits. The range checks described in section 2.1 also require an edit inside check_values."
+    },
+    {
+      "claim": "The frame definition and proposed projection follow the network's coordinate convention.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:11-29,43-64, driving-simulator/crates/district-gen/src/lib.rs:268-271",
+      "holds": true,
+      "note": "Coordinates are x east and z south. For travel vector (ux, uz), the left normal is (uz, −ux). Converting the stored f32 coordinates to f64 before subtraction is appropriate."
+    },
+    {
+      "claim": "The existing checks establish range and ownership before place-specific validation, and JOIN_M is 0.05 m.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:284-359,518-584,697-716,723-725,742-756",
+      "holds": true,
+      "note": "check_values checks existing reference bounds and reciprocal side references. check_owners checks predecessor and successor ownership and physical joins. beside can walk across several lanes. crosses examines a centre line against a polygon. The new immediate-neighbour and band predicates are necessary."
+    },
+    {
+      "claim": "Strictly increasing coordinates within pieces and JOIN_M comparisons between pieces guarantee strictly ordered, gap-free coverage of P.",
+      "where": "project/reviews/T-2107/plan-7.md:99-121, driving-simulator/crates/road-network/src/lib.rs:298-320,555-584,725, driving-simulator/crates/road-network/src/locate.rs:463-491",
+      "holds": false,
+      "note": "The proposal rejects the 0, 60, 40, 85 reversal inside one piece. It accepts a gap or overlap of 0.03125 m between two otherwise valid pieces. The endpoint inequalities also permit missing part of P or accepting an arbitrary subinterval."
+    },
+    {
+      "claim": "The chain, reciprocal-neighbour and attribute checks enforce immediate two-lane adjacency and one uniform limit per run.",
+      "where": "project/reviews/T-2107/plan-7.md:102-121, driving-simulator/crates/road-network/src/lib.rs:50-91,332-359,518-554, project/tasks/T-2321.md:67",
+      "holds": true,
+      "note": "The proposed exact interior links exclude branches, and the outer-side restriction excludes a third connected same-direction lane. Uniformity should remain per run. The later braking regression requires distinct source and target limits."
+    },
+    {
+      "claim": "The proposed rectangle proves full crossing clearance for every accepted run.",
+      "where": "project/reviews/T-2107/plan-7.md:112,122-125, driving-simulator/crates/road-network/src/lib.rs:404-410,646-653, driving-simulator/crates/road-network/src/locate.rs:214-218,455-499,559-574",
+      "holds": false,
+      "note": "The actual lane band follows the centre line. The validator permits that line to deviate from its nominal offset by 5 cm. The ideal rectangle can therefore miss part of the actual band. locate::inside also accepts f32 points, which conflicts with the stated all-f64 geometry calculation."
+    },
+    {
+      "claim": "Every pack load and restoration uses a checked road network.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:47-67, driving-simulator/crates/road-network/src/locate.rs:37-60,154-160, driving-simulator/crates/sim-core/src/lib.rs:118-146,176-185,306-344",
+      "holds": true,
+      "note": "Unpack builds a checked RoadMap. Restoration receives an existing checked RoadMap, verifies its fingerprint and rebuilds the traffic map when traffic is configured. Raw network data is absent from the snapshot."
+    },
+    {
+      "claim": "cut_across_with already constructs ordered piece lists suitable for rewriting the two runs, and densify preserves lane identities and place fields.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:11-32,35-50,70-124,161-188",
+      "holds": true,
+      "note": "The first piece keeps its ID. Later pieces receive new IDs in traversal order. Both transforms clone the network. The place runs must be rewritten during cutting, while densification needs no ID rewrite."
+    },
+    {
+      "claim": "Every whole-road seeded cut preserves the k-th pairing and interval agreement required in section 2.2.",
+      "where": "project/reviews/T-2107/plan-7.md:113-117,129-133,389-390, driving-simulator/crates/road-network/src/transform.rs:35-68,125-135,161-188,238-275,389-401, driving-simulator/crates/road-network/src/lib.rs:332-359",
+      "holds": false,
+      "note": "A generated cut is perpendicular to the sampled lane segment. Intersections and filtering are computed separately for every other lane. With the opposite-lane fixture in the disagreements, seed 5863 preserves every reciprocal side reference but puts the two pilot boundaries 0.1015625 m apart."
+    },
+    {
+      "claim": "The two lanes can disagree at the 0.5 m filter only within f32 rounding of its threshold.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:51-69,241-275,340-352",
+      "holds": false,
+      "note": "With the same opposite-lane fixture and seed 94811, the remaining distances are 0.55078125 and 0.44921875 m. The cut is retained on one pilot lane and discarded on the other. The existing reciprocal-neighbour check then fails."
+    },
+    {
+      "claim": "Projection alone makes a diagonal run's last along value bit-identical after cutting, and densification cannot change place validity.",
+      "where": "project/reviews/T-2107/plan-7.md:112,131-133,237-238, driving-simulator/crates/road-network/src/transform.rs:14-21,75-87,343-363",
+      "holds": false,
+      "note": "The cutter interpolates even the final authored endpoint using f32 arithmetic. On the diagonal (−80,−60) to (0,0), a 2 m lane shifted by (0.6,−0.8) has last along 100.00000001192092 before cutting and 99.99999923706055 afterward. Independently, a densified point can move outside the allowed offset despite both original endpoints passing."
+    },
+    {
+      "claim": "The public generator description can accept a defaulted list, canonicalize it and place it from existing layout information.",
+      "where": "driving-simulator/crates/district-gen/src/lib.rs:23-45,180-249, driving-simulator/crates/district-gen/src/lanes.rs:18-75,196-254,278-315",
+      "holds": true,
+      "note": "The layout contains junction arms, street directions and stretches with lane IDs. Description is public and rejects unknown fields. canonical begins at line 208 and RoadMap::new is called at line 198. Sorting the unordered street pair and direction and refusing duplicate keys supports rule 16."
+    },
+    {
+      "claim": "The proposed district pilot has the stated geometry, split, neighbouring lanes and markings, with no crossing on the segment.",
+      "where": "driving-simulator/data/worlds/district.toml:30-41,51-57,83-106,127-131, driving-simulator/crates/district-gen/src/lanes.rs:98-107,133-146,196-235,278-315, driving-simulator/local/worlds/district.network",
+      "holds": true,
+      "note": "Verified the v2 pack checksum c8d40bfd0edbb880 and decoded 47 lanes, 62 connectors, 11 junctions and two crossings. The separator runs at x=3.25 from z=−408.25 to −493.375, length 85.125 m. Runs 20→22 and 21→23 are at x=1.625 and 4.875, split at 40 m. Both facing markings are broken. The outside neighbours are opposing traffic and the kerb."
+    },
+    {
+      "claim": "The pilot can be recorded as an invented grade-D design choice.",
+      "where": "driving-simulator/data/worlds/district.toml:20-28, docs/driving-simulator/system-model.md:147-159",
+      "holds": true,
+      "note": "The existing provenance identifies the district as invented. Update the assertion that every value dates from 2026-11-16 when adding the new date."
+    },
+    {
+      "claim": "The existing order test uses 12 seeded shuffles and compares complete packed bytes.",
+      "where": "driving-simulator/crates/district-gen/src/tests.rs:647-704, driving-simulator/crates/district-gen/src/lanes.rs:226-249,305-315",
+      "holds": true,
+      "note": "Two valid distinct descriptions exercise the new ordering. Use a separate two-way broken-line fixture for the two directions. The pilot's reverse approach has a solid section."
+    },
+    {
+      "claim": "The three existing rule 13 tests will exercise the pilot after its addition to the district.",
+      "where": "driving-simulator/crates/district-gen/src/tests.rs:516-549, driving-simulator/crates/sim-core/src/traffic_tests.rs:856-901, driving-simulator/crates/sim-server/tests/scenarios.rs:29-48,420-469",
+      "holds": true,
+      "note": "Reproduced the four existing seed selections. Each cuts at least one original pilot piece. Their assertions cover existing network answers, vehicle outcomes and drive judgments. They do not independently verify every new place coordinate or every allowed cut."
+    },
+    {
+      "claim": "The traffic map can own the index with no upward dependency, using a sibling test module to access district-gen.",
+      "where": "docs/driving-simulator/modules.md:126-142, driving-simulator/crates/sim-core/src/traffic_map.rs:214-248,377-389, driving-simulator/crates/sim-core/tests/traffic_map_alone.rs:11-47, driving-simulator/crates/sim-core/tests/traffic_modules.rs:10-25",
+      "holds": true,
+      "note": "The isolated test hides district_gen and checks the exact source list. The proposed sibling placement preserves that enforcement. The index fits the map's role and can remain crate-visible. Its constructor needs a fallible return type for its stated refusals."
+    },
+    {
+      "claim": "The index is constructed once per map and adds no simulation-step work.",
+      "where": "driving-simulator/crates/sim-core/src/lib.rs:118-125,176-185,195-208,334-343,378-401, driving-simulator/crates/sim-core/src/traffic.rs:319-327",
+      "holds": true,
+      "note": "The proposed index is read only by tests in 1a. Restore currently constructs a temporary TrafficMap for validation and another retained map, so once means once per TrafficMap::new invocation."
+    },
+    {
+      "claim": "The stated load-cost model describes the proposed validation and indexing work.",
+      "where": "project/reviews/T-2107/plan-7.md:333-337, project/decisions/D-0184.md:30, driving-simulator/crates/road-network/src/lib.rs:404-410",
+      "holds": true,
+      "note": "An ownership array and direct lane indexing support linear work in lanes and listed pieces. The proposed rectangle check adds a places-by-crossings scan, two comparisons in the district. The decision's target excludes an all-pairs scan at scale."
+    },
+    {
+      "claim": "The serialized network changes require pack v3 and regeneration of locally generated packs.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:9-12,36-67, driving-simulator/crates/district-gen/src/main.rs:20-33, driving-simulator/run.sh:20-23, driving-simulator/crates/sim-server/tests/scenarios.rs:29-48",
+      "holds": true,
+      "note": "Adding the Vec changes the body encoding even for an empty list. The header currently specifies version 2. No .network file is tracked. Rebuilding the district pack is the appropriate migration."
+    },
+    {
+      "claim": "The training ground has a separate network fingerprint that changes, and no code contains a pinned district fingerprint.",
+      "where": "driving-simulator/data/modes/modes.csv:1-4, driving-simulator/game/main.gd:233-242, driving-simulator/data/worlds/district.toml:145-148, driving-simulator/crates/sim-protocol/src/lib.rs:772-775,794-796",
+      "holds": false,
+      "note": "Training-ground mode has no world. An area called training_ground also exists inside the district network. The current district fingerprint is present in a protocol round-trip fixture, which does not require the generated pack to equal that literal. I found no production dependency on that constant."
+    },
+    {
+      "claim": "Snapshot, replay and traffic-data versions can remain unchanged, and old recordings are refused.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-64, driving-simulator/crates/sim-core/src/snapshot.rs:19-25,83-118, driving-simulator/crates/sim-core/src/replay.rs:28-32,232-245, driving-simulator/crates/sim-core/src/lib.rs:306-335, driving-simulator/data/traffic/default.toml:41",
+      "holds": true,
+      "note": "The proposed index is outside serialized simulation state. Snapshot 11, replay 6 and traffic data 3 can stay. Build identity and network identity provide compatibility checks. No database or recording migration is needed."
+    },
+    {
+      "claim": "There are 38 scenario drives and only district-contact and district-route-traffic-clean enable traffic.",
+      "where": "driving-simulator/data/scenarios/, driving-simulator/data/scenarios/district-contact.toml:10-12, driving-simulator/data/scenarios/district-route-traffic-clean.toml:10-12, project/reviews/T-2151/baseline/baseline.py:24-39",
+      "holds": true,
+      "note": "Enumerated 38 top-level scenarios. Seventeen name a world, 21 have none and 36 explicitly disable traffic. The two traffic seeds are 7 and 1."
+    },
+    {
+      "claim": "Only state hashes containing the changed pack fingerprint should differ between F0 and FA.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-64, driving-simulator/crates/sim-core/src/lib.rs:515-523,571-574, driving-simulator/crates/sim-core/src/snapshot.rs:83-93, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:120-176",
+      "holds": false,
+      "note": "The complete state hash includes the snapshot header's build ID. Changes in road-network and sim-core change that ID for all 38 drives, including those without a network. Paths, selectors, faults, finish information and final ticks should remain identical."
+    },
+    {
+      "claim": "The copied scripts implement the proposed capture, fresh comparison and game verification after path substitutions.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2250/scripts/runc.sh:24-31, drives.sh:14-46, compare-drives.py:10-49, game.sh:21-56, project/reviews/T-2151/baseline/baseline.py:42-64",
+      "holds": false,
+      "note": "The fresh comparator exists and accepts capture directories. It exits 1 on every byte difference, including an expected changed hash. Its path check excludes selector. The wrappers log command failures without consistently propagating them, and the game wrapper compares against the old pack."
+    },
+    {
+      "claim": "The specified evidence directory is writable by the delegated builder.",
+      "where": "project/reviews/T-2107/plan-7.md:269, .git/claude-handover-2026-12-06/sim-extra/STATE.md:1041, .git/claude-handover-2026-12-06/sim-extra/codex/T-2321-prompt.md:16",
+      "holds": false,
+      "note": "The coordinator records that Codex cannot write under .git and redirects its sibling build to a writable per-task directory under ~/.local/state/awsmdb-sim-extra/codex/."
+    },
+    {
+      "claim": "The four named Rust packages exist and the simulator's push gate has no test steps.",
+      "where": "driving-simulator/Cargo.toml:6-15, driving-simulator/crates/road-network/Cargo.toml:4, driving-simulator/crates/district-gen/Cargo.toml:4, driving-simulator/crates/sim-core/Cargo.toml:3, driving-simulator/crates/sim-server/Cargo.toml:3, tools/githooks/groups.yaml:81-84",
+      "holds": true,
+      "note": "The explicit Cargo and clippy runs are necessary. The existing district game check reports DISTRICT OK or DISTRICT FAIL and returns the corresponding status at game/tests/district.gd:231-232."
+    },
+    {
+      "claim": "The 13 listed mutants have tests that necessarily detect the intended faults.",
+      "where": "project/reviews/T-2107/plan-7.md:205-238,247-265, driving-simulator/crates/road-network/src/lib.rs:555-584, .git/claude-handover-2026-12-06/sim-extra/T-2250/scripts/mutant.py:24-48",
+      "holds": false,
+      "note": "There are exactly 13 descriptions. M-x0 changes interior piece coordinates, while the diagonal assertion checks the independently stored run end. M-gap can be masked by the existing join check. The mutation wrapper verifies restored bytes but does not establish that the intended assertion failed."
+    },
+    {
+      "claim": "The documentation budget, current page measurements and sentence limit are correct.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39,832-849,871-880, docs/tooling/style.md:33, docs/driving-simulator/sim-world/README.md:46-56,121-124,189",
+      "holds": true,
+      "note": "Measured 19,788 for the world README, 7,251 for the generator, 11,823 for modules and 19,930 for the system model. The world README has 212 characters spare. Its current item 14 starts the lights section. The projected sizes still need verification after editing."
+    },
+    {
+      "claim": "All five existing production-line counts in section 7 use the repository's counting method.",
+      "where": "tools/module-graph.py:293-354,409-423, driving-simulator/crates/district-gen/src/lib.rs:14-18, docs/driving-simulator/modules.md:49-69",
+      "holds": false,
+      "note": "Recomputed 757 for road-network lib.rs, 401 for transform.rs, 269 for district-gen lib.rs, 747 for extras.rs and 507 for traffic_map.rs. The district generator's 271 physical lines include two test-declaration lines."
+    },
+    {
+      "claim": "The proposed module placement and sizes require no new size exception.",
+      "where": "docs/awsmdb/modules.md:166-185, docs/driving-simulator/modules.md:49-69,126-142,181-196, project/reviews/T-2107/plan-7.md:307-329",
+      "holds": true,
+      "note": "The simulator permits single-file modules with adjacent tests. The estimates are below the guide. The next measurement should include road-network lib.rs. The Markdown table is generated from manually maintained module-sizes.yaml data."
+    },
+    {
+      "claim": "The new functionality stays within the road network, generator and traffic-map boundaries and introduces no client command or personal data.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:11-23, driving-simulator/crates/district-gen/src/lib.rs:180-199, driving-simulator/crates/sim-core/src/traffic_map.rs:214-248, driving-simulator/crates/godot-bridge/src/lib.rs:1211, docs/driving-simulator/modules.md:126-142",
+      "holds": true,
+      "note": "The ownership direction is appropriate. The public Rust surface includes the two new types, description and network fields, projection and pack version. The local pack loader remains an input boundary requiring validation."
+    },
+    {
+      "claim": "The movement findings carried forward to stage 1b correspond to existing code and the preceding review.",
+      "where": "project/reviews/T-2107/plan-6.answer.json, project/reviews/T-2107/plan-6.md:257, driving-simulator/crates/sim-core/src/traffic.rs:137-149,913-1041,1369,1486-1499,1534-1569,1746-1762,1888-1890,1930,2065,2225, driving-simulator/crates/sim-core/src/traffic_tests.rs:3696, driving-simulator/local/worlds/district.network",
+      "holds": true,
+      "note": "Connector 34 ends at lane 21, and path 16 leaves lane 22. The cursor and grants still use u16, the walk limit is four times the lane count, decide_m is inclusive and amber uses look-ahead. Reproduced the 4,710 m diagonal's 4709.7392578125 m densified length, the 51.083676269 m braking threshold and the two earlier route-bound figures. Those are future regression obligations."
+    },
+    {
+      "claim": "A stage-specific progress handoff with the task still in progress and every acceptance item open is appropriate.",
+      "where": "project/tasks/T-2107.md:17-26,59-64, docs/tooling/reviews.md:128-153,174-185, project/reviews/T-2107/plan-7.md:394-412",
+      "holds": true,
+      "note": "Separate code and test links and documentation touches are appropriate. The tracker recognizes a build verdict anywhere in the task's plan history, so the logged scope and a separate movement-plan review remain important."
+    }
+  ],
+  "disagreements": [
+    "High — Section 2.2 does not establish a gap-free longitudinal coordinate. On the decoded district, move the first points of lanes 22 and 23 from z=−448.25 to −448.28125. Both runs now cover [0,40] and [40.03125,85.125]. Every proposed pairing, offset, direction and join test passes, but x=40.015625 belongs to neither piece. Moving those starts to −448.21875 instead creates double coverage. Require a single ordered partition of the authoritative longitudinal coordinate, including unique boundary ownership and actual coverage of both ends of P. Separate the permitted physical join tolerance from that partition. If 1a supports only the whole segment, enforce that restriction on loaded places too. Add both signed sub-5-cm cases and endpoint shortfalls.",
+    "High — Section 2.3 relies on a cut guarantee the implementation does not provide. In the district, insert the vertex (−1.59375,−447.25) between the two existing vertices of opposing lane 26, leaving both proposed pilot runs unchanged. With seeded_cuts(seed=5863,count=3), the first generated line crosses the entire road. The boundaries on lanes 20 and 21 are at 39.253143310546875 and 39.354705810546875 m. Every reciprocal reference survives, yet the place fails the 5 cm pairing test. With seed 94811 the remaining distances are 0.55078125 and 0.44921875 m, so one cut disappears. Define a shared projected cut station and retention decision for the affected neighbouring lanes, or validate paired longitudinal coverage independently of piece ordinals while preserving the network's reciprocal references. Require equivalent cuts to preserve the place. These structural differences cannot be waived as numerical discrepancies under [D-0184](http://127.0.0.1:4400/decisions#D-0184).",
+    "High — Section 2.2's crossing rectangle can omit real lane area. Keep the district endpoints and insert two points at x=4.90625, z=−420 and −430 in lane 21. The offset error is 0.03125 m and passes. The lane's outer edge there reaches x=6.53125, while the proposed nominal rectangle stops at 6.5. A crossing beginning at x=6.515625 over z=−424 to −423 enters the real band without reaching the rectangle. Check the actual accepted band or a conservative envelope containing it, including endpoint and offset deviations. Use inclusive edge and containment tests with consistent precision. Add this case, an exact touch and a just-clear control.",
+    "High — A cloned stretch and projected endpoints alone do not preserve place validity through the transforms. cut_across_with reconstructs original endpoints through f32 interpolation. The 2 m diagonal example in verified loses bit equality. Densification can also turn a valid place into a refused one. For a frame (15,0) to (95,60), width 3.25, left centre (16.005,−1.34) to (96.005,58.66) and right centre (14.025,1.30) to (94.025,61.3), the left endpoint offset errors are 0.049999523 and 0.049998474 m. Point 34 of densify(1.0) gives 0.050001526 m and fails. Preserve authored endpoints exactly and specify a cut-independent geometry check for equivalent inserted points. Exercise both cases without relaxing discrete acceptance.",
+    "Medium — M-x0 has no decisive assertion in the proposed diagonal test. The mutant changes the per-piece x0, while the test reads the separately computed final along. On a frame (0,0) to (80,60), width 2.5 and lane offsets ±(0.75,−1), cut from (10,28) to (25,8). The first new boundary projects to 24.800000190734863 m, while its f32 piece length is 24.80000114440918 m. The final projected coordinate remains 100. Assert the independently calculated coordinate of every inserted piece, demonstrate that this fixture distinguishes the mutant, and use a sub-JOIN_M gap for M-gap so the pre-existing network check cannot mask it.",
+    "Medium — The evidence procedure can misclassify expected differences and overlook failed captures. The new build ID can change all 38 final hashes. compare-drives.py returns 1 for any byte difference and checks only six path columns independently. runc.sh and the capture helper can return success after logging a failed child command. Use the actual capture directories, require successful builds, pack generation and all 38 --check runs, and compare complete outputs with only the final state_hash value normalized. Require identical selectors, faults, finish information and final ticks. Explain the build-ID and district-pack differences separately. Make the game check require a successful exit and DISTRICT OK, and compare its regenerated pack with FA's v3 pack.",
+    "Medium — Section 5 assigns evidence to a directory the delegated builder cannot write according to the coordinator's current instructions. Use a writable per-task directory following the existing Codex build convention, with every script and evidence path redirected consistently. Keep the original pack and F0 capture separate from the regenerated v3 pack and FA."
+  ],
+  "missing": [
+    "Add a nonempty-place pack round trip, an explicit v2 refusal, a fingerprint comparison differing only in places, and malformed v3 place cases with valid checksums through pack::unpack. The existing pack test uses a small network without places.",
+    "Exercise interior and endpoint interval gaps and overlaps, short pieces, reversed and partial frames, asymmetric broken markings, mixed street values, and crossing containment in both directions. Check the named refusal and ensure each mutation reaches the intended validator.",
+    "Retain the original district order test alongside the two-direction fixture. Include reversed between names, duplicate descriptions expressed in opposite orders, a missing direction on a one-way street and a direction whose separator becomes solid.",
+    "Specify a fallible index constructor such as Result<PlaceIndex, String>, bounds checks before indexing, and the visibility of the index type and field. Extend the traffic_map contract to include those crate-visible items as well as its lookup.",
+    "Make the mutation procedure verify compilation and the exact failing test and assertion. Ensure restoration on interruption and check that the source still contains only the intended mutation before restoring the saved copy.",
+    "Include compiler identity, game TOML files, scripts and pack hashes in the supplementary manifest. Compare manifests around captures and limit allowed source differences to the stage's declared files.",
+    "Update the district inventory and generator's canonical-order description, resolve the existing behaviour item 14 numbering, add the task evidence marker and remeasure the pages. Keep the traffic behaviour gap until movement ships.",
+    "State explicitly that geometric indexing in 1a does not establish signal room, movement feasibility, conflict exclusion or finite fallback. Preserve those load and restore obligations for the separately reviewed stage 1b."
+  ],
+  "risks": [
+    "A stricter geometric refusal can make eligibility depend on incidental f32 subdivisions. Use seeded paired comparisons of accepted configurations and retain the original geometry as the reference. Never silently discard a place after cutting.",
+    "The proposed crossing scan scales with places times crossings, and bounding boxes do not remove its worst case. The one-place district is inexpensive. Before widening, implement the spatial or interval indexing required by the agreed target and measure loading on a large network.",
+    "TrafficMap's index has no production reader until 1b. Keep its temporary dead-code allowance narrow and remove it when movement begins consuming the index.",
+    "Other sessions are changing simulator inputs. A quiet process check does not establish that files remained unchanged. Refresh F0 after the braking build and compare the complete input manifests before relying on any result.",
+    "The world README has only 212 characters available before editing. Keep detailed validation and transform rules on the generator page and link to them from the capability page.",
+    "An eventual stage-1a build verdict can silence the tracker's task-wide plan warning. Record the limited scope clearly, leave all four acceptance items open and require a new verdict before implementing movement."
+  ]
+}

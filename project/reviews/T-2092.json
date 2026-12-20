@@ -1,0 +1,59 @@
+{
+  "task": "T-2092",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T17:19Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the scoped documentation changes against the vehicle, controls, input, physics, protocol and restore code, existing tests, sedan data, progress record and handoff. Markdownlint passed; the page is within its size budget. Registry checking found an unfinished Open work block. Runtime tests and Vale were not rerun. No production code, authorization boundary or runtime cost changes.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "Generate the Open work list before handoff",
+          "where": "docs/driving-simulator/sim-vehicles/README.md:225",
+          "claim": "The Open work block is empty despite open tasks in this capability. This fails the acceptance requirement that track check report no finding on the page.",
+          "why": "Readers cannot see the capability's pending work, and the documentation remains behind the registry.",
+          "how_to_verify": "Run project-tracker/track check --no-git --json. Expected: no finding for this page. Observed: docs.openwork, 'the Open work list is behind the registry (track build)'.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "Link or generate the sedan parameter reference",
+          "where": "docs/driving-simulator/sim-vehicles/README.md:139",
+          "claim": "The handwritten table duplicates the values and grades already maintained in sedan.toml, contrary to documentation principle 6: generate what a source already states rather than copying it by hand.",
+          "why": "Vehicle tuning now requires maintaining two copies of the same reference data, allowing the capability page to drift from the shipped model.",
+          "how_to_verify": "Compare the table with driving-simulator/data/vehicles/sedan.toml and inspect its generation markers. Expected: a source link or generated reference. Observed: an ungenerated table repeating the source values and grades.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "refuted",
+          "test": "project-tracker/track check --no-git ends 'track: clean': docs.openwork is a warning, and the acceptance's last item names the size budget and the docs lint, which pass (docs.size reports nothing for the page; docs-lint lists no finding on it).",
+          "note": "The Open work block is tool-written: track build fills it from the registry at the coordinating session's cut, and a task never writes it by hand (AGENTS.md: a tool-written block is not edited). It fills when the cut runs."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "The table's rows compared with driving-simulator/data/vehicles/sedan.toml: each value is a key of the file, copied by hand (docs/tooling/documentation.md, principle 6).",
+          "fix": "The table is gone: The sedan's numbers links the file, says what it holds and what its grades mean, and keeps what only the code states: the suspension's values are read for each wheel, against the file's header, and the code's own constants and the file's checks."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T19:12Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed both full scoped diffs against the task, system rules, implementation, existing tests, vehicle data and handoff. Confirmed the round-one table fix and checked behavior, restore validation, boundaries and known gaps. Markdownlint and linked-file checks passed; the page is within its size budget. No runtime, authorization or dependency changes. Runtime tests, Vale and registry checks were not rerun.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

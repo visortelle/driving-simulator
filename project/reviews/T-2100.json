@@ -1,0 +1,346 @@
+{
+  "task": "T-2100",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T18:20Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed all scoped changes against the acceptance criteria, system rules and changed documentation. Checked identity tracking, interpolation, lamps, camera visibility, replay handling, resource sharing and test isolation. No new authorization or PII surface was found. Tests were not rerun because they write files; the recorded headless pass was reviewed. Required visual evidence and the 50-vehicle Mac measurement remain missing.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required traffic screenshots have not been captured and inspected",
+          "where": "driving-simulator/game/tests/traffic_pictures.gd:38",
+          "claim": "Acceptance item 2 requires inspected pictures showing traffic across the views. The work log confirms that this harness has only exercised its headless refusal, and no traffic screenshots are present.",
+          "why": "Node assertions cannot establish that vehicles and lamps are visibly rendered correctly, particularly in the top and driver views.",
+          "how_to_verify": "Run traffic_pictures.tscn with a window through run.sh. Require TRAFFIC PICTURES OK, inspect the three view images and indicator close-ups, and record their paths and inspection results. Currently only the headless refusal is recorded.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The required Mac measurement with 50 nearby vehicles is absent",
+          "where": "driving-simulator/game/tests/traffic_frames.gd:53",
+          "claim": "Acceptance item 5 requires a Mac frame-time measurement with 50 nearby vehicles published on the game's page. No measurement exists, and the work log reports at most 29 nearby vehicles in the stationary setup used by this harness.",
+          "why": "The renderer's cost at the required population remains unknown. Providing a harness that may time out below 50 vehicles does not satisfy the measurement criterion.",
+          "how_to_verify": "Run the windowed harness on the Mac using a reproducible drive that sustains at least 50 nearby vehicles. Require qualifying samples for each view and publish the timings, machine, date and command. Currently the documentation explicitly says this is unmeasured.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "Concurrent traffic checks overwrite each other's replay fixtures",
+          "where": "driving-simulator/game/tests/traffic.gd:39",
+          "claim": "Every test instance writes and reads the same traffic_free.replay and traffic_district.replay paths. SimBridge.save_replay uses std::fs::write, which truncates the destination, so these fixtures are not isolated per run.",
+          "why": "Concurrent checks can read a partially written replay or another run's recording, causing intermittent load failures or invalidating the claim that the replay belongs to the drive being checked.",
+          "how_to_verify": "Run two instances with separate logs and synchronize one instance's replay load with the other's save. Both should consume their own complete recording; currently they target identical files and can interfere. Give each run a unique replay directory and repeat.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "test": "project/tasks/T-2100.md item 2 unticked; no picture under driving-simulator/local/screenshots/ from game/tests/traffic_pictures.tscn, whose only run so far is its refusal without a screen. Pictures need a game window, which this session may not open.",
+          "task": "T-2100",
+          "note": "The owner runs ./run.sh res://tests/traffic_pictures.tscn with a window; the pictures are looked at and named in the handoff, and item 2 is ticked then."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "test": "Item 5 unticked; no traffic-frames.json under local/measurements/. A probe without a screen (the game's own scenes, the district's free drive, seed 1, the car standing with the brake held, 11 minutes) found at most 39 road users near at the drive's own start, which stands in lane 9, one of the district's two entry lanes, so arrivals there wait to enter. In the main road 310 m north, 50 were near after 6 minutes and 60 after 10; 53 and 58 at two other places.",
+          "task": "T-2100",
+          "note": "The harness now drives game/tests/traffic_frames.toml: the district's free drive from the main road 310 m north, kept the shipped drive by the_frame_harness_drive_is_the_district_from_another_start (crates/sim-core/tests/exercise.rs; red with the seed changed to 2, green restored). The measurement itself needs the owner's window: ./run.sh res://tests/traffic_frames.tscn; item 5 also needs the game's page (T-2096, the menu lane's)."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "Read: game/tests/traffic.gd held fixed paths for its two replays (constants OTHER_REPLAY and DRIVE_REPLAY), and the bridge's save_replay writes with std::fs::write, which truncates, so two runs at once would write and read the same files. Not run concurrently: the interleaving is a matter of timing.",
+          "fix": "traffic.gd writes its replays into DirAccess.create_temp(\"traffic-check\"), a folder of the run's own that Godot removes when the check ends, and fails if it cannot make one. The check run again alone: TRAFFIC OK, exit 0 (18:13:52Z to 18:18:51Z); no traffic-check folder left in the temporary folder; two folders made at the same instant get different names (microsecond stamps, a probe)."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T18:23Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the scoped rendering, bridge, tests and documentation changes against the acceptance criteria and system rules. Checked identity tracking, interpolation, lamps, camera layers, replay handling, resource costs and module boundaries; no new authorization or PII surface was found. Round-one F3 is addressed by per-run replay directories, and the recorded headless rerun passes. Tests were not rerun in this read-only review; the two deferred acceptance gaps remain.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required traffic screenshots remain uncaptured and uninspected",
+          "where": "driving-simulator/game/tests/traffic_pictures.gd:38",
+          "claim": "Round-one F1 remains open: acceptance item 2 requires inspected traffic pictures, but no traffic-*.png artifacts exist and the work log records only the harness's headless refusal.",
+          "why": "Node assertions do not establish that vehicles and lamps render visibly and correctly across the driver, behind and top views.",
+          "how_to_verify": "Run ./run.sh res://tests/traffic_pictures.tscn with a window. Require TRAFFIC PICTURES OK, inspect all three views and both indicator close-ups, and record the paths and inspection results in the handoff. That evidence is currently absent.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The required 50-vehicle Mac frame-time measurement remains absent",
+          "where": "driving-simulator/game/tests/traffic_frames.gd:54",
+          "claim": "Round-one F2 remains open: the revised start position and exercise-equivalence test improve the harness, but no traffic-frames.json or published Mac frame-time results exist for acceptance item 5.",
+          "why": "The renderer's cost with at least 50 nearby vehicles remains unknown. A headless population probe does not measure rendered frame time.",
+          "how_to_verify": "Run ./run.sh res://tests/traffic_frames.tscn with a window on the Mac. Require qualifying samples with at least 50 nearby vehicles in each view, then publish the timings, machine, date, renderer and command on the game's page. The documentation currently explicitly records this measurement as missing.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Round 1's F1 again: no traffic picture under driving-simulator/local/screenshots/; traffic_pictures.tscn has run only to its refusal without a screen.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_pictures.tscn, then the pictures looked at and named; item 2 is ticked then."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Round 1's F2 again: no local/measurements/traffic-frames.json; the probe without a screen counts road users, not frame time.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_frames.tscn (now standing where 50 come near by the 6th minute), and the game's page (T-2096) to write it on; item 5 is ticked then."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-08T01:56Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff against 93b50133, interpolation and timeline handling, documentation, and five recorded passing traffic runs. The replay-directory isolation fix remains intact. No new correctness, authorization, privacy or module-boundary issue was identified. Tests were not rerun in this read-only review. Both deferred acceptance gaps remain open.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required traffic screenshots remain uncaptured and uninspected",
+          "where": "project/tasks/T-2100.md:85",
+          "claim": "Acceptance item 2 remains unchecked. The screenshot directory contains no traffic-*.png evidence from traffic_pictures.tscn, and the handoff records no completed visual inspection. This is the unresolved finding from rounds 1 and 2.",
+          "why": "Headless node checks cannot establish that vehicle sizes, colours and lamps render correctly in all three views.",
+          "how_to_verify": "From driving-simulator/, run ./run.sh res://tests/traffic_pictures.tscn with a window. Require TRAFFIC PICTURES OK, inspect the three views and indicator close-ups, and name the inspected files in the handoff. Currently that evidence is absent.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The required 50-vehicle Mac frame-time measurement remains absent",
+          "where": "project/tasks/T-2100.md:88",
+          "claim": "Acceptance item 5 remains unchecked: local/measurements/traffic-frames.json is absent, and the game's documentation contains no required measurement. The new headless interpolation runs do not close this finding from rounds 1 and 2.",
+          "why": "Rendering performance with 50 nearby vehicles remains unverified; headless interpolation measurements do not measure renderer cost.",
+          "how_to_verify": "On the Mac, run ./run.sh res://tests/traffic_frames.tscn with a window. Require valid measurements with at least 50 nearby vehicles, inspect traffic-frames.json, and document the results with machine, date and command on the game's page. Currently neither the artifact nor the documented results exists.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Rounds 1 and 2's F1 again, checked at 01:58Z: no traffic-*.png under driving-simulator/local/screenshots/; traffic_pictures.tscn has run only to its refusal without a screen.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_pictures.tscn, then the pictures looked at and named; item 2 is ticked then."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Rounds 1 and 2's F2 again, checked at 01:58Z: no driving-simulator/local/measurements/traffic-frames.json; the five headless TRAFFIC runs measure the glide's lag and still frames, not rendered frame time.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_frames.tscn, and the game's page (T-2096) to write it on; item 5 is ticked then."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-09T16:10Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete five-file amendment against accd18108, the harness setup, documentation and prior findings. Both harness tests passed using the existing compiled test binary; no rebuild was performed. The replay-directory isolation fix remains intact. No new correctness, authorization, privacy or module-boundary issue was found. The two deferred acceptance gaps remain.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "Required traffic screenshots remain uncaptured and uninspected",
+          "where": "project/tasks/T-2100.md:87",
+          "claim": "Acceptance item 2 remains unchecked, and local/screenshots contains no traffic-*.png evidence from the traffic picture harness. This confirmed finding from earlier rounds remains open.",
+          "why": "The required visual verification of vehicle sizes, colours, lamps and all camera views is still missing.",
+          "how_to_verify": "Run ./run.sh res://tests/traffic_pictures.tscn with a window from driving-simulator, inspect the generated traffic pictures, and name them in the handoff. Expected: inspected pictures supporting item 2; observed: those pictures and inspection evidence are absent.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The required 50-vehicle Mac frame-time measurement remains absent",
+          "where": "project/tasks/T-2100.md:90",
+          "claim": "Acceptance item 5 remains unchecked and local/measurements/traffic-frames.json is absent. The passing new test establishes traffic availability, but does not measure rendered frame time.",
+          "why": "Rendering performance with at least 50 nearby vehicles remains unverified despite the corrected harness workload.",
+          "how_to_verify": "Run ./run.sh res://tests/traffic_frames.tscn in a Mac window and record its per-view results, machine, date, command and denser workload on the game's page. Expected: measured frame times with at least 50 nearby vehicles; observed: no measurement artifact or published results.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Rounds 1 to 3's F1 again, checked at 2026-12-09T16:09Z: no traffic-*.png under driving-simulator/local/screenshots/; traffic_pictures.tscn has run only to its refusal without a screen.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_pictures.tscn, then the pictures looked at and named; item 2 is ticked then."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-deferred",
+          "task": "T-2100",
+          "test": "Rounds 1 to 3's F2 again, checked at 2026-12-09T16:09Z: no driving-simulator/local/measurements/traffic-frames.json (the folder does not exist). The new test the_frame_harness_drive_brings_50_road_users_near shows that the harness's drive brings 50 near; it measures no frame.",
+          "note": "Needs the owner's window: ./run.sh res://tests/traffic_frames.tscn, and the game's page (T-2096) to write it on, with the denser workload named; item 5 is ticked then."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 5,
+      "at": "2026-12-13T21:49Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed all 20 scoped files and their complete diffs against HEAD cb055619, including all seven truncated sections. Fourteen tests passed using existing Rust binaries. I inspected the recorded Godot traffic check, all five screenshots and the three-view Mac measurement. The previously deferred visual and performance evidence now exists, and the replay-directory isolation fix holds. I found no production rendering, authorization or privacy defect. Godot was not rerun because this review is read-only.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "correctness",
+          "title": "The traffic picture check reports success when saving a PNG fails",
+          "where": "driving-simulator/game/tests/traffic_pictures.gd:140-144",
+          "claim": "_save ignores the result of save_png and returns the destination path unconditionally. The caller counts that path as saved and can print TRAFFIC PICTURES OK even when the image was never written.",
+          "why": "A failed capture can leave missing or stale screenshots presented as fresh acceptance evidence.",
+          "how_to_verify": "In an isolated checkout, make local/screenshots/traffic-top.png a directory and run ./run.sh res://tests/traffic_pictures.tscn with a window. Expect a failure naming the destination and exit 1. The current success path accepts the failed save and reports the path as saved.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "Windowed traffic checks overwrite each other's evidence",
+          "where": "driving-simulator/game/tests/traffic_pictures.gd:15 and driving-simulator/game/tests/traffic_frames.gd:26",
+          "claim": "Both windowed harnesses use fixed output paths. Every picture run writes the same five PNGs, and every frame run truncates the same traffic-frames.json. Neither accepts a private output directory.",
+          "why": "Concurrent runs can mix screenshots from different sessions or overwrite measurement results. A later run can also destroy the baseline needed for performance comparisons.",
+          "how_to_verify": "Run two instances of each scene with distinct run directories, logs and window resolutions. Expect independently preserved outputs for each run. Both instances currently resolve their outputs to the same filenames under local/screenshots and local/measurements.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "medium",
+          "category": "docs-mismatch",
+          "title": "The traffic page still lists completed window checks as outstanding",
+          "where": "docs/driving-simulator/sim-traffic/README.md:277",
+          "claim": "The known-gaps section says nobody has inspected the vehicles in a window and the frame time remains unmeasured. The December 13 work-log entry records both completed checks, and the five screenshots and three-view measurement exist. The latest formal handoff also still describes both items as pending.",
+          "why": "Readers receive conflicting acceptance status and may repeat completed work or incorrectly block approval.",
+          "how_to_verify": "Compare this paragraph and project/work/T-2100.md:85-96 with the entry at lines 144-148, the five traffic PNGs, local/measurements/traffic-frames.json and the game's documented 6.9 ms result. The current-state documentation should agree with the completed evidence.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The fast drawing check can pass without exercising interpolation between updates",
+          "where": "driving-simulator/game/tests/traffic.gd:500-526",
+          "claim": "The 120 FPS window records its actual frame rate and the number of frames between simulation updates, but its pass conditions check only eligible vehicle counts, lag and still frames. It accepts a window with zero intermediate frames.",
+          "why": "On a throttled machine the check can pass without exercising the high-frame-rate behavior that previously caused visible pauses in moving traffic.",
+          "how_to_verify": "Run the check with rendering constrained to 30 FPS throughout the requested 120 FPS window while the simulation continues at 60 ticks per second. Expect the fast window to retry or report insufficient coverage. With enough moving vehicles and acceptable lag, the current conditions accept zero frames between states.",
+          "confidence": "high"
+        },
+        {
+          "id": "F5",
+          "severity": "low",
+          "category": "spec-mismatch",
+          "title": "A test-only signal-group getter is registered in the ordinary bridge",
+          "where": "driving-simulator/crates/godot-bridge/src/lib.rs:773-780",
+          "claim": "stop_line_group is exposed unconditionally through #[func]. Its sole caller is game/tests/traffic.gd:577. The bridge already has a test-support feature for test-only getters.",
+          "why": "This expands the shipping bridge API solely for a test and conflicts with the shared module rule governing test-only helpers.",
+          "how_to_verify": "Inspect SimBridge.has_method(\"stop_line_group\") in ordinary and test-support builds. Expect it only in the test build. The current ordinary library contains the getter while excluding route_work and route_sweep.",
+          "confidence": "high"
+        },
+        {
+          "id": "F6",
+          "severity": "low",
+          "category": "correctness",
+          "title": "The indicator close-up can mistake cancellation for a dark flash",
+          "where": "driving-simulator/game/tests/traffic_pictures.gd:117-133",
+          "claim": "After capturing a lit indicator, the check accepts any subsequent frame where box.lit(side) is false. It never checks whether the vehicle still indicates that side, despite promising to retry when indication ends.",
+          "why": "The two pictures can demonstrate a completed turn instead of the intended flashing behavior.",
+          "how_to_verify": "Use the real drawing nodes with a vehicle indicating left at tick 8 and cancelling at tick 9 while remaining in the list. Both ticks are in the lit phase. Expect the capture to discard the pair and retry. The current condition accepts tick 9 as the dark flash.",
+          "confidence": "high"
+        },
+        {
+          "id": "F7",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The frame-time report omits the third view and its slowest frame",
+          "where": "docs/driving-simulator/sim-game/checks.md:152",
+          "claim": "The measurement summary refers to both views and reports only the driver and top results. The saved JSON contains three measured views, including behind with 1,450 counted frames, a 6.90 ms mean and an 11.989 ms worst frame.",
+          "why": "The documented results omit the largest observed frame time and give an incomplete baseline for future comparisons.",
+          "how_to_verify": "Read the view names, counted frames and worst frame times from driving-simulator/local/measurements/traffic-frames.json. Expect the documentation to cover behind, driver and top. It currently reports only driver and top.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-F1.gd, seed 21000501. With real images in place of window readback, all five filenames accepted blocked writes and mismatched dimensions before the fix. Each now refuses both and reopens a valid PNG. Logs cd5cab544618e693.F1.red.log (exit 1) and cd5cab544618e693.F1.green.log (exit 0).",
+          "fix": "Check the PNG write and reopen it at the window size. A failure names the path and ends the run with exit 1, including during either close-up.",
+          "note": "Headless cd5cab544618e693-output-contract.gd with the saved overhead PNG reopened identical pixels (exit 0). A directory at traffic-top.png produced TRAFFIC PICTURES FAIL naming that file (exit 1). The ordinary picture_output files case passed."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-F2.gd, seed 21000502. Both scenes resolved two runs to shared filenames. Four fresh folders now retain twelve independent files. Reused, missing, linked and out-of-scope folders fail. Logs cd5cab544618e693.F2.red2.log (exit 1) and cd5cab544618e693.F2.green.log (exit 0).",
+          "fix": "Both checks create a private traffic directory under the supplied run folder in local/checks. Their replay paths stay there too. The frame report is read back before success.",
+          "note": "The frame writer read the previous JSON back from a new private folder (exit 0) and rejected a blocked destination (exit 1). Both window scenes refused headless (exit 1). No new rendered images or timings."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-docs.py F3. Compared the 07:40 UTC work note, five 1280x720 pictures, three measured views and the two stale descriptions. Inspected the original images. Logs cd5cab544618e693.F3.red.log (exit 1) and cd5cab544618e693.F3.green.log (exit 0).",
+          "fix": "Removed the obsolete traffic gap and corrected the step 5 progress entry. Linked the completed picture and timing checks with the date, machine, traffic load and result. The earlier handoff remains history.",
+          "note": "The traffic page measures 19,857 characters. The simulator’s PROGRESS.md is a separate step log. Both tracker pages passed lint and docs touch. The registry check exited 0 with 536 warnings."
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-F4.gd. The real server ran at 60 ticks per second with rendering capped at 30 throughout B2. The fast window passed with zero intermediate frames, then failed explicitly under the same restriction. Logs cd5cab544618e693.F4.red.log (exit 1) and cd5cab544618e693.F4.green.log (exit 0).",
+          "fix": "Reject a fast measurement with no frame between simulation updates. The slow window still permits zero, and both windows keep the moving traffic, lag and still-frame checks.",
+          "note": "cd5cab544618e693.headless.traffic.log, exit 0. TRAFFIC OK with 180 of 360 frames between updates in the fast window. Both drawing caps, camera_epoch and district passed. The workspace passed 526 tests with 12 ignored. Formatting and Clippy exited 0. All 38 drive captures were byte-identical."
+        },
+        {
+          "id": "F5",
+          "verdict": "confirmed-deferred",
+          "task": "T-2330",
+          "test": "cd5cab544618e693-F5.gd checked SimBridge.has_method. The ordinary build exposes stop_line_group without the two route getters (cd5cab544618e693.F5.red.log, exit 1). The feature build exposes all three (cd5cab544618e693.F5.support.log, control exit 0). The ordinary traffic run observed line 5, group 3, at red and green (exit 0).",
+          "note": "low: a test-only getter in the ordinary bridge; deferred to its own task"
+        },
+        {
+          "id": "F6",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-F6.gd, seed 21000506. Real TrafficView boxes signalled at tick 8. Cancelling, changing sides or parking at tick 9 produced a false dark shot. Both sides now retry, with departure and genuine flashes at tick 20 as controls. Logs cd5cab544618e693.F6.red2.log (exit 1) and cd5cab544618e693.F6.green.log (exit 0).",
+          "fix": "Check the full vehicle identity, driving state and signalled side in the latest records at each close-up frame. Discard an interrupted pair and wait for another opportunity."
+        },
+        {
+          "id": "F7",
+          "verdict": "confirmed-fixed",
+          "test": "cd5cab544618e693-docs.py F7 compared all three views against the saved JSON, including frame counts, means, percentiles and maxima. The checks page omitted the view from behind and the slowest frame. Logs cd5cab544618e693.F7.red.log (exit 1) and cd5cab544618e693.F7.green.log (exit 0).",
+          "fix": "Report behind, driver and top separately, each with 1450 counted frames. The table includes the 11.989 ms maximum from behind, with the original command, machine and date.",
+          "note": "The game checks page measures 19,894 characters. The saved 2026-12-13 measurement and all five original PNGs are unchanged."
+        }
+      ],
+      "result": "capped"
+    }
+  ]
+}

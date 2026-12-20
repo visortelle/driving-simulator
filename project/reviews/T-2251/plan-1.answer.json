@@ -1,0 +1,188 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2251](http://127.0.0.1:4400/t/T-2251) against the current source, recording implementation, protocol, game checks, documentation and module rules. The proposed field and replay calculation address the confirmed defect without changing simulation behavior. The plan must address asynchronous pause handling, correct its claim that the unavailable-row branch cannot be tested, and follow the main-checkout rule. This was a read-only review; no tests were run.",
+  "verified": [
+    {
+      "claim": "The host bounds recording to 32 MiB and forgets old five-second intervals.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:28; driving-simulator/crates/sim-core/src/replay.rs:24,427",
+      "holds": true,
+      "note": "The recorder may discard multiple intervals at a key frame and always retains its newest key frame plus subsequent inputs, even when those exceed the bound."
+    },
+    {
+      "claim": "The prior external reviews identified retained faults requesting discarded history.",
+      "where": "project/reviews/T-2181.json:22,74",
+      "holds": true,
+      "note": "Round 1 F2 and round 2 F1 describe this exact defect; both remain deferred to this task."
+    },
+    {
+      "claim": "Choosing a fault subtracts 180 ticks and clamps only to the attempt's start.",
+      "where": "driving-simulator/game/main.gd:43,513",
+      "holds": true,
+      "note": "The handler closes the list and sends PlayFrom with the list's epoch."
+    },
+    {
+      "claim": "PlayFrom uses the playing replay or the live recording and refuses ticks outside its range.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:261; driving-simulator/crates/sim-core/src/replay.rs:120,161",
+      "holds": true,
+      "note": "The refusal includes the requested tick and retained range; main.gd:371 displays the server's text."
+    },
+    {
+      "claim": "StateUpdate exposes a recording's range only while a replay plays.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:303; driving-simulator/crates/sim-server/src/convert.rs:183",
+      "holds": true,
+      "note": "ReplayProgress is optional; no live recording-start field exists."
+    },
+    {
+      "claim": "Restoring a checkpoint starts a fresh recording while retaining the restored simulation's faults.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:201; driving-simulator/crates/sim-core/src/replay.rs:372; driving-simulator/crates/sim-server/src/convert.rs:188",
+      "holds": true,
+      "note": "Restore replaces the simulation and starts the recorder at its current tick; conversion reads faults from that restored simulation."
+    },
+    {
+      "claim": "The protocol is version 11, and changing the message shape requires a version bump.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:8; driving-simulator/crates/sim-protocol/src/lib.rs:779",
+      "holds": true,
+      "note": "The pinned refusal string also names version 11. Version 12 is appropriate for the inspected tree."
+    },
+    {
+      "claim": "A fault at the recording's first tick is still reachable.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:410; driving-simulator/crates/sim-core/src/replay.rs:141,161",
+      "holds": true,
+      "note": "Replay state access includes both endpoints. Fault timestamps identify states, including backdated movement faults."
+    },
+    {
+      "claim": "GetReplay, PlayFrom and TakeOver select the same replay source.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:225,261,277",
+      "holds": true,
+      "note": "A private source() helper can consolidate these expressions. PlayFrom must retain its owned clone before mutating the host."
+    },
+    {
+      "claim": "Host::update supplies connection metadata after convert::state_update.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:395; driving-simulator/crates/sim-server/src/convert.rs:135,212",
+      "holds": true,
+      "note": "The epoch already follows the proposed pattern for recorded_from."
+    },
+    {
+      "claim": "The other state_update callers use recordings starting at zero.",
+      "where": "driving-simulator/crates/sim-server/tests/server.rs:85,545; driving-simulator/crates/sim-server/tests/thread_loop.rs:113; driving-simulator/crates/sim-server/tests/traffic_messages.rs:162,303",
+      "holds": true,
+      "note": "These are all current callers outside Host::update. Their inspected setups begin at zero."
+    },
+    {
+      "claim": "The bridge exposes the shown state and uses -1 for unavailable replay bounds and fault ticks.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:243,537,1044",
+      "holds": true,
+      "note": "The proposed forwarding method fits the existing bridge conventions."
+    },
+    {
+      "claim": "The message line sits above the fault-list panel, and similar messages are script literals.",
+      "where": "driving-simulator/game/main.gd:383,456,520,668; driving-simulator/game/fault_list.gd:19",
+      "holds": true,
+      "note": "The cited positions are correct. They establish placement, not whether the longer proposed sentence fits every supported window."
+    },
+    {
+      "claim": "Opening the list guarantees there is no recording-retention race.",
+      "where": "driving-simulator/game/main.gd:459; driving-simulator/crates/godot-bridge/src/lib.rs:170,181; driving-simulator/crates/sim-server/src/lib.rs:89,151",
+      "holds": false,
+      "note": "Pause is sent asynchronously. The list is filled immediately from the last shown state, without a pause acknowledgement or a fresh-state barrier. A retention update can already be in flight."
+    },
+    {
+      "claim": "Forgetting recording history does not change the epoch.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:387,469; driving-simulator/crates/sim-core/src/replay.rs:427",
+      "holds": true,
+      "note": "Normal recording and trimming do not call changed(). Consequently, epoch validation cannot detect stale retention metadata within one timeline."
+    },
+    {
+      "claim": "Keeping ReplayProgress optional preserves the game's distinction between live driving and replay playback.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:243; driving-simulator/game/main.gd:360",
+      "holds": true,
+      "note": "The game interprets a nonnegative replay_end as active playback."
+    },
+    {
+      "claim": "Only host-module tests can construct a host with a smaller recording bound.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:69,493; driving-simulator/crates/sim-server/src/host_tests.rs:265",
+      "holds": true,
+      "note": "The constructor is private, and the existing half-snapshot test provides the proposed setup."
+    },
+    {
+      "claim": "The free exercise judges moving off, and the observation fault is dated to the movement's beginning.",
+      "where": "driving-simulator/data/exercises/free.toml:1; driving-simulator/crates/sim-core/src/judge.rs:381; docs/driving-simulator/sim-rules/faults.md:62",
+      "holds": true,
+      "note": "This supports the proposed real-simulation fixture. The exact 1555-to-1700 drive and resulting fault tick still require execution."
+    },
+    {
+      "claim": "Existing Godot checks exercise fault selection and replay playback.",
+      "where": "driving-simulator/game/tests/exercise.gd:152; driving-simulator/game/tests/district.gd:176; driving-simulator/game/tests/stop_sign.gd:54; driving-simulator/game/tests/rewind_finish.gd:203,223",
+      "holds": true,
+      "note": "They provide integration-test patterns, including emitting a row choice and loading a replay file."
+    },
+    {
+      "claim": "No game check can reach the unavailable-row branch without driving for 90 minutes.",
+      "where": "driving-simulator/crates/sim-core/src/replay.rs:372,401; driving-simulator/crates/godot-bridge/src/lib.rs:224; driving-simulator/game/tests/rewind_finish.gd:223",
+      "holds": false,
+      "note": "A short replay generated from real simulation state can begin after an existing fault. Its first snapshot retains that fault, and the game's existing replay loader can load it. No game checkpoint-restore API or production retention setting is required."
+    },
+    {
+      "claim": "The named documentation pages contain the protocol description, recording gap and fault-list behavior.",
+      "where": "docs/driving-simulator/sim-core/messages.md:40,62,110; docs/driving-simulator/sim-core/README.md:266; docs/driving-simulator/sim-core/recording.md:59; docs/driving-simulator/sim-game/README.md:172",
+      "holds": true,
+      "note": "These are appropriate update locations."
+    },
+    {
+      "claim": "The existing message-size table reports 249 bytes and 14,940 bytes per second with no nearby vehicles.",
+      "where": "docs/driving-simulator/sim-traffic/messages.md:81; driving-simulator/crates/sim-server/tests/traffic_messages.rs:289",
+      "holds": true,
+      "note": "The named measurement test exists. Adding a zero-valued field should add one byte; final figures should come from the planned rerun."
+    },
+    {
+      "claim": "The new u64 varint costs at most five bytes, or 300 bytes per second.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:44; docs/driving-simulator/sim-traffic/messages.md:60",
+      "holds": false,
+      "note": "A postcard u64 can occupy ten bytes. The general upper bound is 600 bytes per second at 60 updates per second; a smaller practical range needs an explicit tick assumption."
+    },
+    {
+      "claim": "The change introduces no dependency reversal or additional authorization capability.",
+      "where": "driving-simulator/crates/sim-protocol/Cargo.toml; driving-simulator/crates/sim-server/Cargo.toml; driving-simulator/crates/godot-bridge/Cargo.toml; driving-simulator/crates/sim-server/src/host.rs:225",
+      "holds": true,
+      "note": "The helper uses protocol-owned data. The field describes history the same client can already request through GetReplay and PlayFrom."
+    },
+    {
+      "claim": "The scoped changes leave the simulation build ID and recorded behavior unchanged.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37",
+      "holds": true,
+      "note": "Conditional on leaving sim-core, road-network, workspace manifests, lockfile and compiler unchanged. Concurrent drivetrain work changes that baseline independently."
+    },
+    {
+      "claim": "The controls task is approved and drivetrain work is in progress.",
+      "where": "project/tasks/T-2231.md:68; project/tasks/T-2204.md:6; project/work/T-2204.md:20",
+      "holds": true,
+      "note": "The registry supports the stated coordination context."
+    },
+    {
+      "claim": "Building in a scratch source copy and porting later follows repository workflow.",
+      "where": "AGENTS.md:247",
+      "holds": false,
+      "note": "The instruction requires all work to happen in the main checkout."
+    }
+  ],
+  "disagreements": [
+    "Correctness: the 'No race in the game' premise is false. Pause only queues a message, while _open_fault_list immediately reads the last shown state. If trimming has occurred but its state update has not been polled, the new helper can still request discarded history; the unchanged success branch then closes the list and exposes the raw refusal. Specify how selection obtains authoritative paused-state metadata, or otherwise handles this stale-retention case, and add a deterministic delayed-delivery test. Keep the server's general out-of-range refusal contract.",
+    "Verification: replace the assertion that the unavailable-row branch cannot be tested. Generate a short replay through the real simulation/recorder whose first snapshot retains an earlier fault, load it through the existing game replay API, and choose that row. Assert that the list remains open, the explanatory message appears, and no timeline change is requested. Update the matching acceptance rationale; the current impossibility claim is unsupported.",
+    "Workflow: the scratch-copy build contradicts AGENTS.md:247. Replace it with coordinated implementation in the main checkout after the conflicting Rust work releases it, then validate the resulting checkout. A later port does not make the scratch-copy implementation compliant."
+  ],
+  "missing": [
+    "A deterministic test covering a retention update in flight when the fault list opens and a row is chosen.",
+    "An executable Godot check of the unavailable-row branch using a short replay fixture generated by the same simulation build.",
+    "An explicit assertion that recorded_from follows an externally loaded replay whose start differs from the host's live recorder, then remains correct after take-over.",
+    "Correct the varint upper bound and qualify the cost estimate by tick range.",
+    "Complete the registry links, documentation touches and handoff after implementation; the task currently has no linked code or tests."
+  ],
+  "risks": [
+    "Preserve the list's captured epoch when adding the helper. Reading a newer state's metadata must not silently retarget a row from an older recording.",
+    "Generate replay fixtures after concurrent simulation changes settle: build-ID validation intentionally rejects fixtures from another simulation build.",
+    "Keep the new source helper borrowed for metadata reads and clone only where playback needs ownership; accidentally cloning on every state update would add substantial recording-copy cost.",
+    "Handle the bridge's signed arguments deliberately, including negative indices or lead values and the -1 sentinel.",
+    "Check the proposed message at supported window sizes and with long fault names; the existing label has no wrapping configuration."
+  ]
+}

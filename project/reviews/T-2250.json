@@ -1,0 +1,144 @@
+{
+  "task": "T-2250",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T00:40Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed the full scoped diff, all three documentation pages, both acceptance items, determinism, performance, authorization and module boundaries. The production eligibility filter is correct. Using existing binaries, I reran 64 traffic tests, both regular replay tests and all 38 recorded drives successfully. The five two-hour district runs passed, and the saved five-seed grid results match the reviewed source and published figures. I found two test coverage gaps and two documentation inaccuracies.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The seeded regression never pits two eligible drivers against each other",
+          "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:5967-5969",
+          "claim": "In all 18 cases, N reaches the 240-tick threshold before L. At that moment L has waited only 74 to 207 ticks. The regression therefore cannot distinguish the required earliest-stop ordering from choosing the lowest identity among eligible drivers.",
+          "why": "A regression in the ordering of drivers whose waits have already exceeded four seconds could pass the new tests while awarding the turn to the wrong driver.",
+          "how_to_verify": "Use the existing three-path scene with car 1 blocked for lack of room and waiting 360 ticks, car 3 waiting 300 ticks, and car 2 waiting 260 ticks. Assert that Snapshot::of selects car 3. Then give cars 2 and 3 equal waits and expect car 2. A mutation comparing identity alone would fail the first assertion while escaping the current seeded regression.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The conflict check overlooks vehicles whose rear still occupies a path",
+          "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:6006-6014",
+          "claim": "The new conflict assertion derives occupied paths from Traffic::positions(), which reports only the link under each vehicle's front. The simulation treats every link covered by the vehicle's body as occupied.",
+          "why": "The regression can pass when one vehicle enters a conflicting path before the preceding vehicle's rear has cleared the junction. This weakens the exclusion check claimed by the new test and its documentation.",
+          "how_to_verify": "Place a 4.4 m car with its front 1 m into the exit lane and a second car with its front on a conflicting connector. The current paths collection contains only the second connector. Collect the connectors returned by covered() for each car instead and verify that the conflict is detected.",
+          "confidence": "high"
+        },
+        {
+          "id": "F3",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The district peak excludes parked vehicles",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:76-77",
+          "claim": "The page says at most 36 vehicles were in the district. Checks::after calculates this peak using Traffic::len(), which counts driving vehicles only. The district also contains parked vehicles.",
+          "why": "The figure understates the total simulated vehicle population and can mislead readers estimating the workload.",
+          "how_to_verify": "Run the district test with seed 0x5eed4013 and count both traffic.len() and traffic.parked_footprints(&config).len(). The driving peak is 36 and the seeded parking draw adds 15 vehicles, giving 51 in total. Qualify 36 as the number of driving vehicles.",
+          "confidence": "high"
+        },
+        {
+          "id": "F4",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The signal test description implies an amber lasting over four seconds",
+          "where": "docs/driving-simulator/sim-traffic/checks.md:142",
+          "claim": "The test description says the driver stands at red and amber for more than four seconds. The test takes separate snapshots and sets waiting_since to 300 ticks before each. The district's amber lasts only 180 ticks.",
+          "why": "The description misstates what the regression establishes and obscures the distinction between accumulated waiting time and the duration of a signal phase.",
+          "how_to_verify": "Inspect the signal group used by the test and count consecutive ticks of Light::Amber. It lasts 180 ticks, or three seconds. The test samples amber at tick 10740 with a manually assigned five-second wait. Describe the driver as having already waited five seconds when each signal is sampled.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::standoff_turn::the_standoffs_turn_goes_by_wait_then_identity_among_eligible_drivers",
+          "fix": "Car 1 is blocked after 360 ticks. Car 3 wins after 300 ticks against car 2 at 260. At 300 ticks apiece, car 2 wins even though car 3 is visited first.",
+          "note": "The identity-only mutant gave Some(2), expected Some(3). F1-red-identity-6cd8d7c055444d8a.log records 5 passed and 1 failed, exit 101. F1-reversion-8f33cc90a7eafd94.log verifies fresh mtime and matching bytes. The final run in standoff-green-8f33cc90a7eafd94.log passed all 6, exit 0."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::standoff_turn::the_conflict_check_counts_a_path_until_the_rear_clears_it",
+          "fix": "The seeded test checks all connectors returned by covered() for each vehicle's length. The regression detects both cars while the first car's rear occupies its path, then no conflict once the rear clears.",
+          "note": "F2-red-fronts-a756efbc3fa58011.log records None, expected Some([(1, 20), (2, 24)]) at 1 m into the exit. It had 5 passed and 1 failed, exit 101. Both positions and all 18 seeded cases passed in standoff-green-8f33cc90a7eafd94.log, exit 0."
+        },
+        {
+          "id": "F3",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::traffic_keeps_its_rules_for_hours (scratch page assertion in docs_probe.py)",
+          "fix": "The page explicitly limits the peak of 36 to driving vehicles and excludes parked vehicles.",
+          "note": "Seed 0x5eed4013 reached 36 driving plus 15 parked, 51 total. The wording check failed on the old page in F3-F4-page-red-85d5ebd59423e299.log, exit 101. It passed in F3-F4-page-green-85d5ebd59423e299.log, exit 0. All five district seeds also passed on the checkout, exit 0."
+        },
+        {
+          "id": "F4",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::standoff_turn::the_standoffs_turn_never_goes_to_a_driver_held_by_its_signal (scratch page assertion in docs_probe.py)",
+          "fix": "The page gives the accumulated five-second wait separately for the red and amber snapshots.",
+          "note": "The driver had waited 300 ticks at both red (10920) and amber (10740). Amber lasted 180 ticks. The old wording failed in F3-F4-page-red-85d5ebd59423e299.log, exit 101. The revised wording passed in F3-F4-page-green-85d5ebd59423e299.log, exit 0."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-13T01:20Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed the full five-file diff, both acceptance items, documentation, determinism, performance, authorization and module boundaries. All four round-one fixes hold. Using existing binaries, I reran 66 traffic tests, including the five two-hour district runs, three replay tests, six module checks and all 38 recorded drives successfully. The saved five-seed grid results match the reviewed production code, grid harness and published figures. The production eligibility filter is correct. One timing coverage gap remains.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "category": "test-gap",
+          "title": "The seeded regression can miss a turn awarded before four seconds",
+          "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:6077-6105",
+          "claim": "The test checks the tick when N's front enters the connector, but never checks when N wins the turn or receives its grant. Starting 2 m behind the line at rest, N needs at least 90 movement ticks to cross even at its maximum acceleration. A turn awarded 30 ticks early can therefore satisfy the existing timing assertion.",
+          "why": "A regression could let a driver accelerate and reserve its path before the required four-second wait, while all the new timing assertions still pass.",
+          "how_to_verify": "Use the first case of seed 0x5eed2250. Car 2's wait begins at tick 9902. Assert that Snapshot::of has no winner at tick 10141 and selects car 2 at tick 10142. Mutating the eligibility threshold to 3.5 seconds would select car 2 at tick 10112, yet its earliest possible connector entry is tick 10201, which passes the current check against 10142.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/traffic_tests.rs::standoff_turn::the_standoffs_turn_passes_a_driver_without_room_to_the_next_to_have_stopped",
+          "fix": "All 18 seeded cases check Snapshot::of before each step until the second driver has waited 240 ticks. The junction must have no winner earlier and must select that driver on tick 240 of the wait. Connector entry remains a separate check.",
+          "note": "In the first case of seed 0x5eed2250, car 2 waited from tick 9902. The single isolated 3.5 s mutant picked car 2 at tick 10112, 30 ticks early. All 18 cases failed the timing check (F1-red-4f7b41714b66ec95.log, exit 101). F1-reversion-6ae12490b96d061b.log confirms a fresh modification time and matching checkout bytes. F1-boundary-84dc58953bf8f4c4.log shows no winner at 10141 and car 2 at 10142. All six standoff tests passed on the restored copy and checkout (standoff-green-6ae12490b96d061b.log, exit 0)."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-13T01:25Z",
+      "reviewer": "codex gpt-6.3-astra (max)",
+      "summary": "Reviewed the full five-file diff against both acceptance items, the traffic rules, documentation, performance, authorization and module boundaries. All five earlier fixes hold. Using existing binaries with matching source hashes, I reran 66 traffic tests, including the five two-hour district simulations, plus replay, determinism and module checks. All 38 recorded drives retained their paths, faults and finishes. The saved five-seed grid results match the current production code, grid harness and published figures. No functional defects found. One minor comment mismatch remains.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The winner-loop comment implies an uninterrupted stand longer than four seconds",
+          "where": "driving-simulator/crates/sim-core/src/traffic.rs:1332-1333",
+          "claim": "The revised comment describes drivers as standing at their lines for longer than the standoff time. The implementation requires them to be standing when selected and measures elapsed time from waiting_since, which survives creeping while held. It also permits selection at the four-second threshold.",
+          "why": "A maintainer following the comment could reset the wait during creeping or delay selection by one tick, contradicting the documented behavior and the new timing regression.",
+          "how_to_verify": "In the existing seeded cycle fixture, give the eligible driver a recorded wait of 239 ticks, let it creep at 0.04 m/s for one held tick, then set its speed to zero. At 240 elapsed ticks, Snapshot::of selects it despite the interrupted stand. The existing seeded regression also verifies selection at exactly 240 ticks.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "open",
+          "note": "Low: a comment at traffic.rs:1332-1333 words the wait as an uninterrupted stand longer than 4 s, while the code measures from waiting_since, which survives creeping, and selects at the threshold. Left as it is: changing production text after three clean behaviour rounds would need another round; it goes with the owner's cross-review or the next change to the winner loop (T-2107 touches this file)."
+        }
+      ],
+      "result": "open"
+    }
+  ]
+}

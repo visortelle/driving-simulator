@@ -1,0 +1,38 @@
+{
+  "summary": "Reviewed the scoped code, tests and documentation, including input routing, pause/replay handling, vehicle parsing, catalogue growth and module dependencies. The existing text-test binary passed all three tests; saved Godot logs support the reported functional checks. No files were changed. The required rendered menu screenshots remain unverified.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "test-gap",
+      "title": "Required menu screenshot evidence is missing",
+      "where": "driving-simulator/game/main.gd:838",
+      "claim": "Acceptance item 1 requires pictures of the menu flow, but the screenshot run was skipped and none of the four menu images exists in the available evidence. The headless check measures panel dimensions without checking rendered text, clipping or overlap.",
+      "why": "The stated visual acceptance criterion remains unverified despite passing functional checks.",
+      "how_to_verify": "Run the documented screenshot command at 1280×720 and inspect menu-main.png, menu-modes.png, menu-vehicles.png and menu-pause.png. All four must exist and show readable, unobscured controls and focus indicators. Currently these images are absent.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "correctness",
+      "title": "Larger catalogues put choices outside the window",
+      "where": "driving-simulator/game/menu.gd:46",
+      "claim": "Every row is placed in an unconstrained VBoxContainer without scrolling or pagination. Adding valid vehicle files grows the centred panel beyond the viewport, leaving choices and Back off-screen. Neither discovery nor data validation limits the catalogue to a size this layout can display.",
+      "why": "The promised addition of vehicles through data alone stops producing a usable picker as the catalogue grows. Keyboard or gamepad focus can move to choices the player cannot see.",
+      "how_to_verify": "Extend the isolated vehicle fixture to 20 valid files, open the picker at 1280×720, and navigate to every row and Back. Assert that the focused row stays visible. The current layout grows beyond 720 pixels and provides no scrolling to reveal the off-screen rows; this expanded case was not executed in this read-only review.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "Focus restoration does not apply to every screen",
+      "where": "docs/driving-simulator/sim-game/README.md:80",
+      "claim": "The page says each screen restores its last chosen row, but _open_pause always focuses Resume and _last_focus excludes the pause screen.",
+      "why": "The documented keyboard/gamepad return state differs from the implementation.",
+      "how_to_verify": "Choose Restart from the pause menu, then open it again. The documented rule implies Restart should hold focus; the implementation focuses Resume. Qualify the documentation to describe this exception.",
+      "confidence": "high"
+    }
+  ]
+}

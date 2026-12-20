@@ -1,0 +1,132 @@
+{
+  "pick": "D",
+  "confidence": "high",
+  "agrees_with_recommendation": true,
+  "reasoning": "I agree with D and accept the engineer's addition of starting with one district location and the two-lane grid. Widening after those runs pass is a sensible implementation sequence. Keep the full acceptance criteria. D confines the geometry to indexed intervals, avoids adding junctions to the player's location searches and preserves the existing fault judgments. The Rust simulation retains all authority over admission, movement and fallback. No new client permission, personal data or transport is needed. The principal cost is checking both lanes throughout the manoeuvre and validating the additional saved state. A's existing junction rules cannot provide those guarantees. B misses the required on-road manoeuvre, and C retains the difficult moving geometry. The district already contains a useful pilot location between Cross street and Mill lane. I independently checked its generated geometry and reproduced the earlier numerical counterexamples. All 14 selected existing tests passed using the prebuilt debug binaries, including the longer arrival and snapshot tests. I changed no files and did not rebuild. D remains unimplemented and unmeasured, so this is agreement on the design direction. The implementation still needs its own reviewed plan.",
+  "verified": [
+    {
+      "claim": "The task requires route-driven changes, safe gaps, no overtaking or overlap, deterministic traffic and progress after a blocked change.",
+      "where": "project/tasks/T-2107.md:59-68",
+      "holds": true,
+      "note": "The task specifies all four outcomes. The precise braking formula is a design choice."
+    },
+    {
+      "claim": "Drivers already choose an appropriate entry lane but cannot change lanes after entering.",
+      "where": "docs/driving-simulator/sim-traffic/README.md:47-56,276, driving-simulator/crates/sim-core/src/traffic_map.rs:266-302, driving-simulator/crates/sim-core/src/traffic.rs:859-881,984-1039",
+      "holds": true,
+      "note": "Scheduling considers adjacent same-direction entries and preserves candidate paths for the selected turns. The existing entry-selection and route tests passed."
+    },
+    {
+      "claim": "All five planning rounds received revise with high confidence at maximum reasoning effort.",
+      "where": "project/reviews/T-2107/plan-1.answer.json:2-4, project/reviews/T-2107/plan-2.answer.json:2-4, project/reviews/T-2107/plan-3.answer.json:2-4, project/reviews/T-2107/plan-4.answer.json:2-4, project/reviews/T-2107/plan-5.answer.json:2-4, corresponding plan-1.codex.log through plan-5.codex.log:8-12",
+      "holds": true,
+      "note": "The findings include braking, cut-dependent decisions, simultaneous entrants, rotating corners, route bounds and restore validation. The fifth review records the latter cases at plan-5.answer.json:355-365."
+    },
+    {
+      "claim": "All five plans admitted changes using a one-step-ahead braking prediction.",
+      "where": "project/reviews/T-2107/plan-1.md:152-163, project/reviews/T-2107/plan-2.md:299-309, project/reviews/T-2107/plan-3.md:59-64, project/reviews/T-2107/plan-4.md:274,304, project/reviews/T-2107/plan-5.md:207-216",
+      "holds": false,
+      "note": "The first used desired gaps, the second current acceleration, and the third introduced the end-of-step bound. The reviews found counterexamples to successive proposals, including structural and restore failures."
+    },
+    {
+      "claim": "The district can exercise the engineer's proposed one-location pilot.",
+      "where": "driving-simulator/data/worlds/district.toml:30-41,51-57,83-111,127-131, driving-simulator/crates/district-gen/src/lanes.rs:9-12,136-145,196-235,294-315, driving-simulator/crates/district-gen/src/junctions.rs:113-125, driving-simulator/crates/sim-core/src/traffic_map.rs:303-332",
+      "holds": true,
+      "note": "The decoded district pack confirms 85.125 m northbound between Cross street and Mill lane, with a broken separator and an existing cut at 40 m. Straight through the lights leads to the outer lane, whereas the left into Mill requires the inner lane. Both the turn and the ordinary straight fallback have finite exits. This is a useful fixture for a successful change across the cut and a blocked miss. Actual feasibility still depends on the chosen parameters."
+    },
+    {
+      "claim": "Existing junction controls and conflicts can represent a merge.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:92-139,585-613, driving-simulator/crates/district-gen/src/junctions.rs:160-170, driving-simulator/crates/sim-core/src/traffic_map.rs:130-166",
+      "holds": true,
+      "note": "Priority outranks GiveWay, and different incoming lanes merging into one destination conflict. A declared give-way line would require every connector from that lane to share its control."
+    },
+    {
+      "claim": "A obtains simultaneous admission safety from the existing junction rules.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_map.rs:166-194, driving-simulator/crates/sim-core/src/traffic.rs:1865-1892,1932-1977, driving-simulator/crates/sim-core/src/traffic_tests.rs:3785-3811",
+      "holds": false,
+      "note": "Parallel equal-rank approaches receive Neither. Equal arrival times satisfy neither strict waiting comparison. The passing district regression explicitly rejects an unsignalized pair of this kind. D correctly requires joint admission and accounts for the losing driver's straight fallback."
+    },
+    {
+      "claim": "Existing occupancy and following rules establish full-body clearance and prevent overtaking on a diagonal.",
+      "where": "driving-simulator/crates/district-gen/src/junctions.rs:160-170, driving-simulator/crates/sim-core/src/traffic.rs:1047-1081,1656-1675, driving-simulator/crates/sim-core/src/traffic_map.rs:48-77, driving-simulator/data/traffic/default.toml:69,99-104",
+      "holds": false,
+      "note": "Paths leaving the same lane are excluded from conflicts. Following a sibling path ends at 10 m. I reproduced the round-one hypothetical 32 m diagonal calculation, with first box overlap at tick 62 and approximately 0.318 m penetration at tick 66."
+    },
+    {
+      "claim": "The ordinary accepted junction gap ensures comfortable braking.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:319-345,1449-1469,1534-1566,1725-1729,1920-1949,2036-2065, driving-simulator/data/traffic/default.toml:46-71",
+      "holds": false,
+      "note": "I reproduced the 7.2 s accepted-gap example. After 260 ticks the changer has travelled 29.585 m of a 32.165 m diagonal. The priority vehicle encounters the occupied path at 39.815 m and requests 6.162 m/s² of braking against its 2 m/s² comfort value. This is an arithmetic reproduction of the proposed layout."
+    },
+    {
+      "claim": "The player would receive a lane-change fault for crossing inside B's junction.",
+      "where": "driving-simulator/crates/sim-core/src/street.rs:385-415,520-544, driving-simulator/crates/sim-core/src/street_tests.rs:1534-1563, driving-simulator/crates/sim-core/src/route.rs:195-213, driving-simulator/crates/sim-core/src/traffic.rs:1134-1151",
+      "holds": false,
+      "note": "The regression passed and explicitly expects no lane-change faults inside a junction. The equivalent street crossing receives both observation and indicator faults. Adding junctions also changes instructions and indicator selection."
+    },
+    {
+      "claim": "B can add alternative straight destinations while leaving junction safety unchanged.",
+      "where": "driving-simulator/crates/district-gen/src/junctions.rs:77-89,113-136,160-170, driving-simulator/crates/road-network/src/lib.rs:442-465",
+      "holds": false,
+      "note": "Straight paths from one approach can share a signal group. New merges from different lanes into the same destination can create conflicts within that group, which the signal validator refuses."
+    },
+    {
+      "claim": "D can preserve the existing module boundaries and single priority rule.",
+      "where": "docs/driving-simulator/modules.md:111-142, driving-simulator/crates/sim-core/src/traffic_map.rs:123-138,208-210,239-247,426-439, driving-simulator/crates/sim-core/src/traffic.rs:1865-1892, docs/driving-simulator/system-model.md:246-268",
+      "holds": true,
+      "note": "The table and waits_for currently use connector IDs. Extend them to represent optional movements without fictitious junction connectors or a second priority rule. Keep geometry validation in the network, configuration-dependent feasibility in TrafficMap, and live decisions in traffic. Preserve both compile-alone boundaries and version the sourced parameters."
+    },
+    {
+      "claim": "Admission and a permanent ordinary fallback should precede route-dependent planning.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:317-327,1186-1252,1324-1359,1475-1499,1746-1762, driving-simulator/crates/sim-core/src/traffic_map.rs:303-332",
+      "holds": true,
+      "note": "The snapshot caches approaches, reservations, amber decisions and standoff eligibility. Resolve the effective routes together from initial occupancy before deriving those caches. Preserve seeded intended turns and validate a connected exit requiring no further change. Normal traffic controls may still require stops."
+    },
+    {
+      "claim": "D avoids extra player junction searches, and the existing measurements establish its cost.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:501-507, driving-simulator/crates/sim-core/src/traffic_map.rs:85-108, driving-simulator/crates/sim-core/src/traffic.rs:1254-1272,1972-1977, driving-simulator/crates/sim-core/src/traffic_tests.rs:2246-2280,5583-5655, docs/driving-simulator/sim-traffic/step-cost.md:27-32, project/tasks/T-2305.md:59-68",
+      "holds": false,
+      "note": "The first part holds. Junction lookup scans polygons for 45 footprint samples and again during entry decisions. D avoids enlarging that list. The published benchmark has one lane each way and no player. A two-lane grid helper already exists for route tests. Measure matching player-present runs with actual attempts, completions and misses at 100, 500 and 2,000 vehicles, retaining the original control and separate physics timing."
+    },
+    {
+      "claim": "Existing long runs support the junction model.",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:71-87, project/work/T-2250.md:59-78, driving-simulator/crates/sim-core/src/traffic_tests.rs:325-355,779-799,837-849",
+      "holds": true,
+      "note": "The recorded district and grid runs passed on five seeds each. They contain no proposed changes. The overlap check allows 1 cm penetration, so the new manoeuvre needs independent clearance and order checks through rear clearance."
+    },
+    {
+      "claim": "Fixed locations alone guarantee that cuts cannot affect admission.",
+      "where": "project/decisions/D-0184.md:30, project/tasks/T-2319.md:60-66, project/tasks/T-2321.md:61-67, project/tasks/T-2306.md:70-82, driving-simulator/crates/sim-core/src/traffic.rs:1391-1415,1621-1635",
+      "holds": false,
+      "note": "Original-road coordinates must govern eligibility, occupied extents, player projection and braking. I reproduced the unchanged-limit example's −0.83538 versus −2.625 m/s². Require identical admission ticks, real lower-limit and curve controls, and the diagonal threshold at 51.083676 m and both sides. Existing seeded cut tests passed but do not cover these new predicates."
+    },
+    {
+      "claim": "The movement can remain simulation-owned with additional restore validation and no new client authority.",
+      "where": "docs/driving-simulator/sim-core/README.md:246-258, driving-simulator/crates/sim-server/src/host.rs:201-245, driving-simulator/crates/sim-core/src/lib.rs:308-338, driving-simulator/crates/sim-core/src/traffic.rs:119-150,354-369,755-810, project/reviews/T-2107/plan-5.answer.json:358-364",
+      "holds": true,
+      "note": "The connected local client can already submit saved bytes. Current reference and range checks are insufficient for new transitions. Check queued and future routes, pending signals, active occupancy, fallback exits, route cursor capacity and compatible grants at construction and restore. Exercise production restore, replay and takeover with every new state."
+    },
+    {
+      "claim": "Stored intervals change the pack and its fingerprint, while scenario inputs can remain.",
+      "where": "driving-simulator/crates/road-network/src/pack.rs:9-12,36-67, driving-simulator/crates/sim-core/src/lib.rs:317-338, driving-simulator/crates/sim-server/src/scenario.rs:24-49,144-153, driving-simulator/crates/sim-server/tests/scenarios.rs:29-64",
+      "holds": true,
+      "note": "Version and regenerate the changed layout. Incompatible snapshots are refused. Scenarios name the world and their tests regenerate packs. Rerun the drives and investigate differences before replacing any inputs."
+    },
+    {
+      "claim": "All four follow-up tasks assume another route draw after a miss.",
+      "where": "project/decisions/D-0188.md:7-14,28, project/tasks/T-2303.md:65-70, project/tasks/T-2304.md:58-64, project/tasks/T-2305.md:59-68, project/tasks/T-2306.md:66-82, project/reviews/decisions/D-0188/position-2.md:9",
+      "holds": false,
+      "note": "The engineer correctly narrows the redraw assumption to the first two tasks. The other two cover measurement and numerical regressions. All six affected tasks are now listed, including the separate unchanged-limit acceptance dependency."
+    }
+  ],
+  "disagreements": [
+    "Correct the plan history in the brief. The end-of-step prediction began in plan 3. Plans 1 and 2 used different criteria. The failures justify narrowing placement without establishing that every open-road design must fail.",
+    "A still overstates safety, signalling, uninterrupted progress and automatic cut invariance. The tie, sibling-following and braking counterexamples remain decisive. Its claim that every district drive must be captured again also overstates the pack migration.",
+    "B's stated player fault and inability to prepare the first junction contradict the existing street and arrival tests. Its added merges can also require signal-plan changes.",
+    "C's categorical claim of no changes in dense traffic lacks evidence. Its empty-stretch requirement reduces opportunities, while body clearance and completion near a lane end still need proof. Widening D later would also require reconsidering simultaneous admissions across interacting locations.",
+    "The brief's Boundaries section attributes redraws to all four follow-ups. Align [T-2303](http://127.0.0.1:4400/t/T-2303) and [T-2304](http://127.0.0.1:4400/t/T-2304) with the permanent fallback and rear-clearance rule. Keep the acceptance dependency on [T-2321](http://127.0.0.1:4400/t/T-2321) required by [D-0184](http://127.0.0.1:4400/decisions#D-0184).",
+    "Carry the round-one conflict-validation requirement into the plan for [T-2107](http://127.0.0.1:4400/t/T-2107). One active movement per place must hold until the rear clears. Validate or exclude interacting places that could claim the same gap, including on restore. Index the places once and limit additional step work to relevant candidates, occupants and conflicts. The first district pilot should exercise a real intended turn and its blocked fallback before expansion."
+  ],
+  "missing_option": null,
+  "questions": []
+}

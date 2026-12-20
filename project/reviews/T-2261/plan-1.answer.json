@@ -1,0 +1,214 @@
+{
+  "verdict": "build",
+  "confidence": "high",
+  "summary": "The plan for [T-2261](http://127.0.0.1:4400/t/T-2261) satisfies both acceptance items and preserves the simulation's authority over observation credit. The versioned welcome, single bridge accessor and localized explanations fit the existing module contracts. I verified all 88 file fingerprints, the ten documentation counts and the recorded-drive results. The remaining gaps concern test execution and coordination. I made no checkout changes, performed no builds and ran no Godot windows.",
+  "verified": [
+    {
+      "claim": "Both acceptance items remain open, the prerequisites are complete, the spec links are empty, and the task requires technical documentation without a new screen design or public page.",
+      "where": "project/tasks/T-2261.md:6–32,51–68; project/work/T-2261.md:5–9; project/tasks/T-2210.md:13–19",
+      "holds": true,
+      "note": "The production van explicitly depends on this work. The proposed scope respects the exclusions in the task."
+    },
+    {
+      "claim": "[SPEC-sim-vehicles](http://127.0.0.1:4400/specs/SPEC-sim-vehicles) assigns effective observation groups to the welcome and their explanation to the game.",
+      "where": "project/specs/SPEC-sim-vehicles.md:802–855,889–935,995–1012,1111–1113,1156–1173,1199–1205",
+      "holds": true,
+      "note": "Both proposed spec anchors exist. The design explicitly requires the explanation before the van is offered and preserves the existing judgement and recording rules."
+    },
+    {
+      "claim": "The earlier cabin, starter, class-specific observation, fault-list and contact-detail work is approved and present in the working checkout.",
+      "where": "project/work/T-2259.md:17–25; project/work/T-2205.md:29–37; project/work/T-2222.md:20–28; project/work/T-2277.md:14–25; project/work/T-2279.md:14–22",
+      "holds": true,
+      "note": "The handoffs and current sources agree on the contracts the plan intends to preserve. The relevant work remains uncommitted."
+    },
+    {
+      "claim": "This user-facing boundary change warrants a pre-build plan review and key-level treatment.",
+      "where": "project/decisions/D-0160.md:23,114–138; project/areas.yaml:682–690; docs/tooling/reviews.md:128–153; project/work/T-2206.md:14–15; project/work/T-2222.md:20–28",
+      "holds": true,
+      "note": "[D-0160](http://127.0.0.1:4400/decisions#D-0160) makes an unmarked area key by default. The simulator work logs document the separate Codex plan review and delegated Claude implementation review."
+    },
+    {
+      "claim": "The simulation exposes all six manoeuvres in stable order and supplies their ordered effective groups.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:161–242; driving-simulator/crates/sim-core/src/lib.rs:106–175,582–589",
+      "holds": true,
+      "note": "Manoeuvre::ALL and key() match all six proposed field names. Sim::observation_groups returns the nested vectors directly. No additional rules implementation is needed."
+    },
+    {
+      "claim": "Selection uses a whole class table with whole-car fallback, filters unavailable checks, rejects empty inner groups and permits an empty outer list.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:324–345,406–474; driving-simulator/crates/sim-core/src/lib.rs:106–175; driving-simulator/crates/sim-core/src/vehicle/params.rs:719–729; driving-simulator/crates/sim-core/src/judge.rs:64–70",
+      "holds": true,
+      "note": "Both shoulders are available, Ahead is excluded and mirrors require a fitted record. The iterator preserves order and repetitions. No general two-group or three-alternative limit is imposed."
+    },
+    {
+      "claim": "The ground and street judges use the same effective observation requirements.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:64–70,377–403,501–510; driving-simulator/crates/sim-core/src/street.rs:422–430,460–462,532–540,652–659; docs/driving-simulator/sim-rules/faults.md:43–81",
+      "holds": true,
+      "note": "The existing all-groups and any-alternative semantics support the proposed and/or wording. Keeping credit unchanged respects [D-0185](http://127.0.0.1:4400/decisions#D-0185)."
+    },
+    {
+      "claim": "The current welcome identifies the preset by name and version but carries no observation groups. A successful hello returns one welcome.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:192–204,231–249; driving-simulator/crates/sim-server/src/host.rs:102–141; driving-simulator/crates/sim-core/src/rules.rs:285–288",
+      "holds": true,
+      "note": "Changing only selected observation values while retaining the ID cannot affect today's greeting. The proposed red test isolates that omission."
+    },
+    {
+      "claim": "An independent protocol description and host-side conversion preserve the dependency direction and keep observation tables out of tick and fault messages.",
+      "where": "driving-simulator/crates/sim-protocol/Cargo.toml:9–11; driving-simulator/crates/sim-server/Cargo.toml:9–14; driving-simulator/crates/sim-protocol/src/lib.rs:103–112,192–204,287–302,432–463,563–575; driving-simulator/crates/sim-server/src/convert.rs:38–46,76–81; driving-simulator/crates/sim-server/src/host.rs:413–435",
+      "holds": true,
+      "note": "The protocol already owns Look and currently depends only on postcard and serde. The server owns the conversion. Boxing the new description keeps its six vector headers outside the inline welcome."
+    },
+    {
+      "claim": "Protocol 15 is current, and both the encoded envelope and the inner hello require updated compatibility tests.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:8–20,47–63; driving-simulator/crates/sim-protocol/src/lib.rs:678–775,1071–1104; driving-simulator/crates/sim-server/tests/axles.rs:290–331",
+      "holds": true,
+      "note": "Both test locations contain version-specific expectations. Version 18 is correct only if two intervening changes each consume one version."
+    },
+    {
+      "claim": "The planned change requires no persisted-format migration or simulation build-ID change.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37–66; driving-simulator/crates/sim-core/src/snapshot.rs:19–27; driving-simulator/crates/sim-core/src/replay.rs:27–32; driving-simulator/crates/sim-server/src/checkpoint.rs:11–14; driving-simulator/data/rules/presets/default.toml:23–24; project/specs/SPEC-sim-vehicles.md:922–935",
+      "holds": true,
+      "note": "The current versions are snapshot 14, replay 6, checkpoint 3 and preset 7. The proposed production edits and integration tests fall outside the build-ID inputs, provided the workspace manifests, lockfile and compiler remain unchanged."
+    },
+    {
+      "claim": "An accepted replay, checkpoint, seek or take-over can retain the original welcome's observation description.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:201–245,248–318,339–410; driving-simulator/crates/sim-core/src/replay.rs:300–329; driving-simulator/crates/sim-server/tests/replay.rs:336–394,611–708; project/decisions/D-0187.md:16,26",
+      "holds": true,
+      "note": "The host checks the full preset even when IDs match, the class and the ordered mirror description. Replay key frames are validated against the inputs. [D-0187](http://127.0.0.1:4400/decisions#D-0187) requires the stricter class refusal. Compatible engine changes remain possible."
+    },
+    {
+      "claim": "The bridge already stores the welcome, numbers the looks from zero to five and has a fresh-container conversion precedent.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:33–60,653–661; driving-simulator/crates/godot-bridge/src/cab.rs:17–33",
+      "holds": true,
+      "note": "The proposed integer mapping matches WIRE_LOOKS exactly. One accessor producing independent nested containers fits the current Godot API."
+    },
+    {
+      "claim": "Stopping and restarting clear the old welcome, whereas a lost server currently clears only the client.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:115–131,1131–1152,1288–1292,1312–1368",
+      "holds": true,
+      "note": "The new accessor must check both client and welcome. The existing startup path accepts a private preset path and explicitly starts the engine off."
+    },
+    {
+      "claim": "The welcome-based solution respects the simulator system model and the bridge's module contract.",
+      "where": "docs/driving-simulator/system-model.md:81–88,102–136,171–184,219–223,274–278; docs/driving-simulator/modules.md:189–243; driving-simulator/crates/godot-bridge/Cargo.toml:10–20; project/decisions/D-0098.md:26–33",
+      "holds": true,
+      "note": "The simulation remains authoritative, the bridge converts values and the game owns words and layout. The small private bridge submodule introduces no new upward dependency, crate or additional exception."
+    },
+    {
+      "claim": "The fault list currently selects fixed explanations by kind, including centre-mirror advice for reversing.",
+      "where": "driving-simulator/game/fault_list.gd:99–128,143–146; driving-simulator/data/text/texts.csv:51–62",
+      "holds": true,
+      "note": "Turning and changing-lane titles also assume a mirror. Contact speeds are appended independently and can remain on their existing path."
+    },
+    {
+      "claim": "Neither the simulation fault nor its wire representation identifies the offending side or individual missed check.",
+      "where": "driving-simulator/crates/sim-core/src/judge.rs:24–38; driving-simulator/crates/sim-protocol/src/lib.rs:563–575; driving-simulator/crates/sim-server/src/convert.rs:330–342",
+      "holds": true,
+      "note": "Conditional left and right instructions are justified. Determining the actual side would require additional recorded evidence."
+    },
+    {
+      "claim": "The existing text loader supports cell-by-cell fallback and named substitutions.",
+      "where": "driving-simulator/game/texts.gd:23–51,75–90; driving-simulator/crates/sim-core/tests/texts.rs:49–125,144–158,217–231",
+      "holds": true,
+      "note": "The loader falls back to English for empty cells. The contact-speed formatter and its test provide a precedent. The existing shape helper returns the English map, so multilingual placeholder checks need to inspect the individual populated cells."
+    },
+    {
+      "claim": "The sedan, two-mirror van fixture and filtered van produce the three proposed reversing requirements.",
+      "where": "driving-simulator/data/rules/presets/default.toml:39–70; driving-simulator/data/vehicles/sedan.toml:33,124–139; driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:16–17,126–138,183–191; driving-simulator/crates/sim-server/tests/replay/observations.rs:155–189",
+      "holds": true,
+      "note": "The resulting groups are [[3],[1,5]], [[2,4],[1,5]] and [[2],[1,5]]. The existing mixed-group test already establishes the decisive filtered result."
+    },
+    {
+      "claim": "The proposed added postcard sizes are 26 bytes for the two standard cases and 25 for the filtered case.",
+      "where": "driving-simulator/data/rules/presets/default.toml:39–70; driving-simulator/crates/sim-protocol/src/lib.rs:103–112; driving-simulator/crates/sim-protocol/src/codec.rs:47–49",
+      "holds": true,
+      "note": "The estimates follow from six outer lengths, eight inner lengths and twelve or eleven small enum tags. These are predictions for the added field. Complete greeting and in-memory enum sizes still require measurement."
+    },
+    {
+      "claim": "The transport has a 64 MiB TCP frame limit and is intended for unauthenticated loopback use.",
+      "where": "driving-simulator/crates/sim-server/src/tcp.rs:1–44,65–68; driving-simulator/crates/sim-server/src/bin/sim-headless.rs:64–77; driving-simulator/crates/godot-bridge/src/lib.rs:1354–1368",
+      "holds": true,
+      "note": "The headless TCP caller binds loopback. The game uses an in-process server. The proposed data adds no file paths, personal data or input authority."
+    },
+    {
+      "claim": "The planned real-drive reversing test, private preset and epoch-aware list checks have working entry points.",
+      "where": "driving-simulator/game/main.gd:174–221,232–299,324–377,478–549,1028–1052,1096–1113; driving-simulator/data/exercises/free.toml:1–15; driving-simulator/data/rules/presets/default.toml:26–31,81–84; driving-simulator/crates/sim-core/src/judge.rs:377–444",
+      "holds": true,
+      "note": "The child scene can use in-memory settings. The free exercise judges reversing, which is red and worth one point. The fault is dated at first roll and raised after movement confirmation."
+    },
+    {
+      "claim": "Two existing move-off expectations read the raw explanation cell, and the shortened-history check depends on the existing short name.",
+      "where": "driving-simulator/game/tests/contact_details.gd:125–127,141–157,165–185,216–230; driving-simulator/game/tests/screen_sizes.gd:800–817,962–988; driving-simulator/game/tests/row_gone.gd:52–61",
+      "holds": true,
+      "note": "The contact test compares the displayed explanation directly. The screen test constructs its expected explanation from the raw cell. Both need rendered expectations."
+    },
+    {
+      "claim": "The existing executable passes 42 recorded drives over 89,425 ticks, including four added starter drives.",
+      "where": "driving-simulator/target/debug/sim-headless; driving-simulator/local/worlds/district.network; driving-simulator/crates/sim-server/src/bin/sim-headless.rs:87–185; project/work/T-2205.md:29–37",
+      "holds": true,
+      "note": "I independently ran every current scenario with --check and processed the output in memory. All 42 passed. The executable and district hashes match the plan. This establishes the existing binary's behaviour only."
+    },
+    {
+      "claim": "All 27 original archived drives match, two of the four additional archived drives differ as reported, and eleven current drives are outside both archives.",
+      "where": "project/reviews/T-2151/baseline/drives.tsv:1–28; project/reviews/T-2151/baseline/added-T-2202/drives.tsv:1–5; project/reviews/T-2151/baseline/baseline.py:24–98; project/reviews/T-2222/plan-2.md:295–299",
+      "holds": true,
+      "note": "I reproduced district-contact at tick 4335 with cc57bd4c944310be and d98e2df8d951e356, and district-route-traffic-clean at tick 17080 with 8b14ed35b125dfc5 and d058c3654a8a18af. These differences predate this task."
+    },
+    {
+      "claim": "The scratch baseline and raw CSV comparison cover information that the historical comparison omits.",
+      "where": "project/reviews/T-2151/baseline/baseline.py:42–98; project/reviews/T-2151/baseline/added-T-2202/added.py:34–50; driving-simulator/crates/sim-server/src/bin/sim-headless.rs:109–185",
+      "holds": true,
+      "note": "The historical hashes cover selected path and fault fields. The raw comparison includes the selector and final state hash. Derive writes beside its script, making the scratch copy appropriate."
+    },
+    {
+      "claim": "The existing measurement commands alone provide every payload needed for the planned before-and-after byte comparison.",
+      "where": "driving-simulator/crates/sim-server/tests/axles.rs:203–287,316–331; driving-simulator/crates/sim-server/src/convert.rs:673–681,778–797",
+      "holds": false,
+      "note": "The ordinary probe prints six normalized payloads. The starter probe prints lengths and clears events. The drawing test measures VehicleInfo alone. Additional instrumentation is needed for starter bytes, complete welcomes and enum memory."
+    },
+    {
+      "claim": "The documented game inventory, route trace comparison, screen walks and picture verification support the proposed regression matrix.",
+      "where": "docs/driving-simulator/sim-game/checks.md:45–141,212–225; docs/driving-simulator/sim-game/screen-checks.md:27–66,75–96; driving-simulator/run.sh:20–71; driving-simulator/game/tests/route_display_queries.gd:1–8,124–159,474–485; driving-simulator/game/main.gd:1429–1484; project/work/T-2222.md:23",
+      "holds": true,
+      "note": "The 32 invocations include repeated modes and two expected failures. The previous handoff records 51,541 unchanged route lines. The picture code reopens PNGs, verifies dimensions and reads back its manifest."
+    },
+    {
+      "claim": "The tracker uses a 20,000-character page budget, and the ten reported documentation counts and fingerprints match.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39,832–849; project-tracker/packages/core/src/store.ts:1920–1924; project/reviews/T-2261/plan-1.md:278–293; docs/driving-simulator/sim-core/README.md:195–197; driving-simulator/data/text/README.md:7–8,26–34",
+      "holds": true,
+      "note": "I recomputed all ten counts with the tracker parser and pageSize. The drive page has 106 characters of headroom. The simulation page explicitly says the welcome carries no groups. The translator guide is 2,662 raw characters."
+    },
+    {
+      "claim": "The separate instrument work overlaps the proposed protocol, host, bridge, tests and documentation changes.",
+      "where": "project/reviews/T-2206/plan-1.md:62–96,156–158,218,281–298; project/work/T-2206.md:14–15",
+      "holds": true,
+      "note": "The reviewed instrument plan adds welcome metadata and replacement metadata on accepted timeline changes. Its compatibility needs differ from those of immutable observation groups."
+    },
+    {
+      "claim": "No interior review plan is available in the checkout.",
+      "where": "project/reviews/T-2260/plan-1.md:108–158,244–251,371–373; project/reviews/T-2261/plan-1.md:308–310",
+      "holds": false,
+      "note": "The [T-2260](http://127.0.0.1:4400/t/T-2260) plan is now present. It confirms the anticipated overlap and identifies the additional fixture, compatibility and version changes. The existing coordination step accommodates this update."
+    },
+    {
+      "claim": "The supplied SHA-256 prefixes describe the reviewed checkout.",
+      "where": "project/reviews/T-2261/plan-1.md:282–291,323–406",
+      "holds": true,
+      "note": "All 88 prefixes matched independently, including the executable and district pack. File fingerprints cannot establish the planner's earlier command history or prove the binary was freshly built from these sources."
+    }
+  ],
+  "disagreements": [],
+  "missing": [
+    "Capture complete encoded greetings, enum size and normalized starter-state bytes before changing production code. Extend the initial test probe to retain starter events and use host_with with the intended preset. The existing host helper replaces every observation table with shoulder-only requirements in driving-simulator/crates/sim-core/tests/common/shoulders.rs:4–21.",
+    "Specify how the asymmetric turn, lane-change and empty-list wording cases are exercised. The free exercise has no turn-observation requirement or road network, and an empty outer list cannot itself produce an observation fault. Use the formatter with actual bridge results for these cases, or use the existing turn and district scenarios for real fault rows.",
+    "Explicitly distinguish an unavailable welcome from a present manoeuvre with no required groups in the localized output tests. Include the disconnected-client case where the old welcome remains stored."
+  ],
+  "risks": [
+    "Both concurrent plans propose consuming the next protocol version. Reconcile [T-2206](http://127.0.0.1:4400/t/T-2206) and [T-2260](http://127.0.0.1:4400/t/T-2260) against the landed sources before capturing the baseline. Pin the actual predecessor in both refusal paths.",
+    "A reversal fault's recorded tick precedes its confirmation. Seek to a state that already contains the fault. Exercise an epoch change while the list remains visible, since the ordinary replay and take-over actions close it before changing the timeline.",
+    "Re-greeting the bridge directly with a private preset leaves main.gd's started_with record describing the original start. Record the actual fixture and effective groups in the picture manifest and verify the filtered sentence independently.",
+    "The fault panel has finite space and a minimum font size. Test the longest shipped and translated explanations at both interface sizes. Preserve every group and alternative if a custom preset exceeds the available space, and report any unresolved overflow.",
+    "Count all source alternatives scanned when describing server conversion cost, including those filtered away. The TCP frame cap does not bound the in-process preset or the size of the rendered explanation.",
+    "The historical comparison scripts return failure for newer drives and known discrepancies. Handle those expected results explicitly under set -e while requiring a clean fresh before-and-after comparison.",
+    "The shared bridge library and smoke replay can be overwritten by concurrent checks. Serialize the feature build, restore the ordinary library even on failure, and keep picture acceptance pending until all six windowed images have been independently inspected."
+  ]
+}

@@ -1,0 +1,211 @@
+# A vehicle for the tests, of three axles: no test of it changes a line of the game's code. It stands in a test folder,
+# never in data/vehicles, so the game's menu does not list it. Read by sim-core's tests/axles.rs, tests/drawn.rs,
+# src/vehicle/wheel_tests.rs and src/vehicle/force_tests.rs, by sim-server's tests/axles.rs, and by game/tests/wheels.gd
+# and game/tests/vehicle_model.gd.
+#
+# No two axles are alike, so a test sees an axle given another's numbers: three wheel sizes, three springs, three shares
+# of the steering, one undriven axle, one axle with the handbrake and one with a friction of its own.
+#
+# Source: none; the numbers are invented for the tests and copy no vehicle. Licence: values written for this project.
+# Date: 2026-12-09. Grade: D, a choice of the tests.
+# Source: mirrors from SPEC-sim-vehicles, invented for this project. Licence: values written for this project.
+# Date: 2026-12-13. Grade: D.
+# Source: starter invented for these tests. Licence: values written for this project.
+# Date: 2026-12-14. Grade: D.
+
+name = "Three-axle test vehicle"
+class = "truck"
+
+[body]
+mass_kg = 12000.0
+length_m = 8.00
+width_m = 2.40
+height_m = 3.00
+ground_clearance_m = 0.40
+centre_of_mass_height_m = 1.00
+front_axle_load_share = 0.55
+
+[[axle]]
+group = "front"
+behind_first_m = 0.0
+track_m = 2.00
+steer = 1.0
+driven = true
+tyres = "single"
+liftable = false
+radius_m = 0.48
+width_m = 0.30
+stiffness_n_per_m = 200000.0
+damping_compression_ns_per_m = 10000.0
+damping_rebound_ns_per_m = 16000.0
+travel_m = 0.10
+brake_share = 0.30
+handbrake = false
+
+[[axle]]
+group = "front"
+behind_first_m = 1.60
+track_m = 1.96
+steer = 0.7
+driven = false
+tyres = "single"
+liftable = true
+radius_m = 0.46
+width_m = 0.28
+stiffness_n_per_m = 210000.0
+damping_compression_ns_per_m = 10500.0
+damping_rebound_ns_per_m = 17000.0
+travel_m = 0.11
+brake_share = 0.30
+handbrake = false
+
+[[axle]]
+group = "rear"
+behind_first_m = 5.40
+track_m = 1.80
+steer = 0.0
+driven = true
+tyres = "twin"
+liftable = false
+radius_m = 0.50
+width_m = 0.32
+stiffness_n_per_m = 300000.0
+damping_compression_ns_per_m = 17000.0
+damping_rebound_ns_per_m = 28000.0
+travel_m = 0.12
+brake_share = 0.40
+handbrake = true
+friction = 0.9
+
+# In the unit's frame: from the middle of the vehicle, from the ground, and backwards from midway between the middles of
+# the two axle groups, which is 3.10 m behind the first axle.
+[[shape]]                             # a cab, shorter than the body and at its front
+from_m = [-1.15, 0.40, -4.30]
+to_m = [1.15, 2.90, -2.50]
+
+[[shape]]                             # a box behind it
+from_m = [-1.20, 0.90, -2.40]
+to_m = [1.20, 3.00, 3.70]
+
+[tyres]
+friction = 1.0
+rolling_resistance = 0.008
+
+[drivetrain]                          # not driven: the first variant's stands in its place
+scheme = "automatic_v0"
+max_force_n = 28000.0
+max_power_kw = 140.0
+reverse_max_speed_kmh = 12.0
+
+[drivetrain.starter]
+lock = "park_or_neutral"
+time_s = 1.0
+
+[brakes]
+max_force_n = 80000.0
+handbrake_force_n = 40000.0
+
+[steering]                            # not steered with: the first variant's stands in its place
+max_angle_deg = 38.0
+turns_lock_to_lock = 4.5
+half_angle_speed_kmh = 35.0
+rate_deg_per_s = 50.0
+
+[aero]
+drag_area_m2 = 4.00
+
+[controls]
+indicator_flashes_per_minute = 80.0
+indicator_cancel_arm_deg = 6.0
+indicator_cancel_release_deg = 2.5
+
+# The drawing, in the unit's frame as the shapes: a frame under all of it, a cab with its windows, and the box.
+[cab]
+eye_m = [-0.55, 2.30, -3.40]
+
+[[cab.mirror]]
+look = "left_mirror"
+centre_m = [-1.34, 2.18, -3.87]
+normal = [0.465, -0.012, 0.886]
+width_m = 0.24
+height_m = 0.42
+
+[[cab.mirror]]
+look = "right_mirror"
+centre_m = [1.34, 2.18, -3.87]
+normal = [-0.590, -0.058, 0.806]
+width_m = 0.24
+height_m = 0.42
+
+[lamps]
+front_m = 0.90
+rear_m = 1.10
+
+[[draw]]                              # the frame: the whole outline, under the cab and the box
+role = "frame"
+from_m = [-1.20, 0.75, -4.30]
+to_m = [1.20, 0.90, 3.70]
+
+[[draw]]                              # the cab below its windows
+role = "body"
+from_m = [-1.15, 0.90, -4.30]
+to_m = [1.15, 1.90, -2.50]
+
+[[draw]]                              # the cab's windows, the windscreen sloped
+role = "glass"
+from_m = [-1.15, 1.90, -4.30]
+to_m = [1.15, 2.90, -2.50]
+inset_front_m = 0.35
+inset_sides_m = 0.05
+
+[[draw]]
+role = "cargo"
+from_m = [-1.20, 0.90, -2.40]
+to_m = [1.20, 3.00, 3.70]
+
+[[hitch]]
+kind = "drawbar"
+behind_first_axle_m = 6.50
+height_m = 0.80
+max_trailer_mass_kg = 9000.0
+max_nose_load_kg = 400.0
+
+[[variant]]
+key = "standard"
+name = "Standard"
+
+[variant.steering]
+max_angle_deg = 40.0
+turns_lock_to_lock = 4.0
+half_angle_speed_kmh = 40.0
+rate_deg_per_s = 60.0
+
+[variant.drivetrain]
+scheme = "automatic_v0"
+max_force_n = 30000.0
+max_power_kw = 150.0
+reverse_max_speed_kmh = 15.0
+
+[variant.drivetrain.starter]
+lock = "park_or_neutral"
+time_s = 1.0
+
+[[variant]]
+key = "slow"
+name = "Slow steering"
+
+[variant.steering]
+max_angle_deg = 40.0
+turns_lock_to_lock = 6.0
+half_angle_speed_kmh = 40.0
+rate_deg_per_s = 20.0
+
+[variant.drivetrain]
+scheme = "automatic_v0"
+max_force_n = 30000.0
+max_power_kw = 100.0
+reverse_max_speed_kmh = 15.0
+
+[variant.drivetrain.starter]
+lock = "park_or_neutral"
+time_s = 1.0

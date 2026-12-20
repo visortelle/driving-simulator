@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the four new pages and architecture removal against the task, handoff, implementation, data, and tests, including performance and access boundaries. Three existing test binaries passed, reproducing the message measurements and exercising replay and crawling-player behavior. No files changed; no rebuild or full documentation lint was run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The documented test coverage is out of date",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:49",
+      "claim": "The default long run now uses 16/6/6 minutes, not 16/10/10; the ignored hours test uses five seeds, not three. The arrivals and player-interaction rows likewise describe the ignored full versions rather than the named default tests. README.md:245 also says crawling across lane lines or junctions is not tested, although no_driver_drives_into_the_players_car_crawling now covers those cases.",
+      "why": "Readers get an incorrect account of what routine verification covers and which coverage remains missing.",
+      "how_to_verify": "Compare the named tests and their ignored *_in_full variants in traffic_tests.rs. Run no_driver_drives_into_the_players_car_crawling: the existing binary passed nine cases, including lane-straddling and junction traversal, contradicting the documented gap.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The boundary contract incorrectly makes physics read-only",
+      "where": "docs/driving-simulator/sim-traffic/README.md:226",
+      "claim": "The list introduced by 'It reads, and never changes' includes the physics world. Traffic::new inserts parked colliders, and Traffic::step inserts vehicle bodies, updates their kinematic positions, and removes departed bodies and colliders.",
+      "why": "This misstates an important integration responsibility: replacing the traffic implementation requires managing its physics objects, beyond returning views and contacts.",
+      "how_to_verify": "Create traffic with occupied parking bays and compare physics collider counts before and after Traffic::new. Then advance through a vehicle's arrival and departure and inspect body counts and poses. They change, contrary to the documented read-only contract.",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "task": "T-2098",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T01:41Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the scoped change, acceptance criteria, scenario loading, contact speeds, termination and replay tests, protocol conversion, documentation, dependencies and runtime cost. The existing headless binary passed the contact scenario, ending at tick 4087; 11 relevant existing unit tests passed. No files were changed. Code was not rebuilt, and integration tests requiring fixture writes were inspected rather than executed.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "spec-mismatch",
+          "title": "Contact speeds still do not reach the client",
+          "where": "driving-simulator/crates/sim-server/src/convert.rs:252",
+          "claim": "The conversion drops sim_core::Fault.speeds_kmh because sim_protocol::Fault has no corresponding field. PROTOCOL_VERSION also remains 8, unchanged from the baseline. Acceptance item 3, including the contact-speed round-trip test and rejection of the previous version, is unimplemented.",
+          "why": "Clients cannot display either contact speed, including the corrected pre-impact speed introduced by this change. Version-8 clients remain accepted.",
+          "how_to_verify": "Run district-contact.toml through Host::handle_bytes and decode the contact state's fault list. Assert that both speeds equal the simulation fault's speeds; the current wire type cannot represent them. After raising the protocol version, send a version-8 message and assert an explicit version refusal; currently version 8 is accepted.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The remaining-work list still marks the delivered contact checks as absent",
+          "where": "driving-simulator/PROGRESS.md:190",
+          "claim": "The 'What is left (not built yet)' list still includes a recorded contact drive, opening it in replay, and a whole-simulation ends_drive test, although this change adds all three.",
+          "why": "Readers following the task's documentation reference receive an incorrect account of what remains to implement.",
+          "how_to_verify": "Compare the Step 4 remaining-work list with district-contact.toml and the two new contact tests in sim-server/tests/scenarios.rs. The list should distinguish these delivered checks from the still-missing protocol work.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-deferred",
+          "test": "Read crates/sim-server/src/convert.rs:252-262 (fn fault builds sim_protocol::Fault from tick, kind, position, tier and points; speeds_kmh is not carried), crates/sim-protocol/src/lib.rs:359-369 (Fault has no speeds field) and crates/sim-protocol/src/codec.rs:14 (PROTOCOL_VERSION 8): acceptance item 3 is not built.",
+          "note": "Step E of this task: the fault list carries both speeds, protocol version 9, a client of version 8 refused with the reason, and the round-trip test. It is built after T-2099's last review round, which reviews the protocol's current shape; round 2 looks at it then.",
+          "task": "T-2098"
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "Read driving-simulator/PROGRESS.md:188-192 against data/scenarios/district-contact.toml and the two new tests in crates/sim-server/tests/scenarios.rs: the list named all three as not built.",
+          "fix": "PROGRESS.md, step 4: the recorded contact drive, its opening in the replay and the ends_drive test are built (T-2098); what is left is the contact's speeds in the protocol and the fault list."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T19:03Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the full scoped diff, acceptance criteria, contact and replay tests, protocol conversion and version refusal, documentation, runtime cost and module boundaries. Both round-one findings are addressed. Seven existing protocol tests passed, and the existing headless binary passed the contact scenario, finishing at tick 4087. No files changed or code rebuilt; integration tests that write fixtures were inspected rather than executed. No new findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T19:04Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete round-three diff: the README correction matches the default preset and judging logic. Checked that earlier fixes remain present and inspected the contact termination, speed propagation and replay tests. Existing protocol test binaries passed, and the existing headless binary passed the contact scenario, finishing at tick 4087. No files changed or code rebuilt; integration tests requiring fixture writes were inspected only. No new findings.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

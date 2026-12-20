@@ -1,0 +1,42 @@
+{
+  "task": "T-2192",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T20:33Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 1, base 6770946f (HEAD plus the working tree minus T-2192's lines): the index in RoadMap, its readers in road.rs and traffic.rs, the new test, the world page and the step-cost page. The reviewer found the index right (the first plan of the junction, constant time) and ran the road-network and traffic tests from existing binaries. One finding: the measurement's outputs and the baseline compare were not on the work log.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The completed measurement criterion lacks its required evidence",
+          "where": "project/tasks/T-2192.md:69",
+          "claim": "The second acceptance item is checked, but neither the supplied review material nor repository evidence contains the before/after benchmark outputs or the T-2151 baseline comparison result. The documentation gives aggregate timings, while the work log records only the intended verification.",
+          "why": "The claimed performance improvement and unchanged recorded-drive paths and faults cannot be verified against the builds being compared.",
+          "how_to_verify": "Provide the before/after outputs of one_step_of_the_traffic_measured_for_100_500_and_2000_vehicles, identifying both builds and the machine, and the baseline.py comparison output for the changed build. Expected: timings at all three vehicle counts and unchanged paths and faults for every baseline drive. Observed: summary timings only, with no baseline comparison result.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "The work log at the round named no measurement output and no compare output; they were only in .git/claude-handover-2026-12-06/sim-extra/T-2192/, which nothing pointed to. Confirmed.",
+          "fix": "A work-log comment (2026-12-07T20:32Z) gives the machine, both builds with their binaries' sha256, every run's step medians at the three sizes, the medians of the six pairs, the baseline compare's whole output with the binary it ran, and the final tree's test, fmt and clippy results, and names each file. The step-cost page's numbers agree with them."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T20:36Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Round 2, base a1a9a172 (HEAD plus the working tree minus T-2192's lines), with round 1's evidence on the work log: the index, its readers, the new test and both pages. Clean: the reviewer found the outputs support the page's medians and the compare leaves all 27 baseline drives unchanged, checked the four files' hashes against the recorded ones, and ran the road-network and traffic tests from existing binaries. No finding.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

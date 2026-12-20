@@ -1,0 +1,60 @@
+# Recorded drive, clean: "free" driving of the tests' vehicle with a manual gearbox, its gears by gear up and gear down.
+# It moves off and stops again as a driver does. The clutch down, first, a look in the centre mirror and one over the
+# left shoulder; the clutch let in through its bite with some accelerator, slipping until it holds; a few seconds in
+# first; then the clutch down and the brake, neutral, and it stands with the engine running.
+# Run: sim-headless data/scenarios/manual-move-off.toml --check
+
+seed = 1
+vehicle = "../../crates/sim-core/tests/vehicles/manual.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 600
+expect_faults = []
+expect_finished = false
+
+[[input]]
+tick = 0
+clutch = 1.0
+press = ["gear_up"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+clutch = 1.0
+look = "left_shoulder"
+
+# The bite: below 0.65 of the pedal's travel the clutch begins to pass torque.
+[[input]]
+tick = 80
+throttle = 0.3
+clutch = 0.62
+
+[[input]]
+tick = 100
+throttle = 0.3
+clutch = 0.6
+
+[[input]]
+tick = 170
+throttle = 0.3
+clutch = 0.4
+
+[[input]]
+tick = 190
+throttle = 0.3
+
+[[input]]
+tick = 360
+brake = 0.3
+clutch = 1.0
+
+# It stands: neutral, and then the clutch up.
+[[input]]
+tick = 510
+brake = 0.3
+clutch = 1.0
+press = ["gear_down"]
+
+[[input]]
+tick = 530

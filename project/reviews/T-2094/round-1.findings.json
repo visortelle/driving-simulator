@@ -1,0 +1,49 @@
+{
+  "summary": "Reviewed the scoped documentation changes against the implementation, tests, migration ledger and progress record. Checked map queries, validation, packs, signals, generator behaviour, routes and the broken-line reproduction. Markdown lint and four existing prebuilt route tests passed. Registry checking exited successfully but reported a warning on the new page. Full Vale and Godot checks were not rerun.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "The off-route notification is described more broadly than implemented",
+      "where": "docs/driving-simulator/sim-world/README.md:227",
+      "claim": "The page says that when no route step counts, the judge records the car as off-route and the game displays the notification. In judge.rs:780–785, a missing centre location or a connector location returns before updating off_route. A car leaving a route lane onto pavement can therefore retain off_route=false and continue receiving route directions.",
+      "why": "The new capability page conceals a real limitation of route departure detection, despite the acceptance requirement to describe current behaviour.",
+      "how_to_verify": "Start an unfinished route attempt with off_route=false, then advance a tick with the car's centre outside every lane and connector. Assert that the route reports off_route=true and the bridge returns route.off, as documented. The current early return preserves false and the bridge continues returning a route instruction. Qualify the documentation and track the missing behaviour.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The page omits the required scaling costs and limits",
+      "where": "docs/driving-simulator/sim-world/README.md:118",
+      "claim": "The page mentions an 8 m grid and single-cell queries but supplies no cost model or scaling limits. RoadMap::new allocates a dense columns × rows grid over the entire bounding rectangle. on_carriageway can scan all junctions, bays and areas, while ahead uses linear searches through visited links and results. These costs are absent from Limits and How it works.",
+      "why": "Readers preparing larger districts cannot assess memory growth or simulation query costs. The review bar explicitly requires performance at scale and honest limits.",
+      "how_to_verify": "Compare RoadMap::new for two equally populated sparse networks whose bounding rectangles differ by a factor of two in each dimension: grid storage grows approximately fourfold despite unchanged lane count. Also inspect on_carriageway's collection scans and ahead's visited-list searches. The page should document these costs and distinguish measured capacity from capacity not yet measured.",
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "The unfinished roundabout has no follow-up task",
+      "where": "docs/driving-simulator/sim-world/README.md:72",
+      "claim": "PROGRESS.md:397–398 lists the roundabout as unfinished work. The migration moves it only into Limits, with no closing task or recorded closure. Acceptance item 4 requires outstanding work from the progress record to appear on the page with its task or be closed.",
+      "why": "An outstanding capability disappears from tracked follow-up work by becoming an apparently deliberate permanent limitation.",
+      "how_to_verify": "Reconcile the unfinished roundabout in PROGRESS.md with the page's Known gaps and registry. The current page contains only the dashed-line and hand-drawn-district tasks; neither accounts for the roundabout. Add its task reference or an explicit authorized scope disposition.",
+      "confidence": "high"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "category": "spec-mismatch",
+      "title": "The generated Open work section is stale",
+      "where": "docs/driving-simulator/sim-world/README.md:289",
+      "claim": "The Open work block is empty and track check --no-git reports docs.openwork for this page. This fails the acceptance requirement that the check show no finding on it.",
+      "why": "The capability page does not display its registry-backed outstanding work.",
+      "how_to_verify": "Run project-tracker/track check --no-git and inspect findings for this path. It currently reports: 'the Open work list is behind the registry (track build)'. Regenerate through track build and confirm the warning disappears.",
+      "confidence": "high"
+    }
+  ]
+}

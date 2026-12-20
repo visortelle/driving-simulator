@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the complete four-file diff against the named base, implementation, data, existing tests and capability pages. Verified all 15 documented route keys exist and are unique. The corrections match the behavior described; no runtime, authorization, performance or dependency changes were introduced. Rust tests were not run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "category": "docs-mismatch",
+      "title": "The car page still describes the corrected header as stale",
+      "where": "docs/driving-simulator/sim-vehicles/README.md:140",
+      "claim": "The capability page still says the sedan header declares every value per car unless its key says otherwise. This change removes that wording and explicitly identifies suspension values as per wheel.",
+      "why": "The current-state documentation now contradicts the corrected file and leaves readers believing the documentation defect remains.",
+      "how_to_verify": "Compare the page’s lines 140–141 with sedan.toml lines 2–3. Expected: matching descriptions of the header. Observed: the page attributes wording that the header no longer contains; confirmed by a read-only text assertion.",
+      "confidence": "high"
+    }
+  ]
+}

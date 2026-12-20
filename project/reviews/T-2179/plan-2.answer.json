@@ -1,0 +1,267 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed round 2 of [T-2179](http://127.0.0.1:4400/t/T-2179) against the current implementation, validator, transformation code, documentation and module rules. Declared connectivity and cycle discovery resolve the earlier structural problems, but ring resets remain cut-dependent, painter ties can select both lanes, and the total cost is not linear as claimed. No files were changed; verification used source inspection and an in-memory f32 reproduction, without Cargo or Godot runs.",
+  "verified": [
+    {
+      "claim": "The task is size s, p3, under Driving Simulator, without an area, claimed by claude.",
+      "where": "project/tasks/T-2179.md:5-12; project/tasks/T-2179.md:49-60",
+      "holds": true,
+      "note": "The two acceptance items and pending documentation gate match the plan."
+    },
+    {
+      "claim": "An unmarked area defaults to key, with the stated planner, builder and reviewer policy.",
+      "where": "project/decisions/D-0160.md:123-138",
+      "holds": true,
+      "note": "The decision's table matches the plan."
+    },
+    {
+      "claim": "The planner substitution and quoted owner authorization are recorded.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2179/opus-brief-1.md:1; project/work/T-2179.md:11",
+      "holds": true,
+      "note": "These records corroborate the quote and usage-limit explanation, not the original chat, account usage or the planner's execution history."
+    },
+    {
+      "claim": "Round 1 returned revise with high confidence and the three stated disagreements.",
+      "where": "project/reviews/T-2179/plan-1.answer.json:2-4; project/reviews/T-2179/plan-1.answer.json:199-202",
+      "holds": true,
+      "note": "The revised plan accurately identifies the previous connectivity, cycle and ownership findings."
+    },
+    {
+      "claim": "The current renderer restarts each lane's rhythm and gives an equal shared marking to the lower lane number.",
+      "where": "driving-simulator/game/streets.gd:62-84; driving-simulator/game/streets.gd:177-203",
+      "holds": true,
+      "note": "The task remains needed. Dash and gap lengths are both 3 m, and phase already continues between points within a lane."
+    },
+    {
+      "claim": "The existing drawing check covers uncut, finely described and one-sided streets, plus district kerbs, but not joined-lane cuts.",
+      "where": "driving-simulator/game/tests/street_drawing.gd:26-82; driving-simulator/game/tests/street_drawing.gd:95-172",
+      "holds": true,
+      "note": "The fine form adds points to each lane rather than splitting it into lanes."
+    },
+    {
+      "claim": "The straight fixture has 116 samples, 58 painted; reversed numbering complements the pattern, and one-metre pieces paint every sample today.",
+      "where": "driving-simulator/game/tests/street_drawing.gd:41-61; driving-simulator/game/tests/street_drawing.gd:103-125; driving-simulator/game/streets.gd:181-203",
+      "holds": true,
+      "note": "These are static arithmetic results, not observed Godot results. Samples are at least 0.25 m from dash ends, rather than all exactly 0.25 m away."
+    },
+    {
+      "claim": "The historical ledger and progress record describe this defect and suggest carrying distance through joined lanes.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/pages/sim-world/ledger.md:138-153; driving-simulator/PROGRESS.md:264-270",
+      "holds": true,
+      "note": "Both records agree with the current renderer."
+    },
+    {
+      "claim": "The bridge exposes the listed drawing questions but no successor query; the proposed helper's imports and local idioms already exist.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:672-729; driving-simulator/crates/godot-bridge/src/lib.rs:473; driving-simulator/crates/godot-bridge/src/streets.rs:4-6",
+      "holds": true,
+      "note": "RoadMap and Link are imported, Link is Copy, and the proposed wrapper handles negative or missing lane indices without indexing."
+    },
+    {
+      "claim": "Declared plain joins are reciprocal and must meet within 5 cm; proximity alone creates no connection.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:66-87; driving-simulator/crates/road-network/src/lib.rs:530-584; driving-simulator/crates/road-network/src/lib.rs:709-711",
+      "holds": true,
+      "note": "Using declared Link::Lane successors fixes round 1's inferred-connectivity counterexamples. The validator imposes no minimum lane length or degree bound."
+    },
+    {
+      "claim": "cut_across preserves initial points, creates shared cut endpoints and continuation chains, and selects neighbouring pieces by midpoint.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:75-118; driving-simulator/crates/road-network/src/transform.rs:125-188; driving-simulator/crates/road-network/src/transform.rs:355-363",
+      "holds": true,
+      "note": "Interior vertices within 0.1 mm of a piece boundary may be omitted, and the final endpoint is recomputed with f32 arithmetic."
+    },
+    {
+      "claim": "The default minimum piece is 0.5 m, while existing simulation tests accept centimetre-scale pieces.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:35-46; driving-simulator/crates/road-network/src/transform.rs:340-341; driving-simulator/crates/sim-core/src/street_tests.rs:1239-1271",
+      "holds": true,
+      "note": "The proposed smaller-piece regression uses an existing supported transformation."
+    },
+    {
+      "claim": "The district generator synchronizes cuts in both directions and joins successive stretches one-to-one.",
+      "where": "driving-simulator/crates/district-gen/src/lanes.rs:208-251; driving-simulator/crates/district-gen/src/lanes.rs:338-342",
+      "holds": true,
+      "note": "Its plain joins form chains. Its straight, axis-aligned street limitation is stated and enforced."
+    },
+    {
+      "claim": "The generator's limitations restrict the networks the renderer must support.",
+      "where": "driving-simulator/crates/district-gen/src/lib.rs:9-11; docs/driving-simulator/sim-world/README.md:258-265; driving-simulator/crates/road-network/src/lib.rs:299-359",
+      "holds": false,
+      "note": "The replacement contract accepts any Network passing Network::check. That includes repeated nonadjacent points, cycles and geometrically coincident neighbours."
+    },
+    {
+      "claim": "Bridge-only changes with unchanged manifests, lockfile and compiler leave the simulation build ID unchanged.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-65",
+      "holds": true,
+      "note": "Bridge sources are excluded; sim-core and road-network sources are included."
+    },
+    {
+      "claim": "After source and merge propagation, unresolved lanes lead backward to cycles, whose exits can then be propagated.",
+      "where": "project/reviews/T-2179/plan-2.md:239-246; project/reviews/T-2179/plan-2.md:354-424",
+      "holds": true,
+      "note": "The revised graph walk fixes the earlier downstream-anchor problem. Its worked rectangle values—C starting at 44, A at 15 and B at 29—are consistent."
+    },
+    {
+      "claim": "Dropping a least-point vertex near a cut changes the rhythm by at most 0.1 mm.",
+      "where": "project/reviews/T-2179/plan-2.md:262-266; project/reviews/T-2179/plan-2.md:411-424; driving-simulator/crates/road-network/src/transform.rs:75-86",
+      "holds": false,
+      "note": "Removing one occurrence of a repeated anchor removes an entire reset. An in-memory reproduction gives a roughly 4 m phase change on a valid small-coordinate example."
+    },
+    {
+      "claim": "Every rhythm's origin is exactly unchanged by cutting.",
+      "where": "project/reviews/T-2179/plan-2.md:251-266; project/reviews/T-2179/plan-2.md:505-506; driving-simulator/crates/road-network/src/transform.rs:80-86",
+      "holds": false,
+      "note": "This holds for source and merge origins, but ring anchors may move or lose occurrences. Exact origin comparisons can therefore amplify small geometric changes."
+    },
+    {
+      "claim": "Network points and ordinary Godot Vector2 coordinates use f32, while GDScript scalar accumulation uses 64-bit floats.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:25-26; driving-simulator/crates/godot-bridge/src/streets.rs:9-14; project/reviews/T-2179/plan-2.md:274-280",
+      "holds": true,
+      "note": "The stated coordinate spacings are correct for the named ranges. These local estimates do not establish a universal 1 cm bound. See the [Godot Vector2 reference](https://docs.godotengine.org/en/latest/classes/class_vector2.html)."
+    },
+    {
+      "claim": "Changing a packed array through restarts[r] would change a copy.",
+      "where": "project/reviews/T-2179/plan-2.md:437",
+      "holds": false,
+      "note": "Ordinary packed-array values use reference semantics; built-in property returns are a separate case. The proposed fresh-array construction remains sound. See the [PackedInt32Array reference](https://docs.godotengine.org/en/latest/classes/class_packedint32array.html)."
+    },
+    {
+      "claim": "The same-direction selector chooses exactly one painter for reciprocal neighbouring sides and follows the map's right-lane convention.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:332-359; driving-simulator/crates/road-network/src/locate.rs:384-394; project/reviews/T-2179/plan-2.md:458-462",
+      "holds": true,
+      "note": "One facing side is left and the other right. An absent neighbour still produces no painter."
+    },
+    {
+      "claim": "A nonreciprocal stand-in can never get two same-direction painters.",
+      "where": "project/reviews/T-2179/plan-2.md:492-495",
+      "holds": false,
+      "note": "Without reciprocal-side constraints, both stand-in lanes can report the shared side as left. The specifically proposed stress fixtures need to retain that constraint."
+    },
+    {
+      "claim": "Opposite neighbours cannot tie on the complete painter key, so exactly one always paints.",
+      "where": "project/reviews/T-2179/plan-2.md:458-480; project/reviews/T-2179/plan-2.md:496-499; driving-simulator/crates/road-network/src/lib.rs:299-359",
+      "holds": false,
+      "note": "The validator checks reciprocal labels, not distinct centre lines or opposite geometry. Equal origins, starts and centre lines make both calls return true."
+    },
+    {
+      "claim": "The new comparison selects the stated painters for the near-opposite, diagonal, length-boundary and hairpin examples.",
+      "where": "project/reviews/T-2179/plan-2.md:652-668",
+      "holds": true,
+      "note": "The arithmetic follows from the proposed ordering. These examples do not exercise equal complete keys or all same-origin cutting cases."
+    },
+    {
+      "claim": "Today's district painters head east or north, and changing the same-direction painter preserves its rectangles.",
+      "where": "driving-simulator/data/worlds/district.toml:34-90; driving-simulator/crates/district-gen/src/lanes.rs:236-251; driving-simulator/crates/district-gen/src/lanes.rs:284-342",
+      "holds": true,
+      "note": "Forward and inner lanes are allocated first. Equal widths and synchronized stretches support the stated 3.25 m boundary arithmetic."
+    },
+    {
+      "claim": "The district has 47 lanes, 94 centre-line points, eight plain joins and 39 plain-join roots.",
+      "where": "driving-simulator/data/worlds/district.toml:34-125; driving-simulator/crates/district-gen/src/lanes.rs:179-251; driving-simulator/crates/district-gen/src/lanes.rs:320-342",
+      "holds": true,
+      "note": "Static derivation agrees. Each rhythm has at most two pieces and is longer than 40 m; runtime confirmation is still pending."
+    },
+    {
+      "claim": "The four district windows and two changed spans follow from the current data, with a 2 m phase shift after each 40 m cut.",
+      "where": "driving-simulator/data/worlds/district.toml:31-41; driving-simulator/data/worlds/district.toml:92-128; driving-simulator/crates/district-gen/src/lanes.rs:12; driving-simulator/crates/district-gen/src/lanes.rs:143-145; driving-simulator/crates/district-gen/src/lanes.rs:208-235; driving-simulator/crates/district-gen/src/extras.rs:20",
+      "holds": true,
+      "note": "The offsets, junction extents and zebra exclusion agree. Actual mesh and screenshot results remain predictions."
+    },
+    {
+      "claim": "One broken line over the 60 m straight fixture has 3.6 m² of painted area, and the current coverage helper rereads vertices for each sample.",
+      "where": "driving-simulator/game/streets.gd:21-23; driving-simulator/game/streets.gd:91-112; driving-simulator/game/tests/street_drawing.gd:175-188",
+      "holds": true,
+      "note": "The area assertion must be adjusted for one-sided fixtures containing both a solid and a broken marking."
+    },
+    {
+      "claim": "RoadMap::new validates networks, and the transformation helpers are publicly reachable from the bridge.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:48-51; driving-simulator/crates/road-network/src/lib.rs:18; driving-simulator/crates/sim-core/src/lib.rs:45-47; driving-simulator/crates/road-network/src/transform.rs:41-46; driving-simulator/crates/road-network/src/transform.rs:241",
+      "holds": true,
+      "note": "The proposed Rust fixtures can exercise the real validator without constructing Godot values."
+    },
+    {
+      "claim": "The bridge is a workspace member with default unit testing enabled and currently has no tests.",
+      "where": "driving-simulator/Cargo.toml:6-14; driving-simulator/crates/godot-bridge/Cargo.toml:10-17; driving-simulator/crates/godot-bridge/src",
+      "holds": true,
+      "note": "The manifest supports the proposed test placement. This review did not independently build or link its harness."
+    },
+    {
+      "claim": "run.sh rebuilds the bridge and district, refreshes script imports, and the documented checks require their printed OK markers.",
+      "where": "driving-simulator/run.sh:20-33; driving-simulator/README.md:123-155; driving-simulator/README.md:190-208; driving-simulator/PROGRESS.md:30-34",
+      "holds": true,
+      "note": "The proposed Cargo checks and game commands follow the repository's existing procedures."
+    },
+    {
+      "claim": "The screenshot runner produces the named images, including two district-wide above views; traffic_pictures waits for traffic-dependent conditions.",
+      "where": "driving-simulator/game/main.gd:1026-1089; driving-simulator/game/main.gd:1188-1193; driving-simulator/game/tests/traffic_pictures.gd:1-7",
+      "holds": true,
+      "note": "Approximately 0.65 m per pixel is consistent with the framing calculation at 720 pixels high; the 0.12 m line is subpixel there."
+    },
+    {
+      "claim": "Street construction runs when a world starts, while training-ground markings are independent of network lane cuts.",
+      "where": "driving-simulator/game/main.gd:245-256; driving-simulator/game/training_ground.gd:134-156",
+      "holds": true,
+      "note": "Restarting an exercise rebuilds the streets. The added graph work is not per-frame work."
+    },
+    {
+      "claim": "The added work is O(n + p + e), with only a few O(n) arrays.",
+      "where": "project/reviews/T-2179/plan-2.md:178-188; project/reviews/T-2179/plan-2.md:289-294; project/reviews/T-2179/plan-2.md:315-319; project/reviews/T-2179/plan-2.md:811-822",
+      "holds": false,
+      "note": "Successor deduplication is quadratic in degree; restart membership can be quadratic in a lane's point count. Cached centres and adjacency also require O(p + e) storage."
+    },
+    {
+      "claim": "Only superlinear behaviour could exceed the proposed two-second timing limit.",
+      "where": "project/reviews/T-2179/plan-2.md:779-783",
+      "holds": false,
+      "note": "One wall-clock limit cannot establish complexity and can fail a linear implementation on a slower or loaded machine."
+    },
+    {
+      "claim": "The production change remains drawing-only, introduces no persistence or simulation authority, and needs no data migration or new module.",
+      "where": "driving-simulator/crates/godot-bridge/src/streets.rs:1-6; driving-simulator/crates/godot-bridge/src/lib.rs:1208-1229; driving-simulator/crates/road-network/src/pack.rs:47-67; docs/driving-simulator/system-model.md:78-85",
+      "holds": true,
+      "note": "The existing bridge API grows by one query. Describe that port addition in the handoff; dependency direction remains unchanged."
+    },
+    {
+      "claim": "The bridge's lib.rs has 1,218 production lines today.",
+      "where": "docs/driving-simulator/modules.md:55-61; driving-simulator/crates/godot-bridge/src/lib.rs",
+      "holds": false,
+      "note": "1,218 is the dated December 10 measurement. The current file has 1,260 lines and no test block; the planned addition still remains below the guide."
+    },
+    {
+      "claim": "The documentation targets and known-gap text exist, and architecture.md is now a 33-line index.",
+      "where": "docs/driving-simulator/sim-game/drive.md:87-107; docs/driving-simulator/sim-game/README.md:78-87; docs/driving-simulator/sim-game/README.md:214-220; docs/driving-simulator/sim-game/checks.md:82; docs/driving-simulator/sim-world/README.md:269-274; driving-simulator/docs/architecture.md",
+      "holds": true,
+      "note": "The proposed locations are correct. The quoted replacement prose also fits the stated sentence and paragraph budgets."
+    },
+    {
+      "claim": "The proposed documentation describes only behaviour established by the algorithm and tests.",
+      "where": "project/reviews/T-2179/plan-2.md:836-854; docs/driving-simulator/system-model.md:61-64; docs/driving-simulator/system-model.md:184-192",
+      "holds": false,
+      "note": "Several new sentences promise arbitrary street and ring cut-invariance despite admitted exceptions and the additional counterexample found here. The remaining gap also lacks a filed task."
+    },
+    {
+      "claim": "The recorded source hashes and concurrent task states still match.",
+      "where": "project/reviews/T-2179/plan-2.md:933-975; project/tasks/T-2096.md:6; project/tasks/T-2237.md:6; project/tasks/T-2249.md:6; project/tasks/T-2250.md:6; project/tasks/T-2252.md:6",
+      "holds": false,
+      "note": "40 of 41 hashes match. Only project/tasks/T-2096.md differs: [T-2096](http://127.0.0.1:4400/t/T-2096) is now in review. The other stated task statuses match."
+    }
+  ],
+  "disagreements": [
+    "Ring resets remain cut-dependent outside the two documented exceptions. Network::check allows nonadjacent repeated points (road-network/src/lib.rs:299-302), while cut_across drops vertices within 0.1 mm of a cut (transform.rs:80-86). Consider one self-linked lane with a median marking and centre [(0,0),(15,-8),(15,0),(0,0),(15,8),(0,8),(0,0)]. The proposed algorithm resets at both visits to (0,0), 40 m apart. Cutting across x=0.00005 between z=-1 and z=1 removes the middle occurrence. An f32 reproduction changes the phase 1.7 m into the second loop from 1.7 to approximately 5.69991: painted becomes unpainted. Both forms satisfy the inspected validator constraints, and no side is nearly level for the weighted order. Replace the exact-vertex reset rule with a cut-stable rule covering repeated and omitted anchor occurrences, and add a seeded regression for this class. The claimed 0.1 mm effect is incorrect.",
+    "The opposite-lane comparison still does not guarantee one painter. Two distinct lanes may have identical centres, no plain predecessors and reciprocal opposite-side references; Network::check accepts that because it validates references rather than directional geometry (road-network/src/lib.rs:299-359). Their complete keys tie, _rhythm_first is false in both directions, and paints returns true twice (plan-2.md:458-480). Specify how complete geometric ties are handled without doubled paint or an ID-dependent result, or explicitly enforce the missing input precondition. Test the equal-key case through the real validator; the proposed last-tie test deliberately uses different centre lines and misses it.",
+    "The coverage and documentation claims remain broader than the planned behaviour. Sections 2.3 and 6 explicitly retain cut-dependent painter choices and ring anchors, but the new capability behaviour, checks description and rule 13 evidence claim arbitrary street/ring invariance (plan-2.md:840-854). Qualify those claims to the proven domain and name an actual task for residual defects before closing the current gap. If these are intended as permanent exceptions to rule 13, obtain the decision required by system-model.md:61-64; an unfiled handoff proposal is not that decision.",
+    "The total cost model omits material work. Vec::contains produces a sum-of-squared-degrees cost, and restarts.has(i) produces O(p_l × r_l) work for a lane with p_l points and r_l anchor occurrences; repeated anchor points are accepted. Retained centres and successors also require O(p + e) memory. Either remove those repeated scans or state the actual bounds and supported limits. Add degree and repeated-anchor coverage; timing only chains and five-lane rings cannot validate the claimed linear total, and two seconds is a machine budget rather than an asymptotic proof."
+  ],
+  "missing": [
+    "Seeded cut-and-permutation coverage for repeated anchor visits and cuts within the transform's 0.1 mm vertex-removal tolerance, with actual Network::check validation and rendered samples.",
+    "A validated full-key painter tie, plus tests for any retained same-origin or near-level-ring limitations and their documented disposition.",
+    "Exact f32 parity between Rust and GDScript fixtures. Millimetre agreement is insufficient for the planned 0.00001 m perturbation and submillimetre anchor cases.",
+    "Set code/test links when implementation starts, explicitly tick verified acceptance items, and run track check after the final registry updates. The handoff should identify the added bridge query.",
+    "Correct the packed-array copy explanation, the stale bridge line count, and the claim that every ordinary sample is exactly 0.25 m from a dash end."
+  ],
+  "risks": [
+    "The current district lacks the shapes exposing these failures, so district screenshots and windows can pass while the replacement-network contract remains broken.",
+    "Small changes to ring origins can reverse an exact painter ordering even when their phase displacement alone is within tolerance. Exercise the interaction between anchoring and ownership.",
+    "Duplicated Rust/GDScript fixtures can validate different geometry accidentally; comments linking them do not prove equivalence.",
+    "Shared-tree edits can invalidate baseline comparisons. Retain the planned hash checks and explicit OK markers, and refresh the changed task state before building.",
+    "Absolute timing thresholds can be flaky under load. Record machine and load, and separate performance measurements from structural complexity checks."
+  ]
+}

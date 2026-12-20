@@ -1,0 +1,199 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "The architecture for [T-2259](http://127.0.0.1:4400/t/T-2259) follows the intended module boundaries, recording policy and welcome-only data flow. Two corrections are needed before building. The existing eye checks do not enforce clearance after placement rounding, and the proposed baseline commands cannot collect all the promised comparable measurements. I reproduced the three byte measurements and ran all 38 scenarios using existing binaries. The original 27 matched their archived results. I made no checkout changes or builds.",
+  "verified": [
+    {
+      "claim": "All five acceptance items remain open, both prerequisites are done, and the task has no earlier reviewed plan.",
+      "where": "project/tasks/T-2259.md:6-32,57-71, project/work/T-2259.md:5-9, project/tasks/T-2258.md:6, project/tasks/T-2209.md:6, project/reviews/T-2259/",
+      "holds": true,
+      "note": "The task is in progress, size m, with empty implementation and specification links. Technical documentation is pending. This is the first plan round."
+    },
+    {
+      "claim": "The preceding work settled the cabin contract and delivered the driven vehicle's drawing. Trailer drawing, the variant key and steering wheel turns belong elsewhere.",
+      "where": "project/tasks/T-2258.md:63-70, project/tasks/T-2209.md:146-151, project/decisions/D-0190.md:18, project/decisions/D-0185.md:73",
+      "holds": true,
+      "note": "The exclusions agree with [D-0190](http://127.0.0.1:4400/decisions#D-0190) and the explicit observation policy in [D-0185](http://127.0.0.1:4400/decisions#D-0185)."
+    },
+    {
+      "claim": "The work is KEY and requires a reviewed plan before editing. The session has a recorded delegation for Codex to build and Claude to review.",
+      "where": "project/decisions/D-0160.md:114-138, project/areas.yaml:748-758, docs/tooling/reviews.md:128-153, project/work/T-2326.md:14-15, project/work/T-2327.md:18",
+      "holds": true,
+      "note": "The area has no lower classification. Related work logs record the owner's delegation. The tracker still requires the implementation review separately."
+    },
+    {
+      "claim": "The simulator work overlaps another exclusive window, and the two named earlier tasks are complete.",
+      "where": "project/reviews/T-2326/plan-4.md:95, project/tasks/T-2326.md:6, project/tasks/T-2327.md:6,72, project/tasks/T-2236.md:6, project/tasks/T-2280.md:6",
+      "holds": true,
+      "note": "[T-2326](http://127.0.0.1:4400/t/T-2326) remains in progress. [T-2327](http://127.0.0.1:4400/t/T-2327) moved to review during this review. [T-2236](http://127.0.0.1:4400/t/T-2236) and [T-2280](http://127.0.0.1:4400/t/T-2280) are done."
+    },
+    {
+      "claim": "Class refusal is decided and rule 5 identifies the missing implementation.",
+      "where": "project/decisions/D-0187.md:16,24-30,63, docs/driving-simulator/system-model.md:111-129, project/specs/SPEC-sim-vehicles.md:908-935",
+      "holds": true,
+      "note": "[D-0187](http://127.0.0.1:4400/decisions#D-0187) resolves the prerequisite still expressed prospectively in [SPEC-sim-vehicles](http://127.0.0.1:4400/specs/SPEC-sim-vehicles). It requires host refusal even with matching drawing and checks."
+    },
+    {
+      "claim": "The saved vehicle already carries its four-valued class, while Cab contains only eye_m and rejects unknown fields.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:24-62,77-85,194-200, driving-simulator/crates/sim-core/src/lib.rs:71-83,127-155,525-533",
+      "holds": true,
+      "note": "VehicleParams is serialized within the simulation configuration. The class values are car, van, truck and tractor_unit."
+    },
+    {
+      "claim": "The existing Look and vehicle exports support the proposed schema without another logical input or inventory.",
+      "where": "driving-simulator/crates/sim-core/src/input.rs:45-72, driving-simulator/crates/sim-core/src/vehicle/mod.rs:11-20, driving-simulator/crates/sim-core/src/lib.rs:33-54, project/specs/SPEC-sim-vehicles.md:238-248,826-838,1161-1170",
+      "holds": true,
+      "note": "The six existing values include the three mirror looks. VehicleClass and the new record types need the proposed re-exports."
+    },
+    {
+      "claim": "Parsing, simulation creation and snapshot restoration converge on the existing vehicle validation path.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params.rs:293-355,379-412,567-581, driving-simulator/crates/sim-core/src/lib.rs:149-155,260-266,319-348,535-540",
+      "holds": true,
+      "note": "The existing path checks the drawing tables together and validates restored configuration before accepting it. Sim::restore assigns only after successful reconstruction."
+    },
+    {
+      "claim": "Keeping the existing eye-in-outline and opaque-part checks is sufficient to check the eye in both frames.",
+      "where": "driving-simulator/crates/sim-core/src/drawn.rs:330-374,385-405,421-427,439-468, driving-simulator/crates/sim-core/src/vehicle/params.rs:567-576, project/specs/SPEC-sim-vehicles.md:255-265",
+      "holds": false,
+      "note": "check_eye operates on the file-frame description. check_placed checks finiteness only. I reproduced a case using the current f32 expressions where an eye strictly outside a raw trim box is strictly inside the placed box."
+    },
+    {
+      "claim": "The eye translation can be extracted into a plain-number placement function without introducing an upward dependency.",
+      "where": "driving-simulator/crates/sim-core/src/drawn.rs:187-205,376-428, driving-simulator/crates/sim-core/src/vehicle/params.rs:490-528,545-564, driving-simulator/crates/sim-core/tests/drawn_alone.rs:33-60,83-103, docs/driving-simulator/modules.md:164-210",
+      "holds": true,
+      "note": "The expression is exactly [x, y-height, origin+z]. Keeping mirror validation and Look in vehicle preserves the drawing leaf's enforced isolation. The drawing leaf also forbids sqrt."
+    },
+    {
+      "claim": "The proposed mirror axes, finite geometry checks and strict reflecting-side test follow the cabin specification.",
+      "where": "project/specs/SPEC-sim-vehicles.md:238-265, driving-simulator/crates/sim-core/src/fmath.rs:1-5",
+      "holds": true,
+      "note": "The cross-product construction gives the projected upright direction. The specification states no numerical maximum height, distance or minimum angle away from vertical. The proposed checks should remain deterministic at the transmitted precision."
+    },
+    {
+      "claim": "The sedan, manual and three-axle fixture changes, expected placements and provenance agree with the approved examples.",
+      "where": "project/specs/SPEC-sim-vehicles.md:216-221,267-271,347-366,434-463, driving-simulator/data/vehicles/sedan.toml:5-38,59,110-132, driving-simulator/crates/sim-core/tests/vehicles/manual.toml:6-27,44,67-107, driving-simulator/crates/sim-core/tests/vehicles/three-axle.toml:9-26,43,60,114-142,151-181",
+      "holds": true,
+      "note": "I recalculated the origins as approximately 0.27 m and 0.23 m. All listed placed eyes and mirror centres agree within the stated tolerance. The manual shares the sedan geometry and retains a distinct drivetrain. The truck has two variants."
+    },
+    {
+      "claim": "The existing parser, damaged-snapshot and provenance tests are appropriate extension points.",
+      "where": "driving-simulator/crates/sim-core/src/vehicle/params_tests.rs:64-68,100-149,420-425,556-589,674-689,791-896,898-938, driving-simulator/crates/sim-core/tests/data_provenance.rs:9-53, driving-simulator/data/scenarios/manual-move-off.toml:16-25",
+      "holds": true,
+      "note": "The current provenance test scans five shipped data folders, excluding both test fixtures. The existing plural mirrors rejection remains relevant. The manual scenario already records a centre-mirror look."
+    },
+    {
+      "claim": "The current welcome omits class and mirrors, the traffic kind is separate, and state updates carry dynamic data.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:102-112,231-249,284-300,359-397, driving-simulator/crates/sim-server/src/convert.rs:37-45,75-84,138-172,325-370",
+      "holds": true,
+      "note": "VehicleInfo contains the name, outline, axles, parts, lamps and one eye. The existing look conversion can be reused. No new state or input field is necessary."
+    },
+    {
+      "claim": "The proposed bridge submodule and model comparison fit the existing bridge lifetime and camera-transfer mechanism.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:31-47,85-94,113-129,399-405,442-515,1064-1085,1240-1306, driving-simulator/game/main.gd:301-320, driving-simulator/game/tests/vehicle_model.gd:52-81,151-218,259-317",
+      "holds": true,
+      "note": "Explicit stop and the beginning of a new start clear the welcome. The game compares the drawing, transfers the camera and frees the previous model. The mirror indices are 2, 3 and 4. The proposed cab.rs is absent."
+    },
+    {
+      "claim": "The host already uses the welcome conversion for compatibility, ignores names, accepts engine changes and checks candidates before replacing the drive.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:103-141,201-246,324-397,400-415, driving-simulator/crates/sim-server/tests/axles.rs:105-192, driving-simulator/crates/sim-server/tests/replay.rs:271-309",
+      "holds": true,
+      "note": "A class-only edit currently escapes the comparison. The proposed separate class and mirror diagnostics preserve the existing dimensions cases. Refusal precedes state, pending-control and epoch replacement."
+    },
+    {
+      "claim": "Class-specific effective observation groups cannot yet be demonstrated within one preset.",
+      "where": "driving-simulator/crates/sim-core/src/rules.rs:130-138,161-172, driving-simulator/data/rules/presets/default.toml:21,36-43, project/specs/SPEC-sim-vehicles.md:802-838,1000-1006, project/tasks/T-2222.md:13-16,59-66",
+      "holds": true,
+      "note": "There is one six-manoeuvre table. The proposed van/truck pair will have equal default requirements and car/van will differ once [T-2222](http://127.0.0.1:4400/t/T-2222) lands. That task depends on this one."
+    },
+    {
+      "claim": "Seat limits and interior geometry, class selection, and welcome-based explanations belong to subsequent tasks.",
+      "where": "project/tasks/T-2259.md:69-71, project/tasks/T-2260.md:13-14,60-69, project/tasks/T-2261.md:13-15,59-66, project/specs/SPEC-sim-vehicles.md:889-904,1159-1170",
+      "holds": true,
+      "note": "The split with [T-2260](http://127.0.0.1:4400/t/T-2260) and [T-2261](http://127.0.0.1:4400/t/T-2261) is consistent. The present task still owns validation of the default eye and mirrors."
+    },
+    {
+      "claim": "The current protocol, snapshot, preset, replay and checkpoint versions are 13, 11, 6, 6 and 3. Only the first two layouts change here.",
+      "where": "driving-simulator/crates/sim-protocol/src/codec.rs:8-19,46-63, driving-simulator/crates/sim-protocol/src/lib.rs:702-755,876-897, driving-simulator/crates/sim-core/src/snapshot.rs:9-19,97-141, driving-simulator/crates/sim-core/src/replay.rs:24-32, driving-simulator/crates/sim-server/src/checkpoint.rs:11-25, driving-simulator/data/rules/presets/default.toml:21, project/specs/SPEC-sim-vehicles.md:922-935",
+      "holds": true,
+      "note": "Protocol 14 and snapshot 12 are currently available. The outer formats embed snapshot bytes. Explicit refusal without migration is specified. The protocol diagnostic contains a literal 13."
+    },
+    {
+      "claim": "The simulation build ID excludes protocol-only and vehicle-data changes.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-65",
+      "holds": true,
+      "note": "The hash covers sim-core and road-network sources and manifests, workspace manifest and lock, build script and compiler version. An edit to an inline test under sim-core/src also changes this ID."
+    },
+    {
+      "claim": "The projected postcard payload increases are consistent with the proposed layout.",
+      "where": "driving-simulator/crates/sim-protocol/src/lib.rs:102-112,284-300, driving-simulator/crates/sim-core/src/snapshot.rs:83-93, driving-simulator/crates/sim-core/src/lib.rs:64-66, driving-simulator/crates/sim-core/src/replay.rs:24-32",
+      "holds": true,
+      "note": "Eight f32 values and one small enum give 33 bytes per mirror. The expected sedan welcome increase is 101 bytes, with saved cab increases of 100 and 67 bytes for three and two mirrors. Twelve recurring frames per minute imply about 1,200 additional sedan payload bytes. Actual encoded totals require measurement."
+    },
+    {
+      "claim": "The recorder has a 32 MiB policy with a newest-interval exception, and replay verification reruns recorded inputs.",
+      "where": "driving-simulator/crates/sim-server/src/host.rs:28-34, driving-simulator/crates/sim-core/src/replay.rs:146-150,296-330,396-435, driving-simulator/crates/sim-server/src/host_tests.rs:253-277, driving-simulator/crates/sim-server/tests/recording.rs:92-159,162-243",
+      "holds": true,
+      "note": "Verification runs through the last key frame. The ignored release measurement supplies the quiet and traffic-enabled recording, eviction, retention and loading figures."
+    },
+    {
+      "claim": "The three prebuilt tests give the reported baseline byte counts.",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:566-658, driving-simulator/crates/sim-core/tests/drawn.rs:107-142, driving-simulator/crates/sim-core/src/replay.rs:448-498",
+      "holds": true,
+      "note": "I reran the three existing debug test binaries. They passed with VehicleInfo sizes 434 and 1,651 bytes, snapshots 2,655 and 2,561 bytes, a 94-byte difference, a 2,642-byte first key frame and a 12,175-byte replay. The large description fixes the encoded name at 13 bytes."
+    },
+    {
+      "claim": "The listed untouched-baseline tests provide both key-frame lengths and directly comparable absolute snapshot sizes after the planned preset change.",
+      "where": "project/reviews/T-2259/plan-1.md:107,132,165-181, driving-simulator/crates/sim-core/src/replay.rs:468-498, driving-simulator/crates/sim-core/tests/drawn.rs:110-141, driving-simulator/crates/sim-core/tests/common/mod.rs:11-12,54-62, driving-simulator/crates/sim-core/src/lib.rs:71-83,127-130,525-533",
+      "holds": false,
+      "note": "The replay test prints only key_frames[0]. The drawing test currently serializes the default preset. Switching to a shoulder-only preset changes the serialized configuration independently of the mirror payload."
+    },
+    {
+      "claim": "There are 38 scenario drives and 27 historical baseline entries. The baseline helper writes derived files beside itself.",
+      "where": "project/reviews/T-2151/baseline/baseline.py:24-98, project/reviews/T-2151/baseline/drives.tsv:1-28, driving-simulator/crates/sim-server/src/bin/sim-headless.rs:64-104,120-177, driving-simulator/data/scenarios/",
+      "holds": true,
+      "note": "I ran all 38 with the existing sim-headless binary and --check, holding output in memory. All passed. All 27 historical drives matched their archived first five columns and final ticks. The helper's compare function itself omits the final_tick field."
+    },
+    {
+      "claim": "The planned game checks have existing scenes, supported arguments and separate ordinary and test-support bridge builds.",
+      "where": "driving-simulator/run.sh:20-29,39-70, driving-simulator/game/tests/vehicle_model.tscn:3-6, driving-simulator/game/tests/vehicle_model.gd:22,553, driving-simulator/game/tests/route_display_queries.gd:1-8,124-158, driving-simulator/game/tests/picture_output.gd:1-9,24-58, docs/driving-simulator/sim-game/checks.md:43-139, docs/driving-simulator/sim-game/screen-checks.md:27-46",
+      "holds": true,
+      "note": "The vehicle-model scene already exists and should be extended. The files-only picture check supports headless execution. Full pictures require a window. Both bridge builds replace the same library."
+    },
+    {
+      "claim": "The proposed data flow preserves the local-player authority and introduces no new asset, script or personal-data channel.",
+      "where": "project/specs/SPEC-sim-vehicles.md:1141-1170, driving-simulator/crates/godot-bridge/src/lib.rs:1237-1306, driving-simulator/crates/sim-server/src/tcp.rs:13-39",
+      "holds": true,
+      "note": "The proposed additions are static typed values. The simulation remains responsible for validation and verdicts. The file and saved-state decoding paths still need bounded handling of the new sequence."
+    },
+    {
+      "claim": "All eleven documentation sizes and the 20,000-character budget are correct.",
+      "where": "project/reviews/T-2259/plan-1.md:235-251, project-tracker/packages/core/src/docshape.ts:39,832-849, project-tracker/packages/core/src/markdown.ts:14-21",
+      "holds": true,
+      "note": "I recomputed all eleven counts using pageSize after frontmatter removal. Every count matched, including 19,930 characters for the [system model](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/system-model.md)."
+    },
+    {
+      "claim": "All 75 listed SHA-256 prefixes still identify the current checkout.",
+      "where": "project/reviews/T-2259/plan-1.md:241-251,274-346, project/tasks/T-2327.md:6,72",
+      "holds": false,
+      "note": "All 75 matched initially. On the final recheck 74 matched. The related task record changed from f1c609e0f98e0a98 to 7a8726ba8f0fdaa4 as it entered review. All listed simulator source, fixture and documentation hashes still matched."
+    }
+  ],
+  "disagreements": [
+    "The plan leaves a required placed-eye check uncovered. [SPEC-sim-vehicles](http://127.0.0.1:4400/specs/SPEC-sim-vehicles) lines 255–265 require the eye to remain within the outline and clear of opaque parts in both frames, including on restore. The existing check_placed at driving-simulator/crates/sim-core/src/drawn.rs:439–468 tests finiteness only. I reproduced the problem with the sedan and an additional opaque trim box from [-0.5, 1.0, -1.93] to [-0.3, 1.3, 0.27999997]. The raw eye is beyond its rear face. Following the current f32 placement arithmetic gives eye z = 0.5500000715 and rear face z = 0.5500001907, putting the eye strictly inside the placed box on all three axes. Explicitly validate the default eye against the actual placed outline and opaque parts, retaining inset handling and the specified no-cab fallback. Add this rounding case to parser, configuration and restore tests. No seat-travel or interior implementation is needed here.",
+    "The measurement sequence cannot produce the promised before-and-after evidence as written. driving-simulator/crates/sim-core/src/replay.rs:487–498 prints only the first of the two key frames, and the drawing measurement at tests/drawn.rs:110–141 will change its serialized preset as part of the task. Specify an untouched initial capture followed by a measurement-only pass on the old layout that obtains both key-frame lengths and uses the same shoulder-only preset as the new-layout measurement. Use a probe outside sim-core/src where practical to preserve the build ID. Compare matched configurations and report payload, checksum and other header changes separately."
+  ],
+  "missing": [
+    "Make the three-mirror allocation bound executable. VehicleParams::from_toml at driving-simulator/crates/sim-core/src/vehicle/params.rs:293–305 and snapshot decoding at src/snapshot.rs:119–141 deserialize before semantic validation. Specify bounded sequence decoding or an equivalent guard that does not reserve from an unchecked count, retaining the check_unit count check for direct configurations. Test a fourth entry and an oversized declared count in a checksummed snapshot.",
+    "Record the deferred effective-group assertion explicitly against [T-2222](http://127.0.0.1:4400/t/T-2222). I accept the proposed sequencing because class rules are excluded here. Keep the class-only refusal matrix on the default preset as well as controlled test presets, so the existing cases exercise both group relationships when class selection lands. Two different presets cannot establish different class-selected groups within a single preset today.",
+    "Add an explicit comparison of final_tick from the raw before-and-after outputs. project/reviews/T-2151/baseline/baseline.py:83–98 compares the path and fault columns but omits the final line containing final_tick and state_hash.",
+    "Include a failed-start bridge test after a successful start. Assert that the previous class and mirrors cannot be read after the failed start, alongside the planned stop, restart and dictionary-mutation checks.",
+    "Keep the delegated Claude review distinct from the tracker implementation review required by [the review procedure](http://127.0.0.1:4400/docs/page?file=docs/tooling/reviews.md), lines 37–55. Record the scoped implementation review and its evidence before owner handoff."
+  ],
+  "risks": [
+    "Exact ordered equality means a reordered mirror list or a positively rescaled normal can invalidate a recording despite unchanged optical geometry. This is consistent with the existing whole-description comparison. Pin the intended result with explicit tests and document it.",
+    "The normal and mirror rectangle checks must remain in vehicle. Moving normalization into drawn.rs would violate its enforced arithmetic and dependency restrictions. Check corner representability after conversion back to f32 in both frames.",
+    "The 32 MiB recorder budget counts held history and has a newest-interval exception. Report actual retained ticks and file sizes independently. The 1,200-byte estimate covers recurring sedan payload growth only.",
+    "Concurrent simulator work can change the protocol, snapshot version, binary, documentation headroom and test results. Refresh the hashes and capture the fresh baseline after the exclusive window. The existing binaries used in this review are corroborating evidence only.",
+    "The work log for [T-2327](http://127.0.0.1:4400/t/T-2327) at project/work/T-2327.md:22 reports intermittent controls replay failures. Establish the baseline outcome and distinguish any existing timing failure from a regression introduced by this task."
+  ]
+}

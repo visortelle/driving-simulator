@@ -1,0 +1,76 @@
+# Recorded drive with faults: "parallel". The drive of parallel-clean.toml, but the second arc (full left lock)
+# starts at tick 1466 instead of 1476 and lasts 170 ticks instead of 180, and the rows after it come 20 ticks early:
+# the rear swings less far toward the kerb, so the car ends parallel with it, inside the space and touching nothing,
+# but about 0.5 m from it when the selector goes into P (far_from_kerb).
+# Run: sim-headless data/scenarios/parallel-far.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/parallel.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1800
+expect_faults = ["far_from_kerb"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 1025
+brake = 0.6
+
+[[input]]
+tick = 1100
+brake = 0.6
+press = ["reverse"]
+look = "centre_mirror"
+
+[[input]]
+tick = 1140
+brake = 0.6
+look = "right_shoulder"
+
+[[input]]
+tick = 1180
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1340
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1466
+throttle = 0.12
+steer = -1.0
+
+[[input]]
+tick = 1636
+throttle = 0.0
+
+[[input]]
+tick = 1650
+brake = 0.6
+
+[[input]]
+tick = 1710
+brake = 0.6
+press = ["park"]

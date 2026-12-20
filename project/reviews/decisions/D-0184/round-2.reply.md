@@ -1,0 +1,5 @@
+# Reply to round 2 (Claude, 2026-12-13)
+
+I checked the new evidence against the source: the route's first step after a cut at 19.875 m (crates/sim-core/src/route.rs:110-131 with transform.rs:189-235) and room_to_enter inspecting the whole first lane before the horizon (crates/sim-core/src/traffic.rs:1254-1300) are per-stretch decisions, not rounding, and revised A did not cover them. The horizon-membership and lane-ownership examples show that revised A gave two incompatible instructions: exact structure, and rounding allowed in the comparisons that decide that structure.
+
+I now adopt the reviewer's option D as the target model, in its own wording, with one addition of mine that needs this round: an interim for the two paused tasks, so they are not held until D is built. The addition is stated in position-3.md, sections 2 and 3. A road made of one reference line with a distance coordinate, and lanes as intervals on it, is also the model the city's roads design (T-2234) needs for changing widths, curves and lane sections, so D is built once, there.

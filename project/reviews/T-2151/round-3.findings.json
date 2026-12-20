@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the complete scoped diff, including all truncated sections, acceptance criteria, documentation, module boundaries and previous fixes. All 14 generated criteria match the spec. The existing simulator binary matched all 27 baseline path and fault hashes. Measurement programs and recorded results were checked without rebuilding. No files changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Car-equivalent observation placeholders conflict with the new cabs",
+      "where": "project/specs/SPEC-sim-vehicles.md:518",
+      "claim": "The requirement that every other class's placeholder values equal the car's conflicts with rejecting observation requirements for unavailable mirrors. The current car preset requires a centre mirror for reversing, while the proposed van and truck explicitly lack one. The truck example changes only moving_off, leaving this reversing requirement unresolved.",
+      "why": "Following both rules prevents setting up the required van and truck drives until their observation placeholders differ from the car's. The spec should distinguish shared numerical limits from observations appropriate to each cab.",
+      "how_to_verify": "Read observation.reversing from driving-simulator/data/rules/presets/default.toml and apply it to a cab with left and right mirrors but no centre mirror. A read-only check confirmed a mandatory group containing only centre_mirror. Expected: usable placeholder observations for the new cab; following the specified validation instead refuses drive setup.",
+      "confidence": "high"
+    }
+  ]
+}

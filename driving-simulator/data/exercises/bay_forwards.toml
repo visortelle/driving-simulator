@@ -1,0 +1,45 @@
+# Exercise "bay_forwards": park forwards in a bay of a row of seven, from the aisle in front of them. The bays are
+# 3.0 m apart (2.85 m between the lines) and 5.35 m deep, wider than many real car parks: a first exercise. Cars
+# stand in the second bay on each side of the target. Read by sim-core (Exercise); the format is described in
+# crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south; heading 0 faces north, 90 faces east.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grade: D, every value; D = a choice of
+# this project's design (an invented place or exercise), not a claim about the world.
+
+key = "bay_forwards"
+speed_limit_kmh = 10.0
+# In the aisle, 7.5 m in front of the bays: room for the sedan's turning circle (about 11 m).
+start = { x_m = 8.0, z_m = 17.5, heading_deg = 90.0 }
+# No other drivers on the training ground.
+traffic = "none"
+# Turning into the bay needs a look in the mirror on that side and the indicator, shown for its minimum before
+# the wheels pass the turn angle.
+observe_turns = true
+signal_turns = true
+
+# Lines 0.15 m wide between the bays (x = 20, 23, ... 41) and along their back.
+lines = [
+    { x0 = 19.925, z0 = 25.0, x1 = 20.075, z1 = 30.5 },
+    { x0 = 22.925, z0 = 25.0, x1 = 23.075, z1 = 30.5 },
+    { x0 = 25.925, z0 = 25.0, x1 = 26.075, z1 = 30.5 },
+    { x0 = 28.925, z0 = 25.0, x1 = 29.075, z1 = 30.5 },
+    { x0 = 31.925, z0 = 25.0, x1 = 32.075, z1 = 30.5 },
+    { x0 = 34.925, z0 = 25.0, x1 = 35.075, z1 = 30.5 },
+    { x0 = 37.925, z0 = 25.0, x1 = 38.075, z1 = 30.5 },
+    { x0 = 40.925, z0 = 25.0, x1 = 41.075, z1 = 30.5 },
+    { x0 = 19.925, z0 = 30.35, x1 = 41.075, z1 = 30.5 },
+]
+
+# 1.8 by 4.4 m, in bays 1 and 5 (counted from 0 in the west).
+parked_cars = [
+    { x0 = 23.6, z0 = 25.7, x1 = 25.4, z1 = 30.1 },
+    { x0 = 35.6, z0 = 25.7, x1 = 37.4, z1 = 30.1 },
+]
+
+# Bay 3: between the lines at x = 29 and x = 32, from the open front to the back line; nose in (facing south),
+# within 20 degrees.
+[goal.park]
+bay = { x0 = 29.075, z0 = 25.0, x1 = 31.925, z1 = 30.35 }
+facing = { heading_deg = 180.0, tolerance_deg = 20.0 }

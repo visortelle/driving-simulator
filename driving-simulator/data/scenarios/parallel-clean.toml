@@ -1,0 +1,77 @@
+# Recorded drive, clean: "parallel". With the brake held: D, a look in the centre mirror, then over the left
+# shoulder; creep north past the rear parked car and stop alongside the front one; R with the brake held and, still
+# standing, a look in the centre mirror and over the right shoulder (a look taken once the car moves is too late);
+# reverse at full right lock (the rear swings toward the kerb), then at full left lock until parallel with the
+# kerb; stop in the space; P. Must raise no fault and finish.
+# Run: sim-headless data/scenarios/parallel-clean.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/parallel.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1800
+expect_faults = []
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 1025
+brake = 0.6
+
+[[input]]
+tick = 1100
+brake = 0.6
+press = ["reverse"]
+look = "centre_mirror"
+
+[[input]]
+tick = 1140
+brake = 0.6
+look = "right_shoulder"
+
+[[input]]
+tick = 1180
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1340
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1476
+throttle = 0.12
+steer = -1.0
+
+[[input]]
+tick = 1656
+throttle = 0.0
+
+[[input]]
+tick = 1670
+brake = 0.6
+
+[[input]]
+tick = 1730
+brake = 0.6
+press = ["park"]

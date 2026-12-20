@@ -1,0 +1,67 @@
+# The game's controls: one row per control, in the order in which the Controls page of the settings shows them. Read by
+# game/controls.gd, which holds every control in the engine's input map: on the inputs given here, or on those the
+# player gave it on the Controls page, which are kept in user://settings.json. Checked by
+# crates/sim-core/tests/texts.rs, which also asks for the controls' texts in data/text/texts.csv, and in the running
+# game by game/tests/controls.gd.
+#
+# Columns:
+# action names the control: in the input map, in the player's file and in its text, control.ACTION. One that starts
+#   with ui_ is the engine's own, for its menus: the game adds the gamepad input given here where the engine has none,
+#   and leaves the engine's keys as they are.
+# group is the heading the row stands under, whose text is control.group.GROUP; the rows of a group stand together.
+# kind is button, for a control that is pressed or held, by a key or a gamepad button; or axis, for one that is pushed
+#   further or less, by a key, a gamepad button, or one way of a stick or a trigger.
+# keys are its keys, by the engine's names, separated by semicolons.
+# pad is its gamepad input, by its name in game/controls.gd: a button (a, dpad_up), or one way of a stick or a trigger
+#   (left_x+, trigger_right+).
+# pair, on an axis, is the control on the other way of the same stick: one way given to either of the two gives the
+#   other the opposite way.
+# fixed is empty for a control the player can change; otherwise it is why not, whose text is control.fixed.FIXED.
+# in_list is yes for a command that serves the open fault list, which may not take an input the list moves or chooses
+#   with; empty otherwise.
+# A new control is a new row here, its text, and the code that reads its action; the Controls page shows it with no
+# change to its own code (docs/driving-simulator/sim-game/controls.md).
+#
+# Source: ignition and starter by design for T-2205. The others are the game's original inputs
+#   (game/main.gd on 2026-12-08).
+# Licence: values written for this project.
+# Date: 2026-12-14
+# Grade: D, every value: a design choice (the grades are defined in docs/driving-simulator/system-model.md).
+action,group,kind,keys,pad,pair,fixed,in_list
+accelerate,driving,axis,W;Up,trigger_right+,,,
+brake,driving,axis,S;Down,trigger_left+,,,
+steer_left,driving,axis,A;Left,left_x-,steer_right,,
+steer_right,driving,axis,D;Right,left_x+,steer_left,,
+handbrake,driving,button,Space,a,,,
+selector_up,gears,button,R,dpad_up,,,
+selector_down,gears,button,F,dpad_down,,,
+ignition,gears,button,Y,right_stick,,,
+starter,gears,button,U,left_stick,,,
+indicate_left,lights,button,Q,left_shoulder,,,
+indicate_right,lights,button,E,right_shoulder,,,
+hazard,lights,button,H,dpad_left,,,
+lights,lights,button,L,x,,,
+wipers,lights,button,I,dpad_right,,,
+horn,lights,button,G,b,,,
+look_left_shoulder,looks,button,Z,,,,
+look_left_mirror,looks,button,X,,,,
+look_centre_mirror,looks,button,C,,,,
+look_right_mirror,looks,button,V,,,,
+look_right_shoulder,looks,button,B,,,,
+look_stick_left,looks,axis,,right_x-,look_stick_right,,
+look_stick_right,looks,axis,,right_x+,look_stick_left,,
+look_stick_up,looks,axis,,right_y-,look_stick_back,,
+look_stick_back,looks,axis,,right_y+,look_stick_up,,
+change_view,looks,button,O,y,,,
+reset,drive,button,Backspace,,,,yes
+fault_list,drive,button,Tab,start,,,yes
+save_replay,drive,button,K,,,,yes
+play_replay,drive,button,P,,,,yes
+take_over,drive,button,T,,,,yes
+exercise_number,drive,button,0;1;2;3;4;5;6;7;8;9,,,number,
+back,menu,button,Escape,back,,back,yes
+ui_up,menu,button,,dpad_up,,menu,
+ui_down,menu,button,,dpad_down,,menu,
+ui_left,menu,button,,dpad_left,,menu,
+ui_right,menu,button,,dpad_right,,menu,
+ui_accept,menu,button,,a,,menu,

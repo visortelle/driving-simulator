@@ -1,0 +1,22 @@
+# Start the sedan in P, check the mirror and shoulder, drive away and stop.
+# Run: sim-headless data/scenarios/engine-start.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+engine = "off"
+ticks = 600
+expect_faults = []
+expect_finished = false
+
+input = [
+  { tick = 0, brake = 1.0 },
+  { tick = 30, brake = 1.0, press = ["ignition"] },
+  { tick = 60, brake = 1.0, starter = true },
+  { tick = 120, brake = 1.0, press = ["drive"], look = "centre_mirror" },
+  { tick = 160, brake = 1.0, look = "left_shoulder" },
+  { tick = 200, throttle = 0.5 },
+  { tick = 380, brake = 0.3 },
+]

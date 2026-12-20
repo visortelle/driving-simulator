@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the scoped changes against the base, contracts, documentation and earlier findings. Verified unchanged production bodies, preserved public paths, build-id coverage, module sizes and all 31 saved drive comparisons. Existing boundary-test binaries pass; workspace tests were checked through their recorded output. Found one regression in boundary enforcement; no new runtime, performance or authorization issue.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "test-gap",
+      "title": "Included source bypasses the dependency guard again",
+      "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:82",
+      "claim": "The dependency check scans only the two named files, while the standalone compilation accepts their included modules with all sim-core dependencies available. This reopens round 1's unscanned-source class: adding `#[path = \"profile.rs\"] mod imported_profile;` to traffic_data.rs imports the profile and road_network without either checker rejecting it.",
+      "why": "The data module can acquire forbidden dependencies while its boundary checks remain green, contrary to its contract and the documented enforcement guarantee.",
+      "how_to_verify": "In an isolated test fixture, append that module declaration to traffic_data.rs and run the three boundary test targets. Expected: rejection because the data must know neither the profile nor road network. Observed: the scanner finds no forbidden name; an in-memory compiler probe resolves the inclusion and emits MIR, although final compilation was blocked by the read-only filesystem. Check included sources recursively or restrict the standalone crate's actual dependencies.",
+      "confidence": "high"
+    }
+  ]
+}

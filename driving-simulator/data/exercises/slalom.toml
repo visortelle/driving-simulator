@@ -1,0 +1,35 @@
+# Exercise "slalom": five cones in a line 12 m apart; pass the first on its west side (your left, driving north),
+# the next on its east side, and so on, then cross the finish line. Read by sim-core (Exercise); the format is
+# described in crates/sim-core/src/exercise.rs. Metres and degrees; x east, z south; heading 0 faces north.
+#
+# Provenance (development-plan.md, "Every number has a source"). Source: chosen for this project's design, an
+# exercise invented for the invented training ground. Licence: values written for this project. Date: 2026-11-16
+# (PROGRESS.md, slice 2, steps 2 to 4), its traffic 2026-12-07 (T-2101). Grades: D, every value but the cones'
+# radius; C, the cones' radius, an estimate of a common cone's base, checked against no standard. C = an estimate,
+# or tuned to meet a target the file names and checked by the test it names; D = a choice of this project's design
+# (an invented place or exercise), not a claim about the world.
+
+key = "slalom"
+speed_limit_kmh = 25.0
+start = { x_m = 80.0, z_m = 78.0, heading_deg = 0.0 }
+# No other drivers on the training ground.
+traffic = "none"
+
+# Standard 0.7 m cones with a 0.36 m base. Their radius is grade C (the header), their places D.
+cones = [
+    { x = 80.0, z = 64.0, r = 0.18 },
+    { x = 80.0, z = 52.0, r = 0.18 },
+    { x = 80.0, z = 40.0, r = 0.18 },
+    { x = 80.0, z = 28.0, r = 0.18 },
+    { x = 80.0, z = 16.0, r = 0.18 },
+]
+
+# The lane's edges, for orientation.
+markings = [
+    { x0 = 73.85, z0 = 6.0, x1 = 74.0, z1 = 82.0 },
+    { x0 = 86.0, z0 = 6.0, x1 = 86.15, z1 = 82.0 },
+]
+
+[goal.slalom]
+pass = ["west", "east", "west", "east", "west"]
+finish = { x0 = 74.0, z0 = 6.0, x1 = 86.0, z1 = 6.3 }

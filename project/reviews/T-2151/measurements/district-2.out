@@ -1,0 +1,171 @@
+warning: Git tree '<repository>' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+   Compiling sim-core v0.1.0 (<copy>/crates/sim-core)
+    Finished `release` profile [optimized] target(s) in 6.27s
+     Running tests/swept_path.rs (<copy>/target/release/deps/swept_path-0a85c65a17c0cb2e)
+
+running 1 test
+
+The district measurement of T-2151 (README.md): 47 lanes, 62 junction paths in 11 junctions, fingerprint c8d40bfd0edbb880
+lane sides: {"Broken to a lane the other way": 22, "Broken to a lane the same way": 20, "None to the kerb": 36, "Solid to a lane the other way": 12, "Solid to a lane the same way": 4}; lines that differ by the side they are seen from: 0
+lane widths: {"3.25"}; lane lengths, shortest three: [40.0, 40.0, 40.0]
+
+DC, the two tests over the recorded drives of the district:
+  district-kerb                   870 rows; recorded [(276, "left_carriageway")]; the program's tests [(276, "left_carriageway")]  ok
+  district-main-road-clean       1000 rows; recorded []; the program's tests []  ok
+  district-no-entry              1475 rows; recorded []; the program's tests []  ok
+  district-no-indicator          1160 rows; recorded []; the program's tests []  ok
+  district-no-mirror             1160 rows; recorded []; the program's tests []  ok
+  district-red-light             2800 rows; recorded []; the program's tests []  ok
+  district-route-clean          16130 rows; recorded []; the program's tests []  ok
+  district-solid-line            1055 rows; recorded [(359, "solid_line_crossed")]; the program's tests [(359, "solid_line_crossed")]  ok
+  district-speeding              1655 rows; recorded []; the program's tests []  ok
+  district-stop-sign             1630 rows; recorded []; the program's tests []  ok
+  district-wrong-lane            1200 rows; recorded []; the program's tests []  ok
+  district-wrong-way             1055 rows; recorded []; the program's tests []  ok
+DC HOLDS: junction paths the recorded drives took with no outline fault: {1, 5, 9, 12, 21, 32, 34, 43, 47, 49, 56, 57, 60}
+
+D0 sedan (wheelbase 2.7 m, lock 35 degrees, tightest arc of the rear axles' middle 3.86 m): searched in 0 s on 6 threads
+  of 62 paths: 62 clean in its own lanes, 0 clean across a line that is not solid, 0 with no clean way found
+    Straight: 30 / 0 / 0
+    Left: 16 / 0 / 0
+    Right: 16 / 0 / 0
+  the route's 10 paths: 10 / 0 / 0
+  D0 HOLDS: paths a recorded drive took clean for which the search found no clean way: []
+
+D1 small hatchback (wheelbase 2.5 m, lock 38 degrees, tightest arc of the rear axles' middle 3.20 m): searched in 0 s on 6 threads
+  of 62 paths: 62 clean in its own lanes, 0 clean across a line that is not solid, 0 with no clean way found
+    Straight: 30 / 0 / 0
+    Left: 16 / 0 / 0
+    Right: 16 / 0 / 0
+  the route's 10 paths: 10 / 0 / 0
+
+D2 delivery van (wheelbase 3.65 m, lock 40 degrees, tightest arc of the rear axles' middle 4.35 m): searched in 0 s on 6 threads
+  of 62 paths: 62 clean in its own lanes, 0 clean across a line that is not solid, 0 with no clean way found
+    Straight: 30 / 0 / 0
+    Left: 16 / 0 / 0
+    Right: 16 / 0 / 0
+  the route's 10 paths: 10 / 0 / 0
+
+D3 rigid truck (wheelbase 5 m, lock 42 degrees, tightest arc of the rear axles' middle 5.55 m): searched in 1 s on 6 threads
+  of 62 paths: 28 clean in its own lanes, 33 clean across a line that is not solid, 1 with no clean way found
+    Straight: 22 / 8 / 0
+    Left: 6 / 10 / 0
+    Right: 0 / 15 / 1
+    no clean way: path 19 (Main road to Mill lane, Right): least overshoot found 0.56 m (off the carriageway and across a solid line), arriving -3.50 m and leaving +0.50 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 0 (North street to West street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 1 (West street to North street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 3 (Main road to North street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 4 (North street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 6 (North street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 8.9 m
+    across a line that is not solid: path 8 (East street to North street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 9 (North street to East street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 10 (Mill lane to West street, Left): the lane it joins begins 9.88 m on and -6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.50 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 11 (Mill lane to West street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 8.9 m
+    across a line that is not solid: path 20 (Cross street to West street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 21 (Cross street to West street, Right, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 22 (West street to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 24 (West street to Cross street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 27 (Cross street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 28 (Cross street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 30 (Cross street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 31 (Cross street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 33 (Main road to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 8.9 m
+    across a line that is not solid: path 35 (Main road to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 8.9 m
+    across a line that is not solid: path 38 (Cross street to East street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 39 (Cross street to East street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 40 (East street to Cross street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 42 (East street to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 44 (South street to West street, Straight): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 45 (West street to South street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+    across a line that is not solid: path 49 (Main road to South street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 52 (Main road to South street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 54 (South street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 55 (South street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 57 (South street to Main road, Left, on the route): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 58 (South street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 60 (East street to South street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 5.6 m
+    across a line that is not solid: path 61 (South street to East street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving -1.00 m right of the lane's middle on an arc of 16.7 m
+  the route's 10 paths: 5 / 5 / 0
+
+D4 tractor unit alone (wheelbase 3.7 m, lock 45 degrees, tightest arc of the rear axles' middle 3.70 m): searched in 0 s on 6 threads
+  of 62 paths: 60 clean in its own lanes, 2 clean across a line that is not solid, 0 with no clean way found
+    Straight: 30 / 0 / 0
+    Left: 15 / 1 / 0
+    Right: 15 / 1 / 0
+    across a line that is not solid: path 10 (Mill lane to West street, Left): the lane it joins begins 9.88 m on and -6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 11 (Mill lane to West street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 3.7 m
+  the route's 10 paths: 10 / 0 / 0
+
+D5 tractor unit with a semi-trailer (wheelbase 3.7 m, lock 45 degrees, tightest arc of the rear axles' middle 3.70 m): searched in 3 s on 6 threads
+  of 62 paths: 22 clean in its own lanes, 34 clean across a line that is not solid, 6 with no clean way found
+    Straight: 22 / 8 / 0
+    Left: 0 / 14 / 2
+    Right: 0 / 12 / 4
+  the largest angle at the hitch on a clean way: 62 degrees
+    no clean way: path 10 (Mill lane to West street, Left): least overshoot found 0.29 m (off the carriageway), arriving -0.25 m and leaving -1.00 m right of the lane's middle on an arc of 7.4 m
+    no clean way: path 11 (Mill lane to West street, Right): least overshoot found 0.36 m (off the carriageway), arriving +0.25 m and leaving -2.50 m right of the lane's middle on an arc of 7.4 m
+    no clean way: path 16 (Main road to Mill lane, Left): least overshoot found 0.76 m (off the carriageway), arriving +3.00 m and leaving +0.25 m right of the lane's middle on an arc of 4.6 m
+    no clean way: path 19 (Main road to Mill lane, Right): least overshoot found 1.92 m (off the carriageway and across a solid line), arriving -3.50 m and leaving -0.50 m right of the lane's middle on an arc of 3.7 m
+    no clean way: path 33 (Main road to Cross street, Right): least overshoot found 0.36 m (off the carriageway and across a solid line), arriving +0.00 m and leaving -2.50 m right of the lane's middle on an arc of 7.4 m
+    no clean way: path 35 (Main road to Cross street, Right): least overshoot found 0.36 m (off the carriageway and across a solid line), arriving +0.00 m and leaving -2.50 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 0 (North street to West street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 1 (West street to North street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 2 (Main road to North street, Left): the lane it joins begins 9.88 m on and -13.12 m to the right of the lane it leaves; arriving -3.50 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 3 (Main road to North street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 4 (North street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 6 (North street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving -1.00 m and leaving -3.50 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 8 (East street to North street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 9 (North street to East street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 20 (Cross street to West street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 21 (Cross street to West street, Right, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 22 (West street to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 24 (West street to Cross street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 27 (Cross street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 28 (Cross street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +1.50 m right of the lane's middle on an arc of 5.9 m
+    across a line that is not solid: path 30 (Cross street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +1.50 m right of the lane's middle on an arc of 5.9 m
+    across a line that is not solid: path 31 (Cross street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 32 (Main road to Cross street, Left, on the route): the lane it joins begins 9.88 m on and -13.12 m to the right of the lane it leaves; arriving -3.50 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 36 (Main road to Cross street, Left): the lane it joins begins 9.88 m on and -13.12 m to the right of the lane it leaves; arriving -3.50 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 38 (Cross street to East street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 39 (Cross street to East street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 40 (East street to Cross street, Left): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 42 (East street to Cross street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 44 (South street to West street, Straight): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 45 (West street to South street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 48 (Main road to South street, Left): the lane it joins begins 9.88 m on and -13.12 m to the right of the lane it leaves; arriving -3.50 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 49 (Main road to South street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 52 (Main road to South street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 53 (Main road to South street, Left): the lane it joins begins 9.88 m on and -13.12 m to the right of the lane it leaves; arriving -3.50 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+    across a line that is not solid: path 54 (South street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 55 (South street to Main road, Left): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +1.50 m right of the lane's middle on an arc of 5.9 m
+    across a line that is not solid: path 57 (South street to Main road, Left, on the route): the lane it joins begins 13.12 m on and -9.88 m to the right of the lane it leaves; arriving +0.00 m and leaving +1.50 m right of the lane's middle on an arc of 5.9 m
+    across a line that is not solid: path 58 (South street to Main road, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -2.00 m right of the lane's middle on an arc of 3.7 m
+    across a line that is not solid: path 60 (East street to South street, Straight, on the route): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving -1.00 m and leaving -2.00 m right of the lane's middle on an arc of 7.4 m
+    across a line that is not solid: path 61 (South street to East street, Straight): the lane it joins begins 9.88 m on and -9.88 m to the right of the lane it leaves; arriving -0.25 m and leaving -0.75 m right of the lane's middle on an arc of 11.1 m
+  the route's 10 paths: 4 / 6 / 0
+
+D6 sedan with a caravan (wheelbase 2.7 m, lock 35 degrees, tightest arc of the rear axles' middle 3.86 m): searched in 0 s on 6 threads
+  of 62 paths: 60 clean in its own lanes, 2 clean across a line that is not solid, 0 with no clean way found
+    Straight: 30 / 0 / 0
+    Left: 15 / 1 / 0
+    Right: 15 / 1 / 0
+  the largest angle at the hitch on a clean way: 58 degrees
+    across a line that is not solid: path 10 (Mill lane to West street, Left): the lane it joins begins 9.88 m on and -6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving +0.00 m right of the lane's middle on an arc of 11.6 m
+    across a line that is not solid: path 11 (Mill lane to West street, Right): the lane it joins begins 6.62 m on and +6.62 m to the right of the lane it leaves; arriving +0.00 m and leaving -0.25 m right of the lane's middle on an arc of 3.9 m
+  the route's 10 paths: 10 / 0 / 0
+
+| | vehicle | clean in its own lanes | clean across a line that is not solid | no clean way found | of those on the route |
+|---|---|---|---|---|---|
+| D0 | sedan | 62 | 0 | 0 | 0 |
+| D1 | small hatchback | 62 | 0 | 0 | 0 |
+| D2 | delivery van | 62 | 0 | 0 | 0 |
+| D3 | rigid truck | 28 | 33 | 1 | 0 |
+| D4 | tractor unit alone | 60 | 2 | 0 | 0 |
+| D5 | tractor unit with a semi-trailer | 22 | 34 | 6 | 0 |
+| D6 | sedan with a caravan | 60 | 2 | 0 | 0 |
+test swept_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+
+exit=0

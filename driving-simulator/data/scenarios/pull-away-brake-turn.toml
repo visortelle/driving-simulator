@@ -1,0 +1,62 @@
+# Scenario for sim-headless: from P into D with the brake held, pull away with the right indicator on and a look in
+# the right mirror, turn right (the turn cancels the indicator), brake to a stop, R, reverse a little, reset, D
+# again, drive on.
+# Each [[input]] holds its pedals, steering, horn and look from its tick until the next one (60 ticks per second);
+# presses and reset act at their tick only.
+# Run: target/debug/sim-headless data/scenarios/pull-away-brake-turn.toml
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/free.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1200
+# The reset at tick 900 starts a new attempt, which keeps only its own faults: moving off again with no look.
+expect_faults = ["observation_moving_off"]
+expect_finished = false
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive", "indicate_right"]
+
+[[input]]
+tick = 1
+throttle = 1.0
+look = "right_mirror"
+
+[[input]]
+tick = 60
+throttle = 1.0
+
+[[input]]
+tick = 300
+throttle = 0.4
+steer = 0.6
+
+[[input]]
+tick = 480
+brake = 1.0
+
+[[input]]
+tick = 700
+brake = 1.0
+press = ["reverse"]
+
+[[input]]
+tick = 701
+throttle = 0.4
+
+[[input]]
+tick = 840
+throttle = 0.0
+
+[[input]]
+tick = 900
+brake = 1.0
+reset = true
+press = ["drive"]
+
+[[input]]
+tick = 901
+throttle = 0.5

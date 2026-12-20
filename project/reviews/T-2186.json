@@ -1,0 +1,42 @@
+{
+  "task": "T-2186",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T18:56Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, documentation changes, build-id generation, and snapshot/replay rejection paths. Checked build-time cost, authorization impact, and module boundaries. Existing compiled binaries passed the new test and the replay build-mismatch test; no files were changed or rebuilt. Found one acceptance-test gap.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "category": "test-gap",
+          "title": "The test checks input names without proving that they affect the build id",
+          "where": "driving-simulator/crates/sim-core/tests/build_id.rs:12",
+          "claim": "The test only examines SIM_BUILD_INPUTS; it never compares generated build ids. Removing add(&compiler, &[]) from build.rs would leave this test passing even though compiler changes would no longer affect the id. Likewise, listing build.rs does not prove its contents affect the hash. Existing rejection tests substitute a foreign id and do not cover this missing acceptance criterion.",
+          "why": "The task explicitly requires evidence that changing either input produces a new id. The current test can remain green while the original compatibility defect returns, allowing recordings from different builds to share an id.",
+          "how_to_verify": "In an isolated fixture, run the real build-id computation twice with identical inputs and assert stability, then vary only build.rs contents and only compiler-version input and assert distinct ids. Verify that a recording carrying the previous id is refused. As a mutation check, omit compiler hashing while retaining its SIM_BUILD_INPUTS entry: the current test would pass, whereas the required regression test must fail.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "With build.rs's hash leaving out the last input, the compiler, while SIM_BUILD_INPUTS still names it (red2-m3.txt, 18:58Z): the_build_id_covers_the_build_script_and_the_compilers_version passed, the gap the finding names, and the new a_new_build_script_or_compiler_gives_a_new_build_id_and_old_snapshots_are_refused failed: another compiler kept the hash. With the real build.rs both pass.",
+          "fix": "build.rs is split into main, inputs(workspace, compiler) and hash(inputs); the hash and SIM_BUILD_INPUTS both come from the one list. tests/build_id.rs compiles build.rs in and runs inputs and hash on a workspace of its own in the temp folder: the same inputs give the same hash, one byte more in build.rs alone or another compiler alone gives another, and a snapshot carrying the id the other compiler gives is refused with SnapshotError::Build naming both builds. Clippy and rustfmt clean; the two pages name the new test."
+        }
+      ],
+      "result": "open"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T18:58Z",
+      "reviewer": "codex gpt-6-astra (high)",
+      "summary": "Reviewed the complete scoped diff, changed documentation, build-id inputs and hashing, snapshot/replay rejection, performance, and module/security impact. Round-one F1 is addressed by the new mutation test. Existing compiled input-list and replay-rejection tests passed. The filesystem-writing mutation test was inspected but not rerun under the read-only restriction. No new findings; no files changed.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

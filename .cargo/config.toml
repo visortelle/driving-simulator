@@ -1,0 +1,10 @@
+# Test-thread stack size for the `server` crate. libtest runs each test on a std::thread whose
+# default stack is ~2 MB; a few of the deepest real-stack e2e futures (large create/connection
+# handlers, and the image codecs in the SPEC-media pipeline) exceed that — and adding the `image`
+# crate's generated code shifted an already-borderline test past the edge. RUST_MIN_STACK raises the
+# default std::thread stack, which libtest test threads use. It does NOT change the server's tokio
+# runtime threads (tokio sizes those from its own default, not RUST_MIN_STACK), so production is
+# unchanged. At the repo root (not awsmdb/server/.cargo) so it's found whether cargo runs from the root
+# with --manifest-path or from within awsmdb/server/. force = true so it reaches the test binary's env.
+[env]
+RUST_MIN_STACK = { value = "16777216", force = true }

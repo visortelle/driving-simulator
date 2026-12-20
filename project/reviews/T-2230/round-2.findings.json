@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed the scoped change against the base revision, contracts, documentation and prior findings. Confirmed the extraction preserves code bodies, public paths and build-id coverage; reproduced the size counts and equality of all 31 saved drives except state hashes. The existing boundary-test binary passes all three tests; recorded workspace results pass. The size-table fix holds, but the boundary guard still misses dependencies introduced through derive attributes. No runtime, performance or authorization regression was found.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "test-gap",
+      "title": "The boundary guard erases dependency paths in Serde attributes",
+      "where": "driving-simulator/crates/sim-core/tests/traffic_modules.rs:130",
+      "claim": "code_of removes every string literal's contents before checking dependencies. Serde attributes can contain executable dependency paths, such as #[serde(default = \"crate::traffic::default_name\")]. Because derive attributes contain no macro invocation ending in !, the round-1 macro guard does not inspect or reject this dependency either.",
+      "why": "traffic_data already derives Deserialize. A field default supplied by the traffic module would create the forbidden upward dependency while the enforcement test passes. This leaves the earlier finding's class incompletely fixed and contradicts the documented guarantee that the data cannot name another crate module.",
+      "how_to_verify": "Add a negative fixture calling problems on `#[derive(serde::Deserialize)] struct Probe { #[serde(default = \"crate::traffic::default_name\")] name: String }` with &DATA. Expect a nonempty result; the current checker returns an empty list. A compiling regression can provide `pub(crate) fn default_name() -> String` in traffic and apply the attribute to TrafficConfig.name: deserialization calls the higher module, but the boundary test still passes.",
+      "confidence": "high"
+    }
+  ]
+}

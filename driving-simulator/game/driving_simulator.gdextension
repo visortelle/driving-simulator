@@ -1,0 +1,13 @@
+; Loads the Rust library built from ../crates/godot-bridge (it defines the SimBridge node).
+; Build it first: ../run.sh does, or `cargo build -p godot-bridge` inside the repository's nix shell.
+
+[configuration]
+
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.7
+reloadable = false
+
+[libraries]
+
+macos.debug = "res://../target/debug/libgodot_bridge.dylib"
+macos.release = "res://../target/release/libgodot_bridge.dylib"

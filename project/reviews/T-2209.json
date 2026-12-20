@@ -1,0 +1,59 @@
+{
+  "task": "T-2209",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-12T06:04Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the complete scoped changes, including both truncated files, against the spec, documentation, module boundaries, authorization and performance requirements. Ran 44 focused Rust tests and the recording measurement using existing binaries; all passed. Inspected the Godot check and saved pictures. This covers the declared driven-vehicle subset; the full every-unit acceptance remains open.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The documented gap threshold excludes a value the parser accepts",
+          "where": "docs/driving-simulator/sim-vehicles/description.md:201",
+          "claim": "The page says gaps of one millimetre or more are refused, but check_cover accepts an exact 1 mm gap.",
+          "why": "Vehicle authors receive an incorrect description of the validation boundary.",
+          "how_to_verify": "Split the sedan's body draw part into two parts with the original y/z extents, ending the left part at x=-0.0005 and starting the right at x=0.0005. Preserve its other tables and call VehicleParams::from_toml. The documentation predicts rejection; the real sim-headless parser accepted it and completed a one-tick drive. A 2 mm gap was rejected.",
+          "confidence": "high"
+        },
+        {
+          "id": "F2",
+          "severity": "low",
+          "category": "docs-mismatch",
+          "title": "The simulation overview retains the previous recording duration",
+          "where": "docs/driving-simulator/sim-core/README.md:88",
+          "claim": "The overview still states 4 hours 44 minutes of quiet-district recording. With the added drawing data, the measured duration is 280.8 minutes, approximately 4 hours 41 minutes, as recording.md now correctly states.",
+          "why": "The overview overstates how much history remains available before the oldest intervals are discarded.",
+          "how_to_verify": "Run sim-server's ignored what_a_recording_costs test in release mode. The existing measurement binary reported the first discarded interval at tick 1,011,000 and a duration of 280.8 minutes, rather than the overview's 284 minutes.",
+          "confidence": "high"
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "F1",
+          "verdict": "confirmed-fixed",
+          "test": "driving-simulator/crates/sim-core/src/vehicle/params_tests.rs::finding_f1_a_gap_of_a_millimetre_is_taken_and_one_of_two_is_refused",
+          "fix": "The test cuts the sedan's body in two along its middle line and reads the file through VehicleParams::from_toml. Written first to the page's words, it failed: accepted a file with halves 1 mm apart. The code takes a gap of 1 mm, as plan 3 asked (within 1 mm), so the words changed, not the check. The refusal bullet of description.md now reads: parts that leave a gap of more than a millimetre in the outline on the ground. The doc comment of check_cover in drawn.rs says gaps of COVER_M at most, and the cover test in drawn_tests.rs is now named the_parts_cover_the_outline_on_the_ground_but_for_a_millimetre. The test stays as the guard: halves 1 mm apart are taken with three parts, halves 2 mm apart are refused by name."
+        },
+        {
+          "id": "F2",
+          "verdict": "confirmed-fixed",
+          "test": "read in docs/driving-simulator/sim-core/README.md:88: 4 hours 44 minutes on the quiet district, against the release run of what_a_recording_costs on 2026-12-12 with this change: the first interval forgotten at tick 1011000, so 280.8 minutes, which recording.md gives as 4 hours 41 minutes",
+          "fix": "The overview now says 4 hours 41 minutes on the quiet district, as recording.md does. A search of docs/driving-simulator and driving-simulator for the figures this change replaced found no other page that still holds one."
+        }
+      ],
+      "result": "clean"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-12T06:15Z",
+      "reviewer": "codex gpt-6-astra (max)",
+      "summary": "Reviewed the scoped changes, including both omitted files and their full diffs, against the spec, documentation, module rules, authorization and performance requirements. Both round-1 fixes hold. Focused Rust tests and the recording measurement passed using existing binaries; inspected the Godot check, saved log and pictures. No new findings for the delivered driven-vehicle subset; the full every-unit acceptance remains open.",
+      "findings": [],
+      "verdicts": [],
+      "result": "clean"
+    }
+  ]
+}

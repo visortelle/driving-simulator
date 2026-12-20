@@ -1,0 +1,76 @@
+# Recorded drive with faults: "parallel". The drive of parallel-clean.toml, but the second arc (full left lock)
+# starts 40 ticks late: the rear swings too far, onto the kerb (kerb_touched); then the car reverses on until it
+# meets the rear parked car (obstacle_touched); when the selector goes into P its right side is over the kerb,
+# out of the space (outside_bay).
+# Run: sim-headless data/scenarios/parallel-faults.toml --check
+
+seed = 1
+vehicle = "../vehicles/sedan.toml"
+exercise = "../exercises/parallel.toml"
+rules = "../rules/presets/default.toml"
+traffic = "none"
+ticks = 1900
+expect_faults = ["kerb_touched", "obstacle_touched", "outside_bay"]
+expect_finished = true
+
+[[input]]
+tick = 0
+brake = 1.0
+press = ["drive"]
+look = "centre_mirror"
+
+[[input]]
+tick = 40
+brake = 1.0
+look = "left_shoulder"
+
+[[input]]
+tick = 80
+throttle = 0.15
+
+[[input]]
+tick = 260
+throttle = 0.03
+
+[[input]]
+tick = 1025
+brake = 0.6
+
+[[input]]
+tick = 1100
+brake = 0.6
+press = ["reverse"]
+look = "centre_mirror"
+
+[[input]]
+tick = 1140
+brake = 0.6
+look = "right_shoulder"
+
+[[input]]
+tick = 1180
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1340
+throttle = 0.12
+steer = 1.0
+
+[[input]]
+tick = 1516
+throttle = 0.12
+steer = -1.0
+
+[[input]]
+tick = 1696
+throttle = 0.05
+
+[[input]]
+tick = 1780
+brake = 0.6
+
+[[input]]
+tick = 1840
+brake = 0.6
+press = ["park"]

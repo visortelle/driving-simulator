@@ -1,0 +1,38 @@
+# Driving Simulator: the Rust workspace. The simulation (sim-core) is a plain library; the server hosts it on a
+# thread; the Godot game talks to the server through godot-bridge. Versions that change behaviour are pinned with
+# `=`: see README.md for the reasons and docs/architecture.md for the decisions.
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/road-network",
+    "crates/district-gen",
+    "crates/sim-core",
+    "crates/sim-protocol",
+    "crates/sim-server",
+    "crates/godot-bridge",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[workspace.dependencies]
+road-network = { path = "crates/road-network" }
+district-gen = { path = "crates/district-gen" }
+sim-core = { path = "crates/sim-core" }
+sim-protocol = { path = "crates/sim-protocol" }
+sim-server = { path = "crates/sim-server" }
+
+# Physics. Exact pin: every Rapier minor changes solver behaviour and the snapshot format.
+rapier3d = { version = "=0.36.1", features = ["enhanced-determinism", "serde-serialize"] }
+# Wire format of messages, snapshots and replays. Exact pin: the bytes are part of the replay format.
+postcard = { version = "=1.1.3", default-features = false, features = ["use-std"] }
+# Godot bindings (gdext). Exact pin: pre-1.0, breaking minors; built against the Godot 4.7 API.
+godot = { version = "=0.5.5", features = ["api-4-7"] }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.1"
+# Platform-independent sin, cos and friends for sim-core (see crates/sim-core/src/fmath.rs). Exact pin: its
+# results are part of the simulation's output.
+libm = "=0.2.16"

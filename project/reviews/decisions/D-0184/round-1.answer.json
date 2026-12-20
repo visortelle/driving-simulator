@@ -1,0 +1,97 @@
+{
+  "pick": "none",
+  "confidence": "high",
+  "agrees_with_recommendation": false,
+  "reasoning": "For [D-0184](http://127.0.0.1:4400/decisions#D-0184), I would preserve a common measurement of each original road and represent subdivisions as ranges along it. A's proposed bound is already exceeded by a simple diagonal. More importantly, cuts can change lane ownership, which lanes are reached and where dashes restart independently of accumulated length error. A small numerical discrepancy can also change a driver's route for the rest of the drive. Computing shared distances at load time keeps that work off the 60 Hz simulation path. The simulation retains authority over driving and faults, and the game receives read-only geometry. No new permission boundary is needed. This costs more implementation work than A, but avoids weakening the driving rules or removing useful cuts under C. B's proposed wider arithmetic alone cannot guarantee equivalence. I ran 13 selected tests from existing binaries, all passing, and reproduced the counterexamples with in-memory arithmetic matching the source. I did not rebuild, run Godot or run the scenario test that writes network packs. No files were changed.",
+  "verified": [
+    {
+      "claim": "Rule 13 requires whole-line projection, distance-based walks and geometric tie-breaking. Changing it requires a decision.",
+      "where": "docs/driving-simulator/system-model.md:61-64,184-200,267-271",
+      "holds": true,
+      "note": "The [system model](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/system-model.md) also requires a seeded regression covering the class of a repeated finding. Rule 14 shares the walk between stop lines and junction paths."
+    },
+    {
+      "claim": "The three cited tests compare original and recut networks.",
+      "where": "driving-simulator/crates/district-gen/src/tests.rs:509-644, driving-simulator/crates/sim-server/tests/scenarios.rs:416-469, driving-simulator/crates/sim-core/src/traffic_tests.rs:852-901",
+      "holds": true,
+      "note": "The network test already permits 1 mm differences and excludes the final metre of its stop-line horizon. Traffic compares entry and exit ticks exactly and sampled positions within 1 cm. Scenarios compare faults, ticks, positions and attempt outcomes exactly. These are different contracts."
+    },
+    {
+      "claim": "The planner reads summed link lengths when anticipating a lower speed.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:50-65,155-165, driving-simulator/crates/sim-core/src/traffic.rs:1043-1045,1621-1635, driving-simulator/data/traffic/default.toml:46-55",
+      "holds": true,
+      "note": "RoadMap accumulates each link's length in f32. Traffic widens those rounded lengths to f64 before summing them. The 1.8 m/s² comfortable braking value is within the shipped range."
+    },
+    {
+      "claim": "The cited diagonal gives 1000.0054 m when split and 999.9998 m whole.",
+      "where": "project/reviews/T-2107/plan-3.answer.json:109-118,284, driving-simulator/crates/road-network/src/transform.rs:11-32",
+      "holds": false,
+      "note": "The labels are reversed. I reproduced 1000.005432129 m densified without splitting and 999.999786377 m split at 370 m then densified, from (0,0) to (800,600). The original two-point line measures exactly 1000 m. The braking demands reproduce as 1.79990054 and 1.80009947 m/s²."
+    },
+    {
+      "claim": "About 1 cm per kilometre at 1 m densification provides a general rounding bound.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:53-60, driving-simulator/crates/road-network/src/transform.rs:11-23,46-88, driving-simulator/crates/road-network/src/lib.rs:298-315",
+      "holds": false,
+      "note": "Densify (0,0) to (998,63) at 1 m, then cut at the existing midpoint (499,31.5). The identical vertices give 999.998718262 m in one link and 999.984100342 m in two, a 14.618 mm difference. The validator imposes no general coordinate, length or subdivision-count limit from which a district measurement could establish a universal bound."
+    },
+    {
+      "claim": "Only sums of lengths need a rounding allowance. Projections remain exact.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:376-394,463-495",
+      "holds": false,
+      "note": "For a 3.25 m wide lane from (0,0) to (9,12), inserting (3,4) preserves the exact 15 m total. At (2,5.375), the computed offset changes from 1.625000119 to 1.624999881 m. The half-width comparison changes from outside to inside."
+    },
+    {
+      "claim": "Structural walks and tie winners are already independent of cuts apart from the two proposed refusals.",
+      "where": "driving-simulator/crates/road-network/src/locate.rs:253-278,384-394, driving-simulator/crates/road-network/src/lib.rs:530-584",
+      "holds": false,
+      "note": "run_around marks the first visit to a lane final, even if a shorter route reaches it later. The location comparison also retains Link as a fallback after the geometric key. Neither proposed refusal eliminates these cases."
+    },
+    {
+      "claim": "The current network checker accepts nonadjacent repeated vertices and identical reciprocal opposite lanes.",
+      "where": "driving-simulator/crates/road-network/src/lib.rs:284-303,332-359,518-584, project/reviews/T-2179/plan-2.answer.json:247-251",
+      "holds": true,
+      "note": "Only consecutive vertices are compared. Neighbour reciprocity checks references and direction labels. They do not establish distinct geometry."
+    },
+    {
+      "claim": "The two refusals resolve the painter's cut-dependent geometry cases.",
+      "where": "project/reviews/T-2179/plan-2.md:396-424,458-480,503-513, driving-simulator/crates/road-network/src/transform.rs:75-87",
+      "holds": false,
+      "note": "A repeated anchor can occur across distinct lanes of one cycle. The plan also explicitly leaves same-origin opposite lanes and nearly level ring anchors unresolved. Neither condition requires identical centre lines or repeated points within a lane."
+    },
+    {
+      "claim": "The current game restarts dashes at lane boundaries and chooses a shared painter by lane number.",
+      "where": "driving-simulator/game/streets.gd:62-84,177-203, driving-simulator/game/tests/street_drawing.gd:95-125",
+      "holds": true,
+      "note": "The existing drawing check adds points inside a lane. It does not exercise a chain of separate one-metre lanes."
+    },
+    {
+      "claim": "Network validation is shared by generated and loaded worlds, and today's district avoids both proposed refusals.",
+      "where": "driving-simulator/crates/district-gen/src/lib.rs:180-199, driving-simulator/crates/road-network/src/pack.rs:47-67, driving-simulator/crates/road-network/src/locate.rs:48-56, driving-simulator/data/worlds/district.toml:30-131",
+      "holds": true,
+      "note": "I decoded the existing district pack and checked its fingerprint. Its 47 lanes have 94 points, 47 distinct centre lines even ignoring direction, and no repeated vertices within a lane. This establishes the current district's compatibility with those two checks."
+    },
+    {
+      "claim": "The generator deliberately cuts lanes at junction approaches, crossings and bus stops.",
+      "where": "driving-simulator/crates/district-gen/src/lanes.rs:208-251,338-342, driving-simulator/crates/district-gen/src/extras.rs:154-204, driving-simulator/crates/district-gen/src/lib.rs:23-45",
+      "holds": false,
+      "note": "The generator splits at changes in approach markings and synchronizes the two directions. Zebra crossings reference existing stretches. The description has no bus-stop field. Intentional marking changes are sufficient reason to reject C."
+    },
+    {
+      "claim": "Recordings remain deterministic within one build and world.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37-65, driving-simulator/crates/sim-core/src/replay.rs:239-245,274-293, driving-simulator/crates/sim-core/tests/traffic_replay.rs:190-193,204-210,276-314",
+      "holds": true,
+      "note": "The snapshot, replay and takeover tests passed in the existing binaries. Changing the network validator changes the simulation build ID, so recordings from the previous build are refused even if the world is unchanged."
+    }
+  ],
+  "disagreements": [
+    "The proposed distance bound is a sample maximum, not a guarantee. The 14.618 mm midpoint example exceeds it without changing a single vertex. The brief's own example differs by 5.646 mm, considerably more than its opening description suggests.",
+    "A distance in metres cannot directly bound a braking comparison in m/s². For the cited case the equivalent critical distance is 51.083676 m. Test the predicate at that distance and on both sides. A missed change can redraw the route, clear an amber decision and clear a grant (project/reviews/T-2107/plan-3.md:367-384). Its consequences need not remain millimetric.",
+    "A structural counterexample uses the fault engine's 12 m reach (driving-simulator/crates/sim-core/src/street.rs:28-29). Let two branches of 10 m and 6 m, longer first, merge into a 3 m lane followed by another lane. The first visit totals 13 m and stops expansion. Split the 10 m branch into two 5 m pieces and the 6 m branch reaches the merge first, exposing the next lane at 9 m. All lengths are exact. The walk needs shortest-distance handling at merges.",
+    "The fallback at driving-simulator/crates/road-network/src/locate.rs:393 can still select by ID. Two eastbound lanes spanning x=0–10 and x=4–20 at z=0 tie at (8,0). Cutting the first at x=2 appends its second piece and changes the winner. The full centre lines are distinct.",
+    "The painter finding survives the proposed refusals. Make a cycle of three lanes [(0,0),(15,-8),(15,0)], [(15,0),(0,0),(15,8)] and [(15,8),(0,8),(0,0)]. Cut across x=0.00005 from z=-1 to 1. The transform drops the middle visit to (0,0). My reproduction changes the proposed phase at (1.5,0.8) from 1.7 m to 5.69991 m, changing paint to a gap. Each lane individually has distinct points. This is a lost anchor, not accumulated rounding.",
+    "The replacement boundary extends beyond Network::check. RoadMap computes lengths and projections, traffic sums links, the fault engine queries distance horizons, RoutePlan sums distances to the finish, and Godot computes its own dash phase (driving-simulator/crates/sim-core/src/street.rs:191-201,297-313, driving-simulator/crates/sim-core/src/route.rs:135-182, driving-simulator/game/streets.gd:177-203). The [road network](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/sim-world/README.md) and [traffic](http://127.0.0.1:4400/docs/page?file=docs/driving-simulator/sim-traffic/README.md) contracts are also affected.",
+    "Keep the existing exact outcome assertions and add seeded boundary cases. Moving all comparisons away from thresholds would discard the evidence that exposed the defect. The [lane-change task](http://127.0.0.1:4400/t/T-2107) must preserve its braking and overlap guarantees, and the [drawing task](http://127.0.0.1:4400/t/T-2179) must establish one geometric painter under cuts and renumbering."
+  ],
+  "missing_option": "D — Give each original centre line one authoritative distance coordinate. Preserve its authored vertices and meaningful changes in markings, limits and connectivity. Represent artificial subdivisions as intervals on that line, with a validated mapping to their original geometry. Compute cumulative distances once in a fixed order in RoadMap, use common coordinates for projection, progress and threshold comparisons, and expose read-only distances and stable marking origins to the painter. Handle merges by shortest distance and choose ring origins over the whole cycle. Refuse genuinely ambiguous geometry at that level. This preserves discrete outcomes for equivalent subdivisions without requiring exact square roots. Numerical tolerances can remain for measured continuous outputs within an explicitly tested domain. The cost is additional mapping storage and load-time validation, targeting linear work in points and links for supplied mappings, with no all-pairs scan or per-tick reconstruction. Existing packs lack explicit subdivision provenance, so independently authored networks may require a versioned pack change and regeneration. The change affects road-network, district-gen, sim-core, the bridge, the painter and both task plans. Keep the existing build and world checks on recordings.",
+  "questions": []
+}

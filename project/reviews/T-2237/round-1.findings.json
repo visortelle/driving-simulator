@@ -1,0 +1,16 @@
+{
+  "summary": "Reviewed all scoped code, tests and documentation, including width propagation, network validation, module boundaries, performance and authorization. All 23 generator tests passed using the existing binary; the district fingerprint matches the archived baseline. Direct byte comparison was blocked by the sandbox, and its approval request failed. No files were changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "category": "docs-mismatch",
+      "title": "Partial overlaps with widened junctions are accepted",
+      "where": "docs/driving-simulator/sim-world/README.md:68; driving-simulator/crates/district-gen/src/extras.rs:173",
+      "claim": "Rule 24 promises rejection when widening puts a crossing or parking bay in a junction. However, crossings checks only the crossing's centre, and bays checks only each bay's midpoint. Both accept footprints that partially overlap the widened junction.",
+      "why": "A description can pass generation and network validation while placing a zebra or parking bay partly inside a junction, contrary to the documented guarantee.",
+      "how_to_verify": "In the existing by_junction test fixture, move the crossing to [0,14] and set B's width to 3.75. Expect rejection: the zebra spans z=12..16 while the junction reaches z=12.5. Generation instead succeeds. Likewise, change the parking fixture to from_m=14, to_m=26 and E's width to 3.75: generation succeeds although the first bay starts at x=14 and the junction reaches x=16.25. Both cases were reproduced with the existing generator binary.",
+      "confidence": "high"
+    }
+  ]
+}

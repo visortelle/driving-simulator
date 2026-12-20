@@ -1,0 +1,27 @@
+{
+  "summary": "Reviewed the complete scoped diff against HEAD, including all three truncated files, acceptance criteria, documentation, generated delivery tasks, and round-1 fixes with their recorded measurements. Read-only checks confirmed the two issues below. Simulation reruns were blocked by the sandbox; escalation returned “approval request failed.” No files changed.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "category": "correctness",
+      "title": "Brake netting fails when motion opposes the selected gear",
+      "where": "project/specs/SPEC-sim-vehicles.md:253",
+      "claim": "The force table subtracts service braking from drive using the selected gear's direction, without considering actual motion. When a vehicle rolls backward with a forward gear engaged and the clutch slipping, both engine force and service braking oppose that motion and must add. The specified subtraction instead cancels them.",
+      "why": "During a direction change, pressing the brake can reduce stopping force. The round-1 correction handles reverse travel in reverse gear but leaves this opposite-motion case incorrect.",
+      "how_to_verify": "Test a wheel moving backward at 1 m/s with d=+1, f=+1000 N, s=1000 N and r=l=0. The table produces zero engine force and zero braking impulse. With sufficient mass to remain moving throughout the tick, the expected stopping impulse is +33.33 N·s at 1/60 s. Repeat with all motion and gear directions reversed.",
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "category": "spec-mismatch",
+      "title": "Criterion synchronization drops the caravan regression requirement",
+      "where": "project/specs/SPEC-sim-vehicles.md:635",
+      "claim": "The continuation beginning with “0.1 s)” is rejected by parseCriteria's numbered-line filter. Consequently, project/tasks/T-2203.md omits the settling-time bound, named-value refusals, and the measured sedan/caravan acceptance test added for round-1 F3.",
+      "why": "The generated implementation task loses part of its acceptance contract, including the regression test intended to preserve the coupling-validator fix.",
+      "how_to_verify": "Parse the current spec and compare the complete unit-description criterion with its generated task quotation. Expected: the quotation includes “0.1 s)” and the sedan/caravan acceptance test. Observed: it jumps from “below 1 % of it within” to “measured, are accepted”. Reflowing the decimal-leading continuation and synchronizing should preserve the complete criterion.",
+      "confidence": "high"
+    }
+  ]
+}

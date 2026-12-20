@@ -1,0 +1,154 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "The proposed traffic change fits the existing module boundary, preserves grant retention and uses the existing junction checks correctly. One material correction is required: the plan’s routine-level workflow conflicts with the decision it cites. Repository inspection only; no files changed and no tests run.",
+  "verified": [
+    {
+      "claim": "D-0160 supports routine-level planning and review for this task.",
+      "where": "project/decisions/D-0160.md:125; project/decisions/D-0160.md:130; project/tasks/T-2250.md:11; project/tasks/T-2085.md:11",
+      "holds": false,
+      "note": "The decision requires an explicit area mark for routine and defaults unmarked work to key. Neither the task nor its parent has an area. No owner-authorized lowering was found."
+    },
+    {
+      "claim": "The current simulator code equals snapshot c934ea4a829bf071fe3f8984bdcd7a5bbc7e9bf1.",
+      "where": "driving-simulator/",
+      "holds": false,
+      "note": "git diff against that snapshot reports changes in drivetrain sources, tests, game scripts and data. The scoped traffic.rs and traffic_tests.rs files do match. Narrow the claim to the files actually compared."
+    },
+    {
+      "claim": "Winner selection requires a waiting timestamp, a blocked decision, rest within the stop zone and sufficient waiting time; ties use identity.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1332",
+      "holds": true,
+      "note": "The loop selects the minimum (waiting_since, identity) per junction."
+    },
+    {
+      "claim": "The configured standoff time is four seconds.",
+      "where": "driving-simulator/data/traffic/default.toml:65",
+      "holds": true,
+      "note": "standoff_s is 4.0."
+    },
+    {
+      "claim": "free is derived from junction decisions made without the standoff exemption.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1324",
+      "holds": true,
+      "note": "ahead is computed first with standoff=false; free reads each decision’s may field."
+    },
+    {
+      "claim": "Signals, unfinished stop-sign standing, insufficient exit room and other road users can independently prevent entry.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1533; driving-simulator/crates/sim-core/src/traffic.rs:1907",
+      "holds": true,
+      "note": "The proposed others_only flag can be derived from the existing gate before clear_to_enter and that function’s result, without duplicating priority logic."
+    },
+    {
+      "claim": "A driver blocked by a signal or exit room can currently win without being able to enter.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1335; driving-simulator/crates/sim-core/src/traffic.rs:1554",
+      "holds": true,
+      "note": "Winner selection does not distinguish blocking reasons, and the standoff exemption does not bypass the signal or room gates."
+    },
+    {
+      "claim": "Only the winner is decided again under the standoff rule.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1362",
+      "holds": false,
+      "note": "Existing grant holders are also reconsidered. The plan correctly accounts for them later; qualify this sentence as referring to a newly selected winner."
+    },
+    {
+      "claim": "The earlier long-run investigation observed a winner without exit room while another driver with room waited.",
+      "where": "project/work/T-2104.md:12",
+      "holds": true,
+      "note": "The work log records this observation and states that no check failed."
+    },
+    {
+      "claim": "The traffic rule describes drivers waiting for one another, while the detailed page describes the broader current selection.",
+      "where": "docs/driving-simulator/sim-traffic/README.md:63; docs/driving-simulator/sim-traffic/driving.md:69",
+      "holds": true,
+      "note": "The proposed documentation changes align these descriptions with the intended eligibility rule."
+    },
+    {
+      "claim": "AtJunction and the per-step Snapshot are transient rather than serialized simulation state.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:205; driving-simulator/crates/sim-core/src/traffic.rs:320; driving-simulator/crates/sim-core/src/traffic.rs:1187; driving-simulator/crates/sim-core/src/traffic.rs:1501",
+      "holds": true,
+      "note": "Adding the private boolean requires no saved-state layout or protocol change."
+    },
+    {
+      "claim": "Replay files do not change.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37; driving-simulator/crates/sim-core/src/snapshot.rs:21",
+      "holds": false,
+      "note": "Their format need not change, but changing traffic.rs changes the simulation build ID. Existing recordings remain build-specific and are refused by the new build."
+    },
+    {
+      "claim": "Existing grants persist until the vehicle enters its granted path, including when exit room disappears.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1553; driving-simulator/crates/sim-core/src/traffic.rs:368",
+      "holds": true,
+      "note": "junction preserves car.granted, and the step clears it once the route index reaches the granted path."
+    },
+    {
+      "claim": "The existing regression fixture finds a three-driver priority cycle at an uncontrolled T-junction and places standing vehicles two metres before their lines.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:2545",
+      "holds": true,
+      "note": "It sets staggered waiting timestamps beginning five seconds earlier and runs for twenty simulated seconds. The proposed blocked-exit variant has not yet been executed."
+    },
+    {
+      "claim": "The player can block exit room without occupying the junction.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1254; driving-simulator/crates/sim-core/src/traffic.rs:1768",
+      "holds": true,
+      "note": "The player becomes a lane occupant, and room_after checks occupants’ rear positions. The proposed fixture must establish its geometry as planned."
+    },
+    {
+      "claim": "The district long run uses five seeds of two hours with checks after every step.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:559; driving-simulator/crates/sim-core/src/traffic_tests.rs:714",
+      "holds": true,
+      "note": "It is ignored in the normal test suite and must be invoked explicitly."
+    },
+    {
+      "claim": "The large-grid run uses five seeds with approximately 2,000 vehicles held for forty minutes.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:554; driving-simulator/crates/sim-core/src/traffic_tests.rs:656",
+      "holds": true,
+      "note": "The target must first be reached within thirty simulated minutes; the subsequent count must remain within ten percent."
+    },
+    {
+      "claim": "The documented large-grid run took about thirty-three minutes in release mode.",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:75",
+      "holds": true,
+      "note": "This is a dated Apple M4 Pro measurement, not a guaranteed duration for the new build."
+    },
+    {
+      "claim": "Scenario tests check recorded faults and exercise completion; traffic replay and headless game checks exist.",
+      "where": "driving-simulator/crates/sim-server/tests/scenarios.rs:53; driving-simulator/crates/sim-core/tests/traffic_replay.rs:1; driving-simulator/game/tests/traffic.gd:1",
+      "holds": true,
+      "note": "These are appropriate complementary checks for the behavior change."
+    },
+    {
+      "claim": "The earlier prototype at 240 arrivals per hour left three seeds failing at the same ticks and two later; the shipped rate is 180.",
+      "where": "project/work/T-2229.md:19; driving-simulator/data/traffic/default.toml:77",
+      "holds": true,
+      "note": "The prototype establishes neither success nor failure of this plan on the current data and preceding room-accounting change."
+    },
+    {
+      "claim": "The preceding task changes room accounting on the same traffic code.",
+      "where": "project/tasks/T-2249.md:57; driving-simulator/crates/sim-core/src/traffic.rs:1759",
+      "holds": true,
+      "note": "It remains in progress. The plan appropriately makes its completed state a prerequisite rather than claiming that accounting is already present."
+    },
+    {
+      "claim": "If every candidate fails the signal or room gate, removing those candidates cannot remove an effective new standoff permission.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1554; driving-simulator/crates/sim-core/src/traffic.rs:1904",
+      "holds": true,
+      "note": "Those gates run before the exemption; existing grants remain independently recognized."
+    }
+  ],
+  "disagreements": [
+    "The plan’s workflow is not supported by [D-0160](http://127.0.0.1:4400/decisions#D-0160). Its lines 125–134 require key-level planning and review for unmarked work, and [T-2250](http://127.0.0.1:4400/t/T-2250) and its parent have no area mark. Precedent from other tasks does not authorize lowering. Revise the header and execution steps to follow the key-level workflow, or cite an explicit owner-authorized exception before building."
+  ],
+  "missing": [
+    "Add direct eligibility checks for signal-blocked and unfinished-stop drivers, plus an eligible driver and the all-ineligible case. The proposed regression directly covers only exit-room blocking.",
+    "State the incremental cost and security scope: one transient boolean per junction decision, constant extra eligibility work per vehicle, no additional road-user scan, and no new API, authorization boundary or personal data.",
+    "Refresh the baseline description and clarify that recording formats remain unchanged while the build ID changes. Resolve the introduction’s 'run once' wording in favor of the separate runs specified under Order."
+  ],
+  "risks": [
+    "Derive others_only from the existing junction evaluation; do not call room_after or clear_to_enter again merely to classify the reason.",
+    "In the seeded regression, make the blocked driver earliest in each intended failing case, verify the other candidates have room, and observe actual path entry. Three random selections alone do not guarantee coverage of all three positions.",
+    "Recheck the implementation against the completed preceding room-accounting change and retain separate source-identifiable evidence for each task’s long runs.",
+    "Re-recording scenarios can conceal regressions. Compare the original inputs, paths, faults and completion first, and explain each intended difference before replacing a recording.",
+    "Existing grants can still reserve a path after exit room disappears. The plan explicitly preserves this limitation; report any resulting long-run failure rather than weakening a check."
+  ]
+}

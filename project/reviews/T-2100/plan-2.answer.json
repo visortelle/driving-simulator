@@ -1,0 +1,148 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed plan 2 for [T-2100](http://127.0.0.1:4400/t/T-2100) against the working tree, system model, module rules and first-round findings. The renderer architecture is sound, and most earlier concerns are addressed. Two verification details still need correction: obtaining matching replay ticks reliably and exercising an actual server-refused timeline change. No files were changed or tests run.",
+  "verified": [
+    {
+      "claim": "T-2099 is in progress, its code has been reviewed, and its remaining documentation waits for T-2095.",
+      "where": "project/tasks/T-2099.md:6,54-59,74; project/work/T-2099.md:15-24",
+      "holds": true,
+      "note": "The review ledger records a clean result with the documentation finding deferred; the message-size acceptance item remains open."
+    },
+    {
+      "claim": "The bridge returns a new packed array with the stated 15 doubles per vehicle.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:812-868",
+      "holds": true,
+      "note": "Field order, split identity, parked high half, dimensions, colour and lamp encodings match. The function constructs a fresh array on each call."
+    },
+    {
+      "claim": "Every state carries nearby vehicles, nearest first within 460 m, and the list is empty without traffic.",
+      "where": "driving-simulator/crates/sim-server/src/convert.rs:153; driving-simulator/crates/sim-core/src/lib.rs:439-447; driving-simulator/crates/sim-core/src/traffic.rs:49,1098-1167",
+      "holds": true,
+      "note": "Parked cars are included; identity breaks equal-distance ties. The bridge also returns empty without state or welcome."
+    },
+    {
+      "claim": "One ten-minute district sample reached 59 nearby vehicles; the 200-record measurement repeated existing records.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/pages/sim-traffic/messages.md:56-72; driving-simulator/crates/sim-server/tests/traffic_messages.rs:281-287,379-406",
+      "holds": true,
+      "note": "This is recorded sample evidence, not a population bound or rendering benchmark. The measurement was not rerun."
+    },
+    {
+      "claim": "Cars and vans have the stated sizes and five plus two colours, selected by seed and identity.",
+      "where": "driving-simulator/data/traffic/default.toml:67-81; driving-simulator/crates/sim-core/src/traffic.rs:1423-1446",
+      "holds": true,
+      "note": "The renderer can consume the sent colour without making a simulation decision."
+    },
+    {
+      "claim": "The player's renderer uses the previous target, snaps movements over 5 m and interpolates using elapsed arrival time.",
+      "where": "driving-simulator/game/main.gd:224-248",
+      "holds": true,
+      "note": "The proposed traffic integration follows the existing rendering path."
+    },
+    {
+      "claim": "poll drains queued messages, so rendered frames can skip simulation ticks.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:177-187",
+      "holds": true,
+      "note": "The observed tick sequence depends on scheduling; two runs need not observe the same subset."
+    },
+    {
+      "claim": "CarModel uses +x right, +y up, -z forward and mutates its own lamp materials.",
+      "where": "driving-simulator/game/car_model.gd:1-3,40-52,76-90",
+      "holds": true,
+      "note": "Selecting immutable shared lit/dark materials avoids copying that mutation pattern into shared traffic materials."
+    },
+    {
+      "claim": "Layer 1 is visible in all three views; the district top view is orthographic, 60 m above and 150 m wide.",
+      "where": "driving-simulator/game/main.gd:29-30,468-516; driving-simulator/game/streets.gd:10",
+      "holds": true,
+      "note": "The excluded layers are the map layer and, for the driver, the player's cabin layer."
+    },
+    {
+      "claim": "The district's ground is flat at y = 0.",
+      "where": "driving-simulator/game/streets.gd:1-5",
+      "holds": true,
+      "note": "Placing a traffic body's centre at half its height matches that ground convention."
+    },
+    {
+      "claim": "The player's indicator phase is activation-relative; the sedan's configured rate is 90 flashes per minute.",
+      "where": "driving-simulator/crates/sim-core/src/controls.rs:160-175; driving-simulator/data/vehicles/sedan.toml:57",
+      "holds": true,
+      "note": "At 60 simulation ticks per second, alternating 20-tick halves gives the proposed 90-flash presentation convention. The bridge contract explicitly leaves traffic flash rhythm to the game."
+    },
+    {
+      "claim": "The bridge exposes signal-head count, position, facing, group and current light.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:687-724",
+      "holds": true,
+      "note": "Facing points toward the drivers addressed by the head."
+    },
+    {
+      "claim": "The bridge supports the listed timeline operations, with accepted timeline changes acknowledged through a new epoch.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:163-238,279-282,582-585; driving-simulator/crates/sim-server/src/host.rs:371-378",
+      "holds": true,
+      "note": "Pause and resume are clock controls and do not themselves create epochs. File-read failures also never send a timeline change."
+    },
+    {
+      "claim": "Playing a nonexistent replay file exercises a refused timeline change.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:218-230,956-982",
+      "holds": false,
+      "note": "The read fails synchronously before send(), so neither the pending-change path nor ServerMessage::Declined is exercised."
+    },
+    {
+      "claim": "The existing drawing check uses 30 fps, 30 warm-up frames, 90 measured frames, a 1 m lag limit and three allowed still frames on the training ground.",
+      "where": "driving-simulator/game/tests/drawing.gd:9-12,27-39,53-66",
+      "holds": true,
+      "note": "It also accepts an alternate FPS cap."
+    },
+    {
+      "claim": "Ten existing headless checks and a screenshot routine exist, but the latter does not supply traffic-specific evidence or frame-time measurements.",
+      "where": "driving-simulator/README.md:106-146; driving-simulator/game/main.gd:644-736",
+      "holds": true,
+      "note": "The three driving-view screenshots are taken on the traffic-free training ground."
+    },
+    {
+      "claim": "The game currently starts worlds without traffic; enabling district traffic belongs to T-2101.",
+      "where": "driving-simulator/crates/godot-bridge/src/lib.rs:1058-1068; project/tasks/T-2101.md:61-64",
+      "holds": true,
+      "note": "The revised prerequisite is necessary before the live renderer checks can run."
+    },
+    {
+      "claim": "The partial traffic-enabling prerequisite is recorded through relates_to and the work log.",
+      "where": "project/tasks/T-2100.md:13-16; project/work/T-2100.md:8-9",
+      "holds": true,
+      "note": "The log explicitly requires the traffic-enabling work before implementation; the tracker dependency alone does not enforce that partial-task condition."
+    },
+    {
+      "claim": "The builder's session forbids opening a window on the owner's screen.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/STATE.md:31-44",
+      "holds": true,
+      "note": "Preparing the windowed harnesses while leaving their acceptance evidence pending matches this recorded constraint."
+    },
+    {
+      "claim": "The fallback messages page is scheduled for publication before T-2099 completes.",
+      "where": "project/work/T-2099.md:24; project/tasks/T-2095.md:62-67",
+      "holds": true,
+      "note": "This is a recorded future prerequisite, not an existing published page. T-2099's remaining item explicitly waits for it."
+    },
+    {
+      "claim": "run.sh can launch the proposed test scenes and keeps Godot's files under local/.",
+      "where": "driving-simulator/run.sh:11-13,25-33",
+      "holds": true,
+      "note": "Arguments are forwarded to Godot after building and importing the project."
+    }
+  ],
+  "disagreements": [
+    "The replay comparison removes wall-clock interpolation from equality, but still relies on obtaining at least 30 common ticks from independently sampled runs. poll drains all queued states (godot-bridge/src/lib.rs:177-187); at 30 fps one run can observe even ticks and another odd ticks, so a correct implementation can fail solely through scheduling. Specify a deterministic matching-tick fallback: retain recorded tick anchors, pause playback, seek to those anchors with play_from, wait for each acknowledged epoch and compare the returned records. The server already supports exact-tick seeking while paused (sim-server/src/host.rs:150-153,243-256,365-378). Keep live interpolation testing separate.",
+    "Check E does not test the promised refused timeline change: a nonexistent replay file returns before a request is sent (godot-bridge/src/lib.rs:222-230). Replace or supplement it with a readable invalid replay, or a stale-epoch play_from request, and wait for the server's refusal. Assert that the epoch and surviving node identities remain valid and subsequent traffic updates continue. The existing rewind_finish check demonstrates a readable rejected replay (game/tests/rewind_finish.gd:141-160)."
+  ],
+  "missing": [
+    "Include machine identity and measurement date alongside the frame-time command and renderer metadata, as system-model rule 12 requires (docs/driving-simulator/system-model.md:156-158).",
+    "Make the red/green check reject ambiguous signal-group matches. Adjacent straight and left-turn groups can share a facing and lie within the proposed 8 m band (crates/district-gen/src/junctions.rs:168-205); use an unambiguous approach or establish the vehicle's controlling group.",
+    "Give the new headless check a concrete run command, bounded waits and the existing LocalHome guard; require its OK line rather than treating a timeout exit as success."
+  ],
+  "risks": [
+    "A 90-frame live window is only 0.75 seconds at 120 fps. Additions, removals and reordering may not all occur in that window. Use a bounded coverage-acquisition phase and report coverage separately from interpolation measurements.",
+    "Reaching 50 nearby vehicles once does not establish that each subsequent camera sample measured that load. Qualify or reject samples whose population falls below the intended benchmark, and distinguish nearby nodes from vehicles actually visible.",
+    "Keep glide's allocation claim scoped to interpolation: avoid allocating dictionary values or child arrays each frame, and account separately for packed-array creation, membership tracking and node churn.",
+    "Re-read startup and rendering integration points after the prerequisite and menu changes land. Keep screenshot inspection and frame-time acceptance items open until the windowed evidence is collected."
+  ]
+}

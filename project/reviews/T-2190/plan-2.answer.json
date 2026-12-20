@@ -1,0 +1,199 @@
+{
+  "verdict": "revise",
+  "confidence": "high",
+  "summary": "Reviewed [T-2190](http://127.0.0.1:4400/t/T-2190) against the code, predecessor patch, saved evidence and system/module rules. The revision addresses round 1’s checker design, workload bounds and performance concerns. One test-plan correction remains: the proposed cuts also affect incoming-lane fixtures. No files were changed; saved simulation runs were inspected, not rerun.",
+  "verified": [
+    {
+      "claim": "Round 1 returned revise.",
+      "where": "project/reviews/T-2190/plan-1.answer.json:2",
+      "holds": true,
+      "note": "The recorded findings match the earlier review supplied with this request."
+    },
+    {
+      "claim": "The task permits a network-specific limit and now records its predecessor dependency and revised cause.",
+      "where": "project/tasks/T-2190.md:13; project/tasks/T-2190.md:57; project/tasks/T-2190.md:60",
+      "holds": true,
+      "note": "The dependency is recorded. Code and test links remain empty, as the plan acknowledges."
+    },
+    {
+      "claim": "[T-2229](http://127.0.0.1:4400/t/T-2229) prepares route-aware entry lanes, 180 main-road arrivals per hour and traffic data version 3.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/build/T-2229.patch:9; .git/claude-handover-2026-12-06/sim-extra/T-2229/build/T-2229.patch:1114",
+      "holds": true,
+      "note": "Applying the relevant hunks in memory reproduced the traffic.rs, traffic_map.rs and default.toml hashes recorded by the grid probe. The checkout still has version 2 and 240 arrivals per hour."
+    },
+    {
+      "claim": "The predecessor was built and tested separately and awaits the agreed integration window.",
+      "where": "project/work/T-2229.md:43; .git/claude-handover-2026-12-06/sim-extra/T-2229/build/build-final-suites.txt",
+      "holds": true,
+      "note": "The work log and passing suite output support this. They also record the coordination with the other simulator builder."
+    },
+    {
+      "claim": "The predecessor’s five two-hour district runs used a debug build and reported maxima of 489, 630, 572, 592 and 580 seconds.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2229/build/long-build-180.txt:2",
+      "holds": true,
+      "note": "All five runs completed and passed. The revision correctly distinguishes these from the release grid measurements."
+    },
+    {
+      "claim": "leave_within_s is 900, validated and serialized, but does not control vehicle departures.",
+      "where": "driving-simulator/data/traffic/default.toml:76; driving-simulator/crates/sim-core/src/traffic_data.rs:62; driving-simulator/crates/sim-core/src/traffic_data.rs:155; driving-simulator/crates/sim-core/src/traffic_tests.rs:323",
+      "holds": true,
+      "note": "The field’s executable reads are configuration validation and the test deadline check."
+    },
+    {
+      "claim": "The measurement grid has the described spacing, lanes, speeds, controls and 288 entries and exits.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3749",
+      "holds": true,
+      "note": "For n=72, the generator describes 144 two-way streets with two endpoints each, extending 100 metres beyond their outer junctions. Its main-road and signal predicates match the plan."
+    },
+    {
+      "claim": "The grid’s signal plans give separate arms 25- or 12-second greens, followed by 3 seconds amber and 2 seconds all-red, totalling 94 seconds.",
+      "where": "driving-simulator/crates/district-gen/src/junctions.rs:22; driving-simulator/crates/district-gen/src/junctions.rs:217",
+      "holds": true,
+      "note": "The single-lane arms’ conflicting movements prevent their groups sharing phases."
+    },
+    {
+      "claim": "The measurement workload doubles both arrival rates, removes parked cars and postpones arrivals while the target population is reached.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3827; driving-simulator/crates/sim-core/src/traffic_tests.rs:3892",
+      "holds": true,
+      "note": "hold increments every entry’s due tick. The original measurement separately bounds warm-up to 30 minutes and checks the population remains within 10%."
+    },
+    {
+      "claim": "The diagnostic entry queues were empty in every minute sample.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-probe-1.txt:9",
+      "holds": true,
+      "note": "Counted 40 samples covering minutes 1–40; all report zero waiting arrivals. This establishes the revised sampled claim."
+    },
+    {
+      "claim": "The completed-trip percentiles, exit-group counts and corrected waiting-time ranges match the saved evidence.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-probe-2.txt:11",
+      "holds": true,
+      "note": "The log confirms 17,585 completed trips, the stated percentiles and group statistics, and all 13 over-900-second completions using short-green edge exits. Their preceding-stop waits span 176–355 seconds and signal waits 209–283 seconds. Unfinished trips are excluded."
+    },
+    {
+      "claim": "After six junctions, route choice minimizes junction count without accounting for signal delay.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_map.rs:256; driving-simulator/crates/sim-core/src/traffic.rs:917; .git/claude-handover-2026-12-06/sim-extra/T-2229/build/T-2229.patch:204",
+      "holds": true,
+      "note": "Lane continuations cost zero and connectors cost one. The predecessor retains this fallback."
+    },
+    {
+      "claim": "Approximately 96% of the sampled district routes reach that fallback.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/district-fallback.txt:3",
+      "holds": true,
+      "note": "The four counts are 5,778, 5,761, 5,761 and 5,764 of 6,000. They support broad exposure to changing route costs, not a claim that every route would change."
+    },
+    {
+      "claim": "The original checker first fails seed 0x5EED4025 at tick 98,240; the other four grid seeds pass with the deadline lifted.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-five-seeds.txt:7",
+      "holds": true,
+      "note": "The diagnostic runner continues after failures, so the recorded failure counts—not merely its process result—are the relevant evidence."
+    },
+    {
+      "claim": "The body-aware prototype reports zero failures on all five seeds and maxima of 1,226, 1,392, 1,091, 1,330 and 873 seconds.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-five-seeds-bodies.txt:4; .git/claude-handover-2026-12-06/sim-extra/T-2190/prototype.diff:385",
+      "holds": true,
+      "note": "These runs used the earlier downstream lookup and a practically disabled deadline. The planned final runs must establish the revised checker’s results with 1,800 seconds enforced."
+    },
+    {
+      "claim": "The failure occurs because positions reports a front link while simulation occupancy includes every body-covered link.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:607; driving-simulator/crates/sim-core/src/traffic.rs:1119; .git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-moment.txt:8; .git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-blocker.txt:41",
+      "holds": true,
+      "note": "The saved state shows the stated waiting left-turner and blocker, whose front is 1.04 metres beyond the conflicting path and rear remains 3.36 metres on it."
+    },
+    {
+      "claim": "The existing downstream checks inspect only path.to, whereas room_after walks successive route links.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:363; driving-simulator/crates/sim-core/src/traffic_tests.rs:393; driving-simulator/crates/sim-core/src/traffic.rs:1671",
+      "holds": true,
+      "note": "This affects both simulated vehicles and the player. The revised distance walk addresses the identified dependency on lane cuts."
+    },
+    {
+      "claim": "room_after omits vehicles ahead on the current junction path, allowing competition for the same downstream space.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:1671; .git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-blocker.txt:36",
+      "holds": true,
+      "note": "Its scan begins after that path. The saved sequence records the 9.96-metre rear position on entry and the two vehicles subsequently occupying the available room."
+    },
+    {
+      "claim": "The old clear-junction check repeatedly scans vehicles and performs linear identity searches.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:334; driving-simulator/crates/sim-core/src/traffic_tests.rs:357; driving-simulator/crates/sim-core/src/traffic.rs:2047",
+      "holds": true,
+      "note": "Direct iteration over Car and calls to next_path can remove those identity searches within the existing test module."
+    },
+    {
+      "claim": "The recorded timing totals are 2,665 seconds before indexing and 12 seconds afterward over the first 18,000 steps.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-probe-3-short.txt:7; .git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-index-1.txt:4",
+      "holds": true,
+      "note": "The averages are approximately 148 and 0.67 milliseconds. The revision correctly identifies them as all-check timings including population warm-up."
+    },
+    {
+      "claim": "The one-way comparison adds the stated busy vehicle-step counts while preserving old busy verdicts.",
+      "where": ".git/claude-handover-2026-12-06/sim-extra/T-2190/prototype.diff:65; .git/claude-handover-2026-12-06/sim-extra/T-2190/cmp-grid24.txt; .git/claude-handover-2026-12-06/sim-extra/T-2190/cmp-district.txt",
+      "holds": true,
+      "note": "Independent counts give 34,624 additional busy vehicle-steps over 735 identities and 2,643 over 43 identities. The comparison cannot establish that added busy verdicts are correct."
+    },
+    {
+      "claim": "The existing class test supplies 200 seeded cases, ten scenes and explicit scene/clear/busy coverage assertions.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:3355; driving-simulator/crates/sim-core/src/traffic_tests.rs:3546",
+      "holds": true,
+      "note": "It checks both positive and negative outcomes and prints the seed on failure, making it the appropriate test to extend."
+    },
+    {
+      "claim": "The named downstream-fixture adaptations are sufficient to carry the existing scenes onto the proposed cut district.",
+      "where": "project/reviews/T-2190/plan-2.md:116; driving-simulator/crates/sim-core/src/traffic_tests.rs:205; driving-simulator/crates/sim-core/src/traffic_tests.rs:3427; driving-simulator/crates/sim-core/src/traffic_tests.rs:3456; driving-simulator/crates/sim-core/src/traffic_tests.rs:3490",
+      "holds": false,
+      "note": "The cuts also shorten the opposite incoming lane. Existing queued and approaching placements subtract distances from its final piece and skip negative positions. Those placements need adaptation too."
+    },
+    {
+      "claim": "cut_across preserves connected lane pieces, with MIN_PIECE_M equal to 0.5 metres.",
+      "where": "driving-simulator/crates/road-network/src/transform.rs:35; driving-simulator/crates/road-network/src/transform.rs:94; driving-simulator/crates/road-network/src/transform.rs:119; driving-simulator/crates/road-network/src/transform.rs:341",
+      "holds": true,
+      "note": "Connector.from is redirected to the last incoming piece. Cross-road cuts can create more than two pieces within the downstream ten metres."
+    },
+    {
+      "claim": "The existing long-run helper and measurement baseline support the proposed generalization and comparison.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:441; driving-simulator/crates/sim-core/src/traffic_tests.rs:498; .git/claude-handover-2026-12-06/sim-extra/T-2190/t2190-measure-before.txt:17",
+      "holds": true,
+      "note": "The helper checks each step and aggregates seed failures. The saved measurement includes target-reaching times, counts, entries, departures, standing shares, waiting counts and vehicle ages."
+    },
+    {
+      "claim": "The complete checker retains sorting and potentially quadratic overlap comparisons.",
+      "where": "driving-simulator/crates/sim-core/src/traffic_tests.rs:273",
+      "holds": true,
+      "note": "The revision removes the former blanket linear-time claim. Index costs still depend on route fragmentation and how occupants within each map bucket are queried."
+    },
+    {
+      "claim": "The predecessor’s traffic README exceeded the 20,000-character documentation budget.",
+      "where": "project-tracker/packages/core/src/docshape.ts:39; project-tracker/packages/core/src/docshape.ts:844; project-tracker/packages/core/src/check.ts:364; .git/claude-handover-2026-12-06/sim-extra/T-2229/build/build-docs/README.pre-split.md",
+      "holds": true,
+      "note": "Running pageSize reproduced 20,387 before the split. The now-prepared split README measures 19,014; the plan’s approximately 18,800 estimate should be updated."
+    },
+    {
+      "claim": "The proposed documentation targets contain the deadline, clear-junction definition and outstanding grid gap.",
+      "where": "docs/driving-simulator/sim-traffic/checks.md:37; docs/driving-simulator/sim-traffic/checks.md:40; docs/driving-simulator/sim-traffic/README.md:83; docs/driving-simulator/sim-traffic/README.md:262",
+      "holds": true,
+      "note": "The planned updates also preserve visibility of the separate room_after limitation and add the explicit release command."
+    },
+    {
+      "claim": "The scope requires no new module boundary, public API, authorization mechanism, migration or shipped data-version increment.",
+      "where": "driving-simulator/crates/sim-core/src/traffic.rs:2108; driving-simulator/crates/sim-core/src/traffic_tests.rs:26; driving-simulator/data/traffic/default.toml:4; docs/awsmdb/modules.md:206; docs/driving-simulator/modules.md:100",
+      "holds": true,
+      "note": "The child test module already accesses the required internals. A TOML comment changes no parsed value; no service or player-data access is introduced."
+    },
+    {
+      "claim": "Editing traffic_tests.rs changes the build ID and makes earlier-build snapshots and replays incompatible without changing their format.",
+      "where": "driving-simulator/crates/sim-core/build.rs:37; driving-simulator/crates/sim-core/src/snapshot.rs:110; driving-simulator/crates/sim-core/src/replay.rs:221",
+      "holds": true,
+      "note": "The build hash includes every Rust source under sim-core/src, including this test file. Both loaders reject another build ID."
+    }
+  ],
+  "disagreements": [
+    "Test correctness: item 3 must adapt incoming placements as well as downstream scenes. across() cuts across the road (traffic_tests.rs:205), and cut_across redirects connector.from to the last incoming piece (transform.rs:119). On ordinary two-way approaches, that piece becomes only 1–9 metres long. Scenes 0, 2 and 3 and the approach variants of scene 7 still calculate positions from that piece (traffic_tests.rs:3427, :3464, :3497, :3503). For example, on a 5-metre final piece, scene 2 computes a negative position and skips a valid vehicle more than 60 metres from the junction. This can fail coverage assertions or silently remove meaningful approach cases from the independent regression required by rules 13 and 25. Amend item 3 to place the waiting vehicle, queued/approaching vehicles and player by distance across connected incoming and outgoing lane pieces, retaining complete body routes and the coverage assertions."
+  ],
+  "missing": [
+    "Count scene 7’s three player placements separately on each network; its current aggregate scene count can conceal a skipped player subcase."
+  ],
+  "risks": [
+    "The 1,800-second threshold remains empirical for the specified workload and seeds. Investigate failures before raising it, and describe passing checks separately from the known room_after defect.",
+    "A BTreeMap lookup does not bound scans inside its value. Include occupied-link counts, route fragmentation, conflict degree and occupant-bucket work when validating the revised cost model.",
+    "The saved prototype predates the revised downstream walk. Preserve the planned final integrated runs, mutant outputs and population assertions; do not substitute the older five-seed logs for acceptance.",
+    "Concurrent simulator work and the predecessor’s documentation split can change the baseline. Verify file hashes and documentation size again at integration."
+  ]
+}
